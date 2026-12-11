@@ -6,6 +6,9 @@
   // En iPhone y iPad, pasar el audio por Web Audio lo silencia con el interruptor de silencio.
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const navidad = document.documentElement.classList.contains('tema-navidad');
+  // Colores del anillo: de A (poca energía) a B (mucha). Cambian con la edición.
+  const VIZ_A = navidad ? [245, 200, 90] : [203, 243, 107], VIZ_B = navidad ? [230, 72, 77] : [93, 183, 247];
   let ctx = null, analyser = null, freq = null, media = null, connected = false;
   let energy = 0, bands = new Float32Array(48), loopId = 0;
 
@@ -85,7 +88,8 @@
       const i = j < bands.length ? j : n - 1 - j, v = Math.min(1, Math.max(floor, bands[i] * 1.15));
       if (v < 0.015) continue;
       const angle = -Math.PI / 2 + (j + 0.5) / n * Math.PI * 2, len = 2 + v * max;
-      g.strokeStyle = `rgba(${Math.round(203 - 110 * v)}, ${Math.round(243 - 60 * v)}, ${Math.round(107 + 140 * v)}, ${0.35 + 0.6 * v})`;
+      const mix = k => Math.round(VIZ_A[k] + (VIZ_B[k] - VIZ_A[k]) * v);
+      g.strokeStyle = `rgba(${mix(0)}, ${mix(1)}, ${mix(2)}, ${0.35 + 0.6 * v})`;
       g.beginPath();
       g.moveTo(c + Math.cos(angle) * r0, c + Math.sin(angle) * r0);
       g.lineTo(c + Math.cos(angle) * (r0 + len), c + Math.sin(angle) * (r0 + len));
@@ -121,7 +125,7 @@
   // ---- Confeti y fanfarria cuando el cartón es ganador ----
   const confetti = document.getElementById('confetti'), cg = confetti?.getContext('2d');
   let pieces = [], confettiId = 0, cratio = 1;
-  const COLORS = ['#cbf36b', '#ffffff', '#6b8bf5', '#ff7eb6', '#ffd45c', '#7ef0e0'];
+  const COLORS = navidad ? ['#e5484d', '#f5c85a', '#2f9e6b', '#ffffff', '#ffe9a8', '#c3262c'] : ['#cbf36b', '#ffffff', '#6b8bf5', '#ff7eb6', '#ffd45c', '#7ef0e0'];
   function launch(x, y, angle, spread, count, speed) {
     for (let i = 0; i < count; i++) {
       const a = angle + (Math.random() - 0.5) * spread, v = speed * (0.55 + Math.random() * 0.6);
@@ -148,43 +152,84 @@
     if (pieces.length) confettiId = requestAnimationFrame(confettiFrame);
     else confetti.hidden = true;
   }
-  function throwConfetti() {
+  function throwConfetti(scale = 1) {
     if (!cg || reduceMotion()) return;
     confetti.hidden = false;
     cratio = Math.min(2, window.devicePixelRatio || 1);
     const w = innerWidth, h = innerHeight;
     confetti.width = w * cratio; confetti.height = h * cratio;
-    const n = Math.min(140, Math.round(w / 9));
+    const n = Math.round(Math.min(140, Math.round(w / 9)) * scale);
     launch(-10, h * 0.85, -Math.PI / 3.2, 0.7, n, h / 38);
     launch(w + 10, h * 0.85, -Math.PI + Math.PI / 3.2, 0.7, n, h / 38);
     setTimeout(() => launch(w / 2, -20, Math.PI / 2, 2.2, n, 4), 350);
     if (!confettiId) confettiId = requestAnimationFrame(confettiFrame);
   }
-  function fanfare(volume) {
+  function tone(c, master, f, at, dur, voices) {
+    for (const [type, mult, level, decay] of voices) {
+      const o = c.createOscillator(), env = c.createGain();
+      o.type = type; o.frequency.value = f * mult;
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.exponentialRampToValueAtTime(level, at + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + dur * decay);
+      o.connect(env); env.connect(master); o.start(at); o.stop(at + dur * decay + 0.05);
+    }
+  }
+  function fanfare(volume, kind) {
     const c = getContext();
     if (!c || !volume) return;
     const play = () => {
       const t0 = c.currentTime + 0.03, master = c.createGain();
       master.gain.value = 0.16 * Math.min(1, volume); master.connect(c.destination);
-      [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36], [783.99, 0.6], [1046.5, 0.72]].forEach(([f, at], i, list) => {
-        const long = i === list.length - 1, dur = long ? 0.9 : 0.16;
-        for (const [type, mult, level] of [['triangle', 1, 1], ['square', 0.5, 0.18]]) {
-          const o = c.createOscillator(), env = c.createGain();
-          o.type = type; o.frequency.value = f * mult;
-          if (long) { const lfo = c.createOscillator(), depth = c.createGain(); lfo.frequency.value = 6; depth.gain.value = f * mult * 0.008; lfo.connect(depth); depth.connect(o.frequency); lfo.start(t0 + at); lfo.stop(t0 + at + dur); }
-          env.gain.setValueAtTime(0.0001, t0 + at);
-          env.gain.exponentialRampToValueAtTime(level, t0 + at + 0.02);
-          env.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
-          o.connect(env); env.connect(master); o.start(t0 + at); o.stop(t0 + at + dur + 0.05);
-        }
+      if (navidad) {
+        // «Jingle Bells» (dominio público) con timbre de campanas. La línea toca solo la primera frase.
+        const E = 659.25, G = 783.99, C = 523.25, D = 587.33, q = 0.17;
+        const notes = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]];
+        const bells = [['sine', 1, 1, 2.2], ['sine', 2.76, 0.35, 0.9], ['triangle', 4.07, 0.12, 0.5]];
+        let at = t0;
+        notes.slice(0, kind === 'linea' ? 6 : notes.length).forEach(([f, beats]) => { tone(c, master, f, at, Math.max(0.3, q * beats), bells); at += q * beats; });
+        return;
+      }
+      const notes = kind === 'linea' ? [[523.25, 0], [659.25, 0.12], [783.99, 0.24]] : [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36], [783.99, 0.6], [1046.5, 0.72]];
+      notes.forEach(([f, at], i) => {
+        const long = i === notes.length - 1, dur = long ? 0.9 : 0.16;
+        tone(c, master, f, t0 + at, dur, [['triangle', 1, 1, 1], ['square', 0.5, 0.18, 1]]);
       });
     };
     if (c.state === 'running') play();
     else c.resume().then(() => { if (c.state === 'running') play(); }).catch(() => {});
   }
-  function celebrate(volume) {
-    try { throwConfetti(); } catch {}
-    try { fanfare(volume); } catch {}
+  function celebrate(volume, kind = 'bingo') {
+    try { throwConfetti(kind === 'linea' ? 0.45 : 1); } catch {}
+    try { fanfare(volume, kind); } catch {}
+  }
+
+  // ---- Nieve para la edición Navidad ----
+  if (navidad && !reduceMotion()) {
+    const snow = document.createElement('canvas'), sg = snow.getContext('2d');
+    snow.className = 'snow'; snow.setAttribute('aria-hidden', 'true');
+    (document.querySelector('.ambient') || document.body).append(snow);
+    let flakes = [], sw = 0, sh = 0, sr = 1, lastSnow = 0;
+    const fit = () => {
+      sr = Math.min(2, window.devicePixelRatio || 1); sw = innerWidth; sh = innerHeight;
+      snow.width = sw * sr; snow.height = sh * sr;
+      const count = Math.round(Math.min(110, sw * sh / 14000));
+      while (flakes.length < count) flakes.push({x: Math.random() * sw, y: Math.random() * sh, r: 0.8 + Math.random() * 2.6, s: 0.25 + Math.random() * 0.8, p: Math.random() * 6.3});
+      flakes.length = count;
+    };
+    fit(); addEventListener('resize', fit);
+    const fall = now => {
+      requestAnimationFrame(fall);
+      if (now - lastSnow < 33) return; // unos 30 fotogramas por segundo bastan
+      lastSnow = now;
+      sg.setTransform(sr, 0, 0, sr, 0, 0); sg.clearRect(0, 0, sw, sh);
+      sg.fillStyle = 'rgba(255,255,255,.75)';
+      for (const f of flakes) {
+        f.y += f.s * (1 + energy); f.x += Math.sin(now / 1600 + f.p) * 0.35;
+        if (f.y > sh + 4) { f.y = -4; f.x = Math.random() * sw; }
+        sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, Math.PI * 2); sg.fill();
+      }
+    };
+    requestAnimationFrame(fall);
   }
 
   window.espectaculo = {unlock, wake, burst, celebrate};

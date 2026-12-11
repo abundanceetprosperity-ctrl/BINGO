@@ -25,6 +25,13 @@ La rama `bingo` incluye una versión que funciona en el navegador, sin instalar 
 - Es un espectáculo: cada sorteo hace girar los números en el disco antes de revelar la canción, el disco gira con su brazo apoyado mientras suena, un anillo de barras sigue la música y, cuando un cartón tiene bingo, hay confeti, sello y fanfarria. El botón de pantalla completa sirve para proyectarlo. Si el sistema tiene activado «reducir movimiento», las animaciones se desactivan.
 - El sorteo, la siguiente automática y la comprobación de cartones funcionan igual. **Quitar** permite cambiar un audio asignado por error. Los archivos ocultos y los `._nombre` que macOS deja en las memorias USB se ignoran.
 
+### Edición Navidad, cartones con código y página de venta
+
+- **Edición Navidad:** `https://abundanceetprosperity-ctrl.github.io/BINGO/?edicion=navidad`. Tiene su propia lista de 50 canciones (`catalogos/navidad.json`: villancicos y éxitos navideños), aspecto rojo y dorado, nieve, y campanas de «Jingle Bells» al cantar línea o bingo. Guarda canciones y partidas aparte de la edición clásica. Las ediciones se definen en `web/ediciones.js`.
+- **Cartones con código:** cada cartón impreso lleva un código como `N4K7Q-12` (edición N, 4×4, serie K7Q, cartón 12). En **¡Bingo! Comprobar cartón**, escribe el código: el bingo reconstruye el cartón y marca si tiene línea (fila, columna o diagonal) o bingo. Los cartones se calculan a partir del código (`web/cartones-core.js`), así que no hace falta guardar nada.
+- **Generador de cartones:** `cartones.html` (`https://abundanceetprosperity-ctrl.github.io/BINGO/cartones.html`). Elige edición, nombre del evento, logo, tamaño (3×3, 4×4 o 5×5), cuántos cartones y desde qué número, y pulsa **Imprimir o guardar en PDF** (A4, dos cartones por hoja). Añade, si quieres, la hoja del presentador y la hoja «Cómo se juega», o la marca de agua «MUESTRA» para fotos y anuncios. Guarda la serie de cada cliente: con la misma serie salen los mismos cartones. La página no está enlazada desde el bingo: es la herramienta del vendedor.
+- **Página de venta:** `navidad/` (`https://abundanceetprosperity-ctrl.github.io/BINGO/navidad/`). Antes de anunciarla, rellena `navidad/tienda.js` con tu WhatsApp, tu email y, si los tienes, los enlaces de pago de cada plan. Mientras esté vacío, los botones de compra llevan a la demo. Revisa también los precios y los compromisos de entrega de `navidad/index.html`.
+
 Para activarla: en GitHub, **Settings → Pages → Build and deployment → Source: Deploy from a branch**, elige la rama `bingo` y la carpeta `/ (root)`, y pulsa **Save**.
 
 Para probarla en tu ordenador, abre una terminal en la carpeta del repositorio, ejecuta `python3 -m http.server 8000` y abre `http://127.0.0.1:8000/`. Abrir `index.html` con doble clic no funciona, porque el navegador bloquea la lectura de `catalog.json`.
@@ -76,7 +83,7 @@ Se admiten MP3, M4A, WAV, OGG, FLAC, AAC y AIFF, hasta 150 MB por archivo. La re
 1. Pulsa **Empezar bingo**. Cada canción queda registrada cuando comienza a reproducirse.
 2. Pulsa **Siguiente al azar** cuando quieras continuar, o activa **Siguiente automática**.
 3. Cuando alguien cante bingo, pulsa **¡Bingo! Comprobar cartón**. La música se pausa.
-4. Introduce los números del cartón o marca sus títulos. La comprobación muestra cuáles han sonado y cuáles faltan.
+4. Introduce los números del cartón o marca sus títulos (en la versión web también puedes escribir el código del cartón impreso). La comprobación muestra cuáles han sonado y cuáles faltan.
 
 La comprobación verifica las canciones seleccionadas. El presentador debe comprobar también las líneas o el patrón que exijan las reglas de la partida. El registro indica el inicio de la reproducción, incluso si el dispositivo estaba silenciado; no certifica que toda la canción se haya escuchado.
 
@@ -101,8 +108,12 @@ python3 -m unittest -v
 node --check web/app.js
 node --check web/navegador.js
 node --check web/espectaculo.js
+node --check web/ediciones.js
+node --check web/cartones-core.js
+node --check web/cartones.js
+node --check navidad/landing.js
 ```
 
 Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.
 
-Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js`, `web/espectaculo.js` (efectos) y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio.
+Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js`, `web/espectaculo.js` (efectos), `web/ediciones.js` (ediciones), `web/cartones-core.js` (códigos de cartón) y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio. El generador de cartones es `cartones.html` con `web/cartones.js` y `web/cartones.css`; la página de venta está en `navidad/`.

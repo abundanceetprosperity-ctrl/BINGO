@@ -4,16 +4,18 @@
 // Nada se sube a internet.
 const $ = id => document.getElementById(id);
 const audio = $('audio');
-const GAME_KEY = 'bingo-musical:partida';
-const ARCHIVE_KEY = 'bingo-musical:partidas';
-const DB_NAME = 'bingo-musical', STORE = 'canciones', INFO = 'info';
+// Cada edición (clásica, Navidad…) guarda sus canciones y partidas por separado.
+const EDICION = window.bingoEdicion();
+const GAME_KEY = `${EDICION.almacen}:partida`;
+const ARCHIVE_KEY = `${EDICION.almacen}:partidas`;
+const DB_NAME = EDICION.almacen, STORE = 'canciones', INFO = 'info';
 const EXTENSIONS = ['.mp3', '.m4a', '.wav', '.ogg', '.flac', '.aac', '.aiff', '.aif'];
 const MAX_BYTES = 150 * 1024 * 1024, MAX_ARCHIVED = 30;
 const FORMAT_ERROR = 'Este navegador no puede reproducir el archivo de esta canción. Prueba con un MP3: quítala en «Añadir canciones» y añádela de nuevo.';
 let catalog = [], songs = new Map(), files = new Map();
 let state = null, tracks = [], busy = false, activePlayback = null, recording = false, audioUrl = null;
 let selected = new Set(), importQueue = [], importInFlight = false, importing = false, forcedImportNumber = null;
-let toastTimer, lastVolume = 0.75, fadeTimer = 0, reveal = null, shownHistory = -1;
+let toastTimer, lastVolume = 0.75, fadeTimer = 0, reveal = null, shownHistory = -1, card = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = n => String(n).padStart(2, '0');
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -202,7 +204,7 @@ function render() {
     if ($('song-title').dataset.number !== String(track.number)) showSong(track, false);
   } else {
     delete $('song-title').dataset.number; $('song-title').removeAttribute('aria-label');
-    $('song-title').innerHTML = 'Que empiece<br>la música.';
+    $('song-title').innerHTML = `${esc(EDICION.portada[0])}<br>${esc(EDICION.portada[1])}`;
     $('song-artist').textContent = available ? `${available} canciones. Una sorpresa en cada turno.` : 'Añade tus canciones para empezar.';
     $('disc-caption').textContent = 'BINGO'; $('disc-number').textContent = '♪';
   }
@@ -392,6 +394,7 @@ function renderVerifier() {
   $('check-card').disabled = selected.size === 0;
 }
 function invalidateResult() { $('verify-result').hidden = true; }
+function forgetCard() { card = null; }
 function applyNumbers() {
   const raw = $('card-numbers').value.trim();
   const values = raw ? raw.split(/[\s,;]+/) : [];
@@ -399,7 +402,64 @@ function applyNumbers() {
     $('number-error').textContent = 'Escribe números del 01 al 50, separados por comas o espacios.';
     return false;
   }
-  selected = new Set(values.map(Number)); $('number-error').textContent = ''; invalidateResult(); renderVerifier(); return true;
+  const next = new Set(values.map(Number));
+  if (card && (next.size !== card.set.size || [...next].some(n => !card.set.has(n)))) forgetCard();
+  selected = next; $('number-error').textContent = ''; invalidateResult(); renderVerifier(); return true;
+}
+function applyCode() {
+  const parsed = window.bingoCartones?.leerCodigo($('card-code').value);
+  $('code-error').textContent = '';
+  if (!parsed) { $('code-error').textContent = 'Escribe el código tal como aparece abajo del cartón, por ejemplo N4K7Q-12.'; return false; }
+  if (parsed.letra !== EDICION.letra) {
+    const otra = window.bingoEdicionPorLetra(parsed.letra);
+    if (otra) $('code-error').innerHTML = `Este cartón es de la ${esc(otra.nombre)}. <a href="?edicion=${esc(otra.id)}">Abrir esa edición</a> para comprobarlo.`;
+    else $('code-error').textContent = 'Este código no corresponde a ninguna edición del bingo.';
+    return false;
+  }
+  const nums = window.bingoCartones.numeros(parsed.letra, parsed.tamano, parsed.serie, parsed.indice, catalog.length);
+  card = {...parsed, nums, set: new Set(nums.filter(Boolean)), code: window.bingoCartones.codigo(parsed.letra, parsed.tamano, parsed.serie, parsed.indice)};
+  $('card-code').value = card.code;
+  selected = new Set(card.set);
+  $('card-numbers').value = [...selected].sort((a, b) => a - b).map(pad).join(', ');
+  $('number-error').textContent = ''; invalidateResult(); renderVerifier();
+  return true;
+}
+function cardResult(played) {
+  const complete = window.bingoCartones.lineas(card.nums, card.tamano, played);
+  const winning = new Set(complete.flatMap(l => l.celdas));
+  const missing = card.nums.filter(n => n && !played.has(n)).map(n => songs.get(n));
+  const names = [...new Set(complete.map(l => l.nombre))];
+  const win = !missing.length ? 'bingo' : complete.length ? 'linea' : '';
+  const grid = `<div class="mini-card size-${card.tamano}" role="img" aria-label="Cartón ${esc(card.code)}">${card.nums.map((n, i) => {
+    const on = n === 0 || played.has(n);
+    return `<div class="mc${n === 0 ? ' free' : ''}${on ? ' on' : ''}${winning.has(i) ? ' win' : ''}"><b>${n ? pad(n) : '★'}</b><span>${n ? esc(songs.get(n).title) : 'Libre'}</span></div>`;
+  }).join('')}</div>`;
+  const title = win === 'bingo' ? '¡BINGO! Cartón completo' : win === 'linea' ? `¡LÍNEA! (${esc(names.join(', '))})` : `Faltan ${missing.length} para el bingo`;
+  const text = win === 'bingo' ? `Todas las canciones del cartón ${esc(card.code)} han sonado.`
+    : win === 'linea' ? `El cartón ${esc(card.code)} tiene línea. Para el bingo faltan ${missing.length}.`
+    : `El cartón ${esc(card.code)} todavía no tiene ninguna línea completa.`;
+  const legend = `<p class="mc-legend"><span><i class="on"></i>Ha sonado</span>${complete.length ? '<span><i class="win"></i>Línea completa</span>' : ''}${missing.length ? '<span><i></i>Falta por sonar</span>' : ''}</p>`;
+  return {win, html: `<h3>${title}</h3><p>${text}</p>${grid}${legend}`};
+}
+async function checkCard() {
+  if (!card && (!applyNumbers() || !selected.size)) return;
+  try { await refresh(); } catch (e) { error(e.message); return; }
+  const played = heard(), result = $('verify-result');
+  let win;
+  if (card) {
+    const r = cardResult(played); win = r.win; result.innerHTML = r.html;
+  } else {
+    const chosen = tracks.filter(t => selected.has(t.number)), missing = chosen.filter(t => !played.has(t.number));
+    win = missing.length ? '' : 'bingo';
+    result.innerHTML = `<h3>${missing.length ? `Falta${missing.length === 1 ? '' : 'n'} ${missing.length} por sonar` : '¡Todas han sonado!'}</h3><p>${missing.length ? 'Este cartón todavía no tiene todas sus canciones registradas.' : `Las ${chosen.length} canciones seleccionadas están en el registro de esta partida.`}</p><ul>${chosen.map(t => `<li class="${played.has(t.number) ? '' : 'missing'}">${played.has(t.number) ? '✓' : '○'} ${pad(t.number)} · ${esc(t.title)} ${played.has(t.number) ? '· Ha sonado' : '· NO ha sonado'}</li>`).join('')}</ul>`;
+  }
+  result.classList.toggle('invalid', !win); result.classList.toggle('win', Boolean(win)); result.classList.remove('shake');
+  result.hidden = false;
+  if (win) {
+    result.insertAdjacentHTML('afterbegin', `<div class="bingo-stamp" aria-hidden="true">${win === 'linea' ? '¡LÍNEA!' : '¡BINGO!'}</div>`);
+    window.espectaculo?.celebrate(Number($('volume').value), win);
+  } else { void result.offsetWidth; result.classList.add('shake'); }
+  result.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
 $('verify-open').addEventListener('click', async () => {
   audio.pause(); clearError();
@@ -408,31 +468,20 @@ $('verify-open').addEventListener('click', async () => {
 });
 $('verify-search').addEventListener('input', renderVerifier);
 $('apply-numbers').addEventListener('click', applyNumbers);
-$('card-numbers').addEventListener('input', () => { invalidateResult(); $('number-error').textContent = ''; $('check-card').disabled = !selected.size && !$('card-numbers').value.trim(); });
+$('apply-code').addEventListener('click', () => { if (applyCode()) checkCard(); });
+$('card-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (applyCode()) checkCard(); } });
+$('card-code').addEventListener('input', () => { $('code-error').textContent = ''; });
+$('card-numbers').addEventListener('input', () => { forgetCard(); invalidateResult(); $('number-error').textContent = ''; $('check-card').disabled = !selected.size && !$('card-numbers').value.trim(); });
 $('card-numbers').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyNumbers(); } });
 $('verify-tracks').addEventListener('change', e => {
   const n = Number(e.target.dataset.number); if (!n) return;
+  forgetCard(); $('card-code').value = '';
   if (e.target.checked) selected.add(n); else selected.delete(n);
   $('card-numbers').value = [...selected].sort((a, b) => a - b).map(pad).join(', ');
   $('number-error').textContent = ''; invalidateResult(); renderVerifier();
 });
-$('clear-card').addEventListener('click', () => { selected.clear(); $('card-numbers').value = ''; $('number-error').textContent = ''; invalidateResult(); renderVerifier(); });
-$('check-card').addEventListener('click', async () => {
-  // Aplica los números editados desde la última selección antes de comprobar.
-  if (!applyNumbers() || !selected.size) return;
-  try { await refresh(); } catch (e) { error(e.message); return; }
-  const played = heard(), chosen = tracks.filter(t => selected.has(t.number));
-  const missing = chosen.filter(t => !played.has(t.number));
-  const result = $('verify-result'); result.classList.toggle('invalid', missing.length > 0);
-  result.innerHTML = `<h3>${missing.length ? `Falta${missing.length === 1 ? '' : 'n'} ${missing.length} por sonar` : '¡Todas han sonado!'}</h3><p>${missing.length ? 'Este cartón todavía no tiene todas sus canciones registradas.' : `Las ${chosen.length} canciones seleccionadas están en el registro de esta partida.`}</p><ul>${chosen.map(t => `<li class="${played.has(t.number) ? '' : 'missing'}">${played.has(t.number) ? '✓' : '○'} ${pad(t.number)} · ${esc(t.title)} ${played.has(t.number) ? '· Ha sonado' : '· NO ha sonado'}</li>`).join('')}</ul>`;
-  result.classList.toggle('win', !missing.length); result.classList.remove('shake');
-  result.hidden = false;
-  if (!missing.length) {
-    result.insertAdjacentHTML('afterbegin', '<div class="bingo-stamp" aria-hidden="true">¡BINGO!</div>');
-    window.espectaculo?.celebrate(Number($('volume').value));
-  } else { void result.offsetWidth; result.classList.add('shake'); }
-  result.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-});
+$('clear-card').addEventListener('click', () => { forgetCard(); $('card-code').value = ''; $('code-error').textContent = ''; selected.clear(); $('card-numbers').value = ''; $('number-error').textContent = ''; invalidateResult(); renderVerifier(); });
+$('check-card').addEventListener('click', checkCard);
 
 // ---- Biblioteca: los audios se copian a este navegador, nunca a internet ----
 function renderLibrary() {
@@ -597,12 +646,12 @@ $('confirm-new').addEventListener('click', () => {
   if (busy || recording) return;
   cancelReveal(); stopFade(); stopAudio();
   try {
-    command('new'); selected.clear(); $('card-numbers').value = ''; $('history-search').value = '';
+    command('new'); selected.clear(); forgetCard(); $('card-numbers').value = ''; $('card-code').value = ''; $('history-search').value = '';
     $('save-status').textContent = 'Guardado automático'; render(); $('new-dialog').close(); clearError(); toast('Nueva partida preparada');
   } catch (e) { error(e.message); }
 });
 $('export').addEventListener('click', () => {
-  const text = ['BINGO MUSICAL - REGISTRO DE LA PARTIDA', `Inicio: ${new Date(state.startedAt).toLocaleString('es-ES')}`, `Partida: ${state.id}`, `Canciones que han sonado: ${state.history.length}`, '', ...state.history.map(t => `Turno ${pad(t.order)} | PDF ${pad(t.number)} | ${t.title} | ${t.artist} | ${new Date(t.heardAt).toLocaleTimeString('es-ES')}`)].join('\n');
+  const text = [`BINGO MUSICAL - ${EDICION.nombre.toUpperCase()} - REGISTRO DE LA PARTIDA`, `Inicio: ${new Date(state.startedAt).toLocaleString('es-ES')}`, `Partida: ${state.id}`, `Canciones que han sonado: ${state.history.length}`, '', ...state.history.map(t => `Turno ${pad(t.order)} | PDF ${pad(t.number)} | ${t.title} | ${t.artist} | ${new Date(t.heardAt).toLocaleTimeString('es-ES')}`)].join('\n');
   const url = URL.createObjectURL(new Blob(['\uFEFF' + text], {type: 'text/plain;charset=utf-8'}));
   const link = document.createElement('a'); link.href = url; link.download = `BINGO - Registro ${new Date(state.startedAt).toISOString().slice(0, 10)} - ${state.id.slice(0, 8)}.txt`; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Registro preparado para guardar');
@@ -634,9 +683,18 @@ window.addEventListener('storage', e => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state && !busy && !recording && !importing && !importInFlight && audio.paused) refresh().catch(() => {});
 });
+function applyEdition() {
+  document.title = EDICION.titulo;
+  $('brand-sub').textContent = EDICION.lema;
+  $('disc-edition').textContent = EDICION.disco;
+  const other = EDICION.id === 'navidad' ? window.bingoEdicion('clasica') : window.bingoEdicion('navidad');
+  $('edition-switch').href = other.id === 'clasica' ? '?edicion=clasica' : `?edicion=${other.id}`;
+  $('edition-switch').textContent = `Cambiar a ${other.nombre}`;
+}
+applyEdition();
 (async function start() {
   try {
-    const response = await fetch('catalog.json', {cache: 'no-cache'});
+    const response = await fetch(EDICION.catalogo, {cache: 'no-cache'});
     if (!response.ok) throw new Error();
     catalog = await response.json();
   } catch {

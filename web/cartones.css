@@ -1,0 +1,143 @@
+:root{--font:'Avenir Next',Avenir,'Segoe UI',system-ui,sans-serif;--lime:#cbf36b;--gold:#f5c85a}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:var(--font);color:#172033;background:#e6eaf1}
+button,input,select{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+[hidden]{display:none!important}
+
+/* ---------- Panel de ajustes ---------- */
+.panel{position:fixed;inset:0 auto 0 0;width:380px;overflow-y:auto;background:#101725;color:#fff;padding:26px 26px 30px;display:flex;flex-direction:column;gap:18px;z-index:2}
+body[data-edicion=navidad] .panel{background:linear-gradient(180deg,#0d1f1d,#0a1716)}
+.logo-word{font-weight:900;font-size:34px;letter-spacing:-2px;line-height:1;display:flex;align-items:center}
+.logo-word span{color:var(--lime)}.logo-word i{width:7px;height:7px;border-radius:50%;background:var(--lime);margin:14px 0 0 6px}
+body[data-edicion=navidad] .logo-word span,body[data-edicion=navidad] .logo-word i{color:var(--gold);background-color:transparent}
+body[data-edicion=navidad] .logo-word i{background:var(--gold)}
+.panel h1{font-size:22px;letter-spacing:-.6px;margin:14px 0 6px}
+.panel-head p{margin:0;font-size:13px;line-height:1.55;color:#aab5c8}
+form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#dfe6f2}
+.field em{font-style:normal;font-weight:400;color:#8794aa}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #34405a;background:#192335;color:#fff;font-size:14px}
+.field input:focus-visible,.field select:focus-visible,.ghost-button:focus-visible,.print-button:focus-visible,.segmented input:focus-visible+b,.checks input:focus-visible{outline:3px solid #6b8bf5;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.segmented label{position:relative;border:1px solid #34405a;border-radius:10px;padding:9px 8px;cursor:pointer;background:#192335;display:flex;flex-direction:column;gap:2px}
+.segmented input{position:absolute;opacity:0}
+.segmented b{font-size:15px}.segmented small{font-size:10px;font-weight:400;color:#93a0b6;line-height:1.25}
+.segmented label:has(input:checked){border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime);background:#1f2d22}
+body[data-edicion=navidad] .segmented label:has(input:checked){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:#2a2716}
+.series-row,.logo-row{display:flex;align-items:center;gap:10px}
+#serie{font-size:22px;font-weight:800;letter-spacing:3px;background:#192335;border:1px dashed #46536a;border-radius:10px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.ghost-button{border:1px solid #46536a;background:transparent;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.ghost-button:hover{background:#202b3d}
+.link-button{background:none;border:0;color:#aab5c8;text-decoration:underline;cursor:pointer;font-size:12px}
+#logo-preview{height:38px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+.hint{font-size:11px;font-weight:400;color:#8794aa;line-height:1.5;margin:0}
+.error{font-size:12px;color:#ff9c9c;font-weight:600}
+.error:empty{display:none}
+.checks{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#dfe6f2}
+.checks label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.checks input{width:17px;height:17px;accent-color:var(--lime)}
+body[data-edicion=navidad] .checks input{accent-color:var(--gold)}
+.panel-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px;border-top:1px solid #ffffff14;padding-top:18px}
+.print-button{border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;background:var(--lime);color:#142016;cursor:pointer}
+body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}
+.print-button:hover{filter:brightness(1.07)}
+.summary{font-size:12px;color:#dfe6f2;margin:0;line-height:1.5}
+
+/* ---------- Vista previa ---------- */
+.preview-area{margin-left:380px;padding:30px 20px 60px}
+.loading{text-align:center;color:#5f6b7f}
+.sheets{zoom:.8}
+.sheet{width:210mm;height:297mm;padding:10mm;margin:0 auto 22px;background:#fff;box-shadow:0 8px 30px rgba(16,23,37,.18);overflow:hidden;position:relative}
+.sheet.cards{display:flex;flex-direction:column}
+.cut{height:7mm;flex-shrink:0;position:relative}
+.cut:before{content:'';position:absolute;left:-6mm;right:-6mm;top:50%;border-top:.35mm dashed #b6bfcc}
+.cut:after{content:'✂';position:absolute;left:-7mm;top:50%;transform:translateY(-52%);font-size:11pt;color:#8994a6;background:#fff;padding:0 1mm}
+
+/* ---------- Cartón ---------- */
+.carton{flex:1;min-height:0;display:flex;flex-direction:column;border:.7mm solid #101725;border-radius:4.5mm;overflow:hidden;position:relative;background:#fff}
+.c-head{display:flex;align-items:center;gap:5mm;padding:3.6mm 6mm;background:#101725;color:#fff;min-height:19mm}
+.c-brand{display:flex;flex-direction:column;line-height:1}
+.c-word{font-weight:900;font-size:25pt;letter-spacing:-1.6pt}
+.c-word span{color:var(--lime)}
+.c-brand small{font-size:6.3pt;font-weight:800;letter-spacing:1.6pt;margin-top:1.4mm;color:#c8d2e2}
+.c-event{flex:1;text-align:right;font-size:14pt;font-weight:800;letter-spacing:-.3pt;line-height:1.15;overflow-wrap:anywhere}
+.c-lema{font-size:10pt;font-weight:600;opacity:.8}
+.c-logo{height:13mm;max-width:34mm;object-fit:contain;background:#fff;border-radius:2mm;padding:1mm}
+.c-grid{flex:1;min-height:0;display:grid;gap:1.6mm;padding:3.2mm 4mm 2mm;grid-auto-rows:1fr}
+.size-3 .c-grid{grid-template-columns:repeat(3,1fr)}
+.size-4 .c-grid{grid-template-columns:repeat(4,1fr)}
+.size-5 .c-grid{grid-template-columns:repeat(5,1fr);gap:1.3mm}
+.c-cell{border:.3mm solid #d5dce7;border-radius:2.2mm;padding:1.8mm 2.2mm;display:flex;flex-direction:column;gap:.5mm;overflow:hidden;background:#f7f9fc;min-height:0}
+.c-cell b{font-size:8pt;color:#4d7a20;font-variant-numeric:tabular-nums}
+.c-cell strong{font-size:12.5pt;line-height:1.15;letter-spacing:-.1pt;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.c-cell small{font-size:8pt;color:#6c778a;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.size-3 .c-cell{padding:3mm 4mm}.size-3 .c-cell b{font-size:9pt}.size-3 .c-cell strong{font-size:17pt}.size-3 .c-cell small{font-size:9pt}
+.size-5 .c-cell{padding:1.3mm 1.6mm}.size-5 .c-cell b{font-size:6.3pt}.size-5 .c-cell strong{font-size:9.4pt}.size-5 .c-cell small{font-size:6.6pt}
+.c-cell.long strong{font-size:11pt}.c-cell.xlong strong{font-size:9.6pt;letter-spacing:-.2pt}
+.size-3 .c-cell.long strong{font-size:13.5pt}.size-3 .c-cell.xlong strong{font-size:12pt}
+.size-5 .c-cell.long strong{font-size:8.4pt}.size-5 .c-cell.xlong strong{font-size:7.4pt}
+.c-cell.free{align-items:center;justify-content:center;text-align:center;background:var(--lime);border-color:var(--lime)}
+.c-cell.free span{font-size:18pt;line-height:1}.c-cell.free small{margin-top:1mm;color:#20351b;font-weight:700}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:4mm;padding:0 5mm 2.6mm;font-size:7.2pt;color:#6c778a}
+.c-code{color:#172033;white-space:nowrap}
+.c-code b{font-size:10.5pt;letter-spacing:.6pt;background:#eef1f6;border-radius:1.5mm;padding:.4mm 1.6mm;margin-left:.6mm}
+.carton.muestra:after{content:'MUESTRA';position:absolute;inset:0;display:grid;place-items:center;font-size:62pt;font-weight:900;letter-spacing:4pt;color:rgba(190,30,40,.14);transform:rotate(-16deg);pointer-events:none}
+
+/* Edición Navidad: rojo, dorado y verde abeto */
+body[data-edicion=navidad] .carton{border-color:#b98a26}
+body[data-edicion=navidad] .c-head{background:radial-gradient(circle,rgba(255,255,255,.2) .5mm,transparent .65mm) 0 0/6mm 6mm,radial-gradient(circle,rgba(255,255,255,.12) .35mm,transparent .5mm) 3mm 3mm/6mm 6mm,linear-gradient(120deg,#a3161f,#d6363d);color:#fff}
+body[data-edicion=navidad] .c-word span{color:var(--gold)}
+body[data-edicion=navidad] .c-brand small{color:#ffe3a3}
+body[data-edicion=navidad] .c-cell{background:#fffaf0;border-color:#ecdcb6}
+body[data-edicion=navidad] .c-cell b{color:#b3202a}
+body[data-edicion=navidad] .c-cell.free{background:#1f4d3e;border-color:#1f4d3e;color:var(--gold)}
+body[data-edicion=navidad] .c-cell.free small{color:#ffe3a3}
+body[data-edicion=navidad] .c-code b{background:#fdf1d4}
+
+/* ---------- Hojas de texto ---------- */
+.sheet.doc{display:flex;flex-direction:column;gap:5mm}
+.doc-head .c-head{border-radius:4mm}
+body[data-edicion=navidad] .doc-head .c-head{border:.7mm solid #b98a26}
+.doc h2{font-size:24pt;letter-spacing:-.8pt;margin:3mm 0 0}
+.doc-meta{margin:0;font-size:10pt;color:#5f6b7f}
+.song-list{list-style:none;margin:0;padding:0;columns:2;column-gap:8mm;font-size:9.6pt}
+.song-list li{break-inside:avoid;padding:1.25mm 0;border-bottom:.25mm solid #e3e8ef;display:flex;gap:2mm;align-items:baseline}
+.song-list b{font-variant-numeric:tabular-nums;min-width:6mm}
+.song-list small{color:#7a8597;font-size:8pt;margin-left:auto;padding-left:2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32mm}
+.box{width:3.2mm;height:3.2mm;border:.35mm solid #8b96a8;border-radius:.8mm;flex-shrink:0;align-self:center}
+.doc-steps{margin-top:auto;background:#f3f6fa;border-radius:3mm;padding:4mm 5mm;font-size:9.5pt;line-height:1.5}
+.doc-steps p{margin:0 0 1.5mm}.doc-steps p:last-child{margin:0}
+.url{font-weight:700;overflow-wrap:anywhere}
+.steps{margin:2mm 0 0;padding:0;list-style:none;counter-reset:paso;display:flex;flex-direction:column;gap:6mm}
+.steps li{counter-increment:paso;display:grid;grid-template-columns:15mm 1fr;align-items:center;font-size:16.5pt;line-height:1.35}
+.steps li:before{content:counter(paso);width:11mm;height:11mm;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16pt;background:#101725;color:var(--lime)}
+body[data-edicion=navidad] .steps li:before{background:#b3202a;color:var(--gold)}
+.steps em{font-style:normal;font-weight:900;color:#b3202a}
+.prizes{margin-top:4mm;border-radius:4mm;padding:6mm 7mm;background:#101725;color:#fff;display:flex;flex-direction:column;gap:5mm}
+body[data-edicion=navidad] .prizes{background:linear-gradient(120deg,#1f4d3e,#163a30)}
+.prizes h3{margin:0;font-size:15pt;color:var(--lime)}
+body[data-edicion=navidad] .prizes h3{color:var(--gold)}
+.prize{display:grid;grid-template-columns:24mm 1fr;align-items:end;gap:3mm;font-size:13pt;font-weight:800}
+.prize i{border-bottom:.4mm dashed rgba(255,255,255,.55);height:7mm}
+.ideas{margin-top:auto;border:.4mm dashed #c7cfdb;border-radius:4mm;padding:5mm 7mm}
+.ideas h3{margin:0 0 2mm;font-size:13pt}
+.ideas ul{margin:0;padding-left:5mm;font-size:11pt;line-height:1.6}
+
+@media (max-width:1250px){.sheets{zoom:.62}}
+@media (max-width:860px){
+  .panel{position:static;width:auto}
+  .preview-area{margin-left:0;padding:16px 8px 40px}
+  .sheets{zoom:.42}
+}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .panel,.loading{display:none!important}
+  .preview-area{margin:0;padding:0}
+  .sheets{zoom:1}
+  .sheet{margin:0;box-shadow:none;break-after:page}
+  .sheet:last-child{break-after:auto}
+}

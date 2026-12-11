@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+# Páginas estáticas que se publican en GitHub Pages.
+PAGES = ['index.html', 'cartones.html', 'navidad/index.html']
 
 
 class WebVersionTests(unittest.TestCase):
@@ -14,11 +16,18 @@ class WebVersionTests(unittest.TestCase):
         self.js = (ROOT / 'web' / 'navegador.js').read_text(encoding='utf-8')
 
     def test_local_references_exist(self):
-        refs = re.findall(r'(?:href|src)="([^"#:]+)"', self.html)
-        self.assertTrue(refs)
-        for ref in refs:
-            self.assertFalse(ref.startswith('/'), f'{ref} debe ser relativa para funcionar en /BINGO/')
-            self.assertTrue((ROOT / ref).is_file(), ref)
+        for page in PAGES:
+            path = ROOT / page
+            self.assertTrue(path.is_file(), page)
+            html = path.read_text(encoding='utf-8')
+            refs = re.findall(r'(?:href|src)="([^"#:?]+)"', html)
+            self.assertTrue(refs, page)
+            for ref in refs:
+                self.assertFalse(ref.startswith('/'), f'{page}: {ref} debe ser relativa para funcionar en /BINGO/')
+                target = (path.parent / ref)
+                if ref.endswith('/'):
+                    target = target / 'index.html'
+                self.assertTrue(target.is_file(), f'{page}: {ref}')
 
     def test_script_uses_existing_elements(self):
         ids = set(re.findall(r'\bid="([^"]+)"', self.html))
@@ -26,10 +35,29 @@ class WebVersionTests(unittest.TestCase):
         self.assertTrue(used)
         self.assertEqual(sorted(used - ids), [])
 
-    def test_catalog_is_served_from_the_root(self):
-        self.assertIn("fetch('catalog.json'", self.js)
-        catalog = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
-        self.assertEqual([s['number'] for s in catalog], list(range(1, 51)))
+    def test_card_generator_uses_existing_elements(self):
+        html = (ROOT / 'cartones.html').read_text(encoding='utf-8')
+        js = (ROOT / 'web' / 'cartones.js').read_text(encoding='utf-8')
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        used = set(re.findall(r"\$\('([^']+)'\)", js))
+        self.assertTrue(used)
+        self.assertEqual(sorted(used - ids), [])
+
+    def test_every_edition_has_a_full_catalog(self):
+        self.assertIn('fetch(EDICION.catalogo', self.js)
+        editions = (ROOT / 'web' / 'ediciones.js').read_text(encoding='utf-8')
+        catalogs = re.findall(r"catalogo: '([^']+)'", editions)
+        letters = re.findall(r"letra: '([A-Z])'", editions)
+        self.assertIn('catalog.json', catalogs)
+        self.assertIn('catalogos/navidad.json', catalogs)
+        self.assertEqual(len(letters), len(set(letters)), 'cada edición necesita una letra distinta')
+        for name in catalogs:
+            catalog = json.loads((ROOT / name).read_text(encoding='utf-8'))
+            self.assertEqual([s['number'] for s in catalog], list(range(1, 51)), name)
+            for song in catalog:
+                self.assertTrue(song['title'].strip() and song['artist'].strip(), f'{name}: {song}')
+            titles = [s['title'].casefold() for s in catalog]
+            self.assertEqual(len(titles), len(set(titles)), f'{name}: títulos repetidos')
 
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())

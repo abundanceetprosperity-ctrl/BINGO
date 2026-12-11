@@ -5,7 +5,9 @@
   <meta name="theme-color" content="#101725"><title>BINGO · Que suene la suerte</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="description" content="Bingo musical: sortea canciones sin repetir y comprueba cartones. Tus audios se quedan en tu navegador.">
+  <script src="web/ediciones.js"></script>
   <link rel="icon" href="web/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="web/style.css"><link rel="stylesheet" href="web/navegador.css">
+  <script src="web/cartones-core.js" defer></script>
   <script src="web/espectaculo.js" defer></script>
   <script src="web/navegador.js" defer></script>
 </head>
@@ -30,7 +32,7 @@
 
 <div class="app-shell">
  <header class="topbar">
-  <div class="brand"><div class="brand-word">BING<span>O</span><i></i></div><div class="brand-sub">QUE SUENE LA SUERTE</div></div>
+  <div class="brand"><div class="brand-word">BING<span>O</span><i></i></div><div class="brand-sub" id="brand-sub">QUE SUENE LA SUERTE</div></div>
   <div class="top-actions"><span class="local-label">Tu bingo musical</span><button id="fullscreen" class="icon-button fullscreen-button" aria-label="Pantalla completa" title="Pantalla completa" hidden><svg><use href="#i-expand"/></svg></button><button class="button outline" id="library-open"><svg><use href="#i-plus"/></svg>Añadir canciones<span id="library-badge" class="mini-badge">0/50</span></button></div>
  </header>
 
@@ -38,7 +40,7 @@
   <section class="stage" aria-label="Reproductor">
    <div class="stage-heading"><span class="eyebrow">LA MÚSICA PONE EL AZAR</span><span class="pill" id="save-status">Guardado automático</span></div>
    <div class="song-area">
-    <div class="disc-wrap" id="disc-wrap"><div class="disc-glow" aria-hidden="true"></div><canvas id="viz" class="viz" aria-hidden="true"></canvas><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="vinyl" id="vinyl"><div class="vinyl-ring"></div><div class="disc-label"><span id="disc-caption">BINGO</span><strong id="disc-number">♪</strong><small>EDICIÓN MUSICAL</small></div><span id="reveal-ring" class="reveal-ring" aria-hidden="true"></span></div><svg class="tonearm" viewBox="0 0 120 170" aria-hidden="true"><circle class="ta-base" cx="100" cy="18" r="16"/><g class="ta-arm"><rect class="ta-weight" x="93" y="0" width="14" height="11" rx="3"/><path class="ta-rod" d="M100 18 L97 96 Q95 126 52 146"/><path class="ta-head" d="M36 141 l18 -2 4 13 -18 6z"/></g><circle class="ta-pivot" cx="100" cy="18" r="6"/></svg><span class="music-spark spark-a">✦</span><span class="music-spark spark-b">+</span></div>
+    <div class="disc-wrap" id="disc-wrap"><div class="disc-glow" aria-hidden="true"></div><canvas id="viz" class="viz" aria-hidden="true"></canvas><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="vinyl" id="vinyl"><div class="vinyl-ring"></div><div class="disc-label"><span id="disc-caption">BINGO</span><strong id="disc-number">♪</strong><small id="disc-edition">EDICIÓN MUSICAL</small></div><span id="reveal-ring" class="reveal-ring" aria-hidden="true"></span></div><svg class="tonearm" viewBox="0 0 120 170" aria-hidden="true"><circle class="ta-base" cx="100" cy="18" r="16"/><g class="ta-arm"><rect class="ta-weight" x="93" y="0" width="14" height="11" rx="3"/><path class="ta-rod" d="M100 18 L97 96 Q95 126 52 146"/><path class="ta-head" d="M36 141 l18 -2 4 13 -18 6z"/></g><circle class="ta-pivot" cx="100" cy="18" r="6"/></svg><span class="music-spark spark-a">✦</span><span class="music-spark spark-b">+</span></div>
     <div class="now-label" id="now-label"><span class="eq"><i></i><i></i><i></i></span><span id="playback-status">LISTO PARA JUGAR</span></div>
     <h1 id="song-title">Que empiece<br>la música.</h1>
     <p class="song-artist" id="song-artist">Preparando el bingo…</p>
@@ -58,7 +60,7 @@
    <div class="history-footer"><button id="verify-open" class="button dark"><svg><use href="#i-grid"/></svg>¡Bingo! Comprobar cartón</button><span>La música se pausará para comprobarlo.</span></div>
   </aside>
  </main>
- <footer class="bottom-bar"><span id="session-label">Partida nueva · Todo preparado</span><button id="new-game" class="text-button"><svg><use href="#i-reset"/></svg>Nueva partida</button></footer>
+ <footer class="bottom-bar"><span id="session-label">Partida nueva · Todo preparado</span><a id="edition-switch" class="text-button edition-switch" href="?edicion=navidad">Edición Navidad</a><button id="new-game" class="text-button"><svg><use href="#i-reset"/></svg>Nueva partida</button></footer>
  <div id="banner" class="banner" role="alert" hidden></div>
 </div>
 <audio id="audio" preload="metadata"></audio>
@@ -80,7 +82,9 @@
 
 <dialog id="verify-dialog" class="modal verify-modal">
  <canvas id="confetti" class="confetti" aria-hidden="true" hidden></canvas>
- <div class="modal-header"><div><span class="eyebrow">MOMENTO DE COMPROBAR</span><h2>¿Tenemos bingo?</h2><p>Marca las canciones del cartón ganador o introduce sus números del PDF.</p></div><button class="icon-button light" data-close="verify-dialog" aria-label="Cerrar comprobación"><svg><use href="#i-close"/></svg></button></div>
+ <div class="modal-header"><div><span class="eyebrow">MOMENTO DE COMPROBAR</span><h2>¿Tenemos bingo?</h2><p>Escribe el código impreso en el cartón, o marca sus canciones.</p></div><button class="icon-button light" data-close="verify-dialog" aria-label="Cerrar comprobación"><svg><use href="#i-close"/></svg></button></div>
+ <div class="number-entry code-entry"><label for="card-code">Código del cartón</label><div><input id="card-code" placeholder="Ej.: N4K7Q-12 (abajo del cartón)" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="apply-code" class="button dark">Comprobar código</button></div><span id="code-error" class="field-error" role="alert"></span></div>
+ <p class="or-divider"><span>o, si el cartón no tiene código</span></p>
  <div class="number-entry"><label for="card-numbers">Números del cartón</label><div><input id="card-numbers" placeholder="Ej.: 01, 04, 08, 12, 19" autocomplete="off"><button id="apply-numbers" class="button subtle">Usar números</button></div><span id="number-error" class="field-error" role="alert"></span></div>
  <label class="search"><svg><use href="#i-search"/></svg><input id="verify-search" type="search" placeholder="O busca por título o artista…" aria-label="Buscar canciones del cartón"></label>
  <div id="verify-tracks" class="verify-tracks"></div>

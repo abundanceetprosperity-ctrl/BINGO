@@ -1,0 +1,191 @@
+'use strict';
+// Generador de cartones para imprimir. Todo se calcula en el navegador a partir del código de
+// cada cartón (ver cartones-core.js), así que el bingo puede comprobarlos sin guardar nada.
+const $ = id => document.getElementById(id);
+const C = window.bingoCartones;
+const AJUSTES = 'bingo-cartones:ajustes', LOGO = 'bingo-cartones:logo';
+const MAX_LOGO = 700 * 1024;
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const catalogos = new Map();
+let serie = '', logo = '', pintando = 0;
+
+const ediciones = Object.values(window.BINGO_EDICIONES);
+$('edicion').innerHTML = ediciones.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+
+function leerAjustes() {
+  try { return JSON.parse(localStorage.getItem(AJUSTES)) || {}; } catch { return {}; }
+}
+function guardarAjustes() {
+  const a = ajustes();
+  try { localStorage.setItem(AJUSTES, JSON.stringify({...a, serie})); } catch {}
+}
+function ajustes() {
+  return {
+    edicion: $('edicion').value,
+    evento: $('evento').value.trim(),
+    tamano: Number(document.querySelector('input[name="tamano"]:checked').value),
+    cantidad: Math.floor(Number($('cantidad').value)),
+    inicio: Math.floor(Number($('inicio').value)),
+    presentador: $('presentador').checked,
+    instrucciones: $('instrucciones').checked,
+    muestra: $('muestra').checked
+  };
+}
+(function restaurar() {
+  const a = leerAjustes();
+  const pedida = new URLSearchParams(location.search).get('edicion');
+  $('edicion').value = window.BINGO_EDICIONES[pedida] ? pedida : window.BINGO_EDICIONES[a.edicion] ? a.edicion : 'navidad';
+  if (typeof a.evento === 'string') $('evento').value = a.evento;
+  if ([3, 4, 5].includes(a.tamano)) document.querySelector(`input[name="tamano"][value="${a.tamano}"]`).checked = true;
+  if (a.cantidad) $('cantidad').value = a.cantidad;
+  if (a.inicio) $('inicio').value = a.inicio;
+  for (const k of ['presentador', 'instrucciones', 'muestra']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  serie = /^[A-Z2-9]{3}$/.test(a.serie || '') ? a.serie : C.nuevaSerie();
+  try { logo = localStorage.getItem(LOGO) || ''; } catch {}
+  mostrarLogo();
+})();
+
+function mostrarLogo() {
+  $('logo-preview').hidden = $('logo-clear').hidden = !logo;
+  if (logo) $('logo-preview').src = logo; else $('logo-preview').removeAttribute('src');
+}
+
+async function catalogo(ed) {
+  if (!catalogos.has(ed.id)) {
+    const r = await fetch(ed.catalogo, {cache: 'no-cache'});
+    if (!r.ok) throw new Error('No se ha podido cargar la lista de canciones.');
+    catalogos.set(ed.id, await r.json());
+  }
+  return catalogos.get(ed.id);
+}
+
+function cabecera(ed, a) {
+  return `<header class="c-head">
+    <div class="c-brand"><span class="c-word">BING<span>O</span></span><small>${esc(ed.disco)}</small></div>
+    ${a.evento ? `<div class="c-event">${esc(a.evento)}</div>` : '<div class="c-event c-lema">' + esc(ed.lema.charAt(0) + ed.lema.slice(1).toLowerCase()) + '</div>'}
+    ${logo ? `<img class="c-logo" src="${esc(logo)}" alt="">` : ''}
+  </header>`;
+}
+
+function carton(ed, a, canciones, indice) {
+  const nums = C.numeros(ed.letra, a.tamano, serie, indice, canciones.length);
+  const codigo = C.codigo(ed.letra, a.tamano, serie, indice);
+  const celdas = nums.map(n => {
+    if (n === 0) return '<div class="c-cell free"><span>★</span><small>Casilla libre</small></div>';
+    const s = canciones[n - 1];
+    const largo = s.title.length > 34 ? ' xlong' : s.title.length > 22 ? ' long' : '';
+    return `<div class="c-cell${largo}"><b>${pad(n)}</b><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div>`;
+  }).join('');
+  return `<article class="carton size-${a.tamano}${a.muestra ? ' muestra' : ''}" data-codigo="${codigo}">
+    ${cabecera(ed, a)}
+    <div class="c-grid">${celdas}</div>
+    <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span></footer>
+  </article>`;
+}
+
+function hojaPresentador(ed, a, canciones, desde, hasta) {
+  const app = new URL(`./?edicion=${ed.id}`, location.href).href;
+  return `<section class="sheet doc presenter">
+    <div class="doc-head">${cabecera(ed, a)}</div>
+    <h2>Hoja del presentador</h2>
+    <p class="doc-meta">Serie <b>${serie}</b> · Cartones ${desde}–${hasta} · ${a.tamano}×${a.tamano} · ${canciones.length} canciones</p>
+    <ol class="song-list">${canciones.map(s => `<li><span class="box"></span><b>${pad(s.number)}</b> ${esc(s.title)} <small>${esc(s.artist)}</small></li>`).join('')}</ol>
+    <div class="doc-steps">
+      <p><b>Antes de empezar:</b> abre <span class="url">${esc(app)}</span> en el ordenador conectado a los altavoces y añade las canciones (archivos de audio con el número delante: «07 - Noche de paz.mp3»).</p>
+      <p><b>Durante la partida:</b> pulsa «Siguiente al azar». Cuando alguien cante línea o bingo, pulsa «¡Bingo! Comprobar cartón» y escribe el código de abajo del cartón.</p>
+    </div>
+  </section>`;
+}
+
+function hojaInstrucciones(ed, a) {
+  return `<section class="sheet doc rules">
+    <div class="doc-head">${cabecera(ed, a)}</div>
+    <h2>Cómo se juega</h2>
+    <ol class="steps">
+      <li><div><b>Cada jugador recibe un cartón.</b> Tiene canciones en vez de números.</div></li>
+      <li><div><b>Suena una canción al azar.</b> Si está en tu cartón, táchala. ¡Atento, que a veces solo suena un trocito!</div></li>
+      <li><div><b>¿Fila, columna o diagonal completa?</b> Grita <em>«¡LÍNEA!»</em>.</div></li>
+      <li><div><b>¿Todo el cartón tachado?</b> Grita <em>«¡BINGO!»</em> y enseña el código de abajo del cartón: el presentador lo comprueba en un segundo.</div></li>
+    </ol>
+    <div class="prizes"><h3>Premios de hoy</h3><div class="prize"><span>Línea</span><i></i></div><div class="prize"><span>Bingo</span><i></i></div><div class="prize"><span>Sorpresa</span><i></i></div></div>
+    <div class="ideas">
+      <h3>Ideas para que sea inolvidable</h3>
+      <ul>
+        <li>Premios pequeños para cada línea y uno especial para el bingo (turrón, una botella, un día libre…).</li>
+        <li>Ronda relámpago: con el cartón 3×3 la partida dura unos 15 minutos.</li>
+        <li>Si alguien canta la canción entera mientras suena, ¡aplauso obligatorio!</li>
+      </ul>
+    </div>
+  </section>`;
+}
+
+async function pintar() {
+  const turno = ++pintando;
+  const a = ajustes(), ed = window.bingoEdicion(a.edicion);
+  $('form-error').textContent = '';
+  document.body.dataset.edicion = ed.id;
+  $('serie').textContent = serie;
+  guardarAjustes();
+  if (!(a.cantidad >= 1 && a.cantidad <= C.MAX_CARTONES) || !(a.inicio >= 1)) {
+    $('form-error').textContent = `Elige entre 1 y ${C.MAX_CARTONES} cartones, empezando en el 1 o más.`;
+    return;
+  }
+  const hasta = a.inicio + a.cantidad - 1;
+  if (hasta > C.MAX_CARTONES) {
+    $('form-error').textContent = `Una serie llega hasta el cartón ${C.MAX_CARTONES}. Para más, crea una serie nueva.`;
+    return;
+  }
+  let canciones;
+  try { canciones = await catalogo(ed); }
+  catch (e) { $('estado').textContent = e.message; $('estado').hidden = false; return; }
+  if (turno !== pintando) return;
+  const partes = [];
+  if (a.instrucciones) partes.push(hojaInstrucciones(ed, a));
+  for (let i = a.inicio; i <= hasta; i += 2) {
+    partes.push(`<section class="sheet cards">${carton(ed, a, canciones, i)}${i + 1 <= hasta ? '<div class="cut" aria-hidden="true"></div>' + carton(ed, a, canciones, i + 1) : ''}</section>`);
+  }
+  if (a.presentador) partes.push(hojaPresentador(ed, a, canciones, a.inicio, hasta));
+  $('hojas').innerHTML = partes.join('');
+  $('estado').hidden = true;
+  const hojas = partes.length;
+  $('resumen').textContent = `${a.cantidad} ${a.cantidad === 1 ? 'cartón' : 'cartones'} (n.º ${a.inicio}–${hasta}) · ${hojas} hoja${hojas === 1 ? '' : 's'} A4 · códigos ${C.codigo(ed.letra, a.tamano, serie, a.inicio)} a ${C.codigo(ed.letra, a.tamano, serie, hasta)}`;
+  document.title = `Cartones ${ed.letra}${a.tamano}${serie} ${a.inicio}-${hasta} · BINGO musical`;
+}
+
+let espera;
+const pintarPronto = () => { clearTimeout(espera); espera = setTimeout(pintar, 180); };
+$('form').addEventListener('input', pintarPronto);
+$('form').addEventListener('change', pintarPronto);
+$('form').addEventListener('submit', e => e.preventDefault());
+$('nueva-serie').addEventListener('click', () => {
+  if (!confirm('¿Crear una serie nueva? Los cartones que ya imprimiste con la serie ' + serie + ' siguen valiendo; solo cambian los que imprimas a partir de ahora.')) return;
+  serie = C.nuevaSerie(); $('inicio').value = 1; pintar();
+});
+$('logo-file').addEventListener('change', () => {
+  const f = $('logo-file').files[0];
+  $('logo-file').value = '';
+  $('logo-error').textContent = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { $('logo-error').textContent = 'Elige una imagen (PNG, JPG, WEBP o SVG).'; return; }
+  if (f.size > MAX_LOGO) { $('logo-error').textContent = 'La imagen es muy grande. Usa una de menos de 700 KB.'; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    logo = String(r.result);
+    try { localStorage.setItem(LOGO, logo); } catch { $('logo-error').textContent = 'El logo se usará ahora, pero no se ha podido guardar para la próxima vez.'; }
+    mostrarLogo(); pintar();
+  };
+  r.onerror = () => { $('logo-error').textContent = 'No se ha podido leer la imagen.'; };
+  r.readAsDataURL(f);
+});
+$('logo-clear').addEventListener('click', () => {
+  logo = '';
+  try { localStorage.removeItem(LOGO); } catch {}
+  mostrarLogo(); pintar();
+});
+$('imprimir').addEventListener('click', async () => {
+  clearTimeout(espera);
+  await pintar();
+  if (!$('form-error').textContent) window.print();
+});
+pintar();

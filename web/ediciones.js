@@ -1,0 +1,25 @@
+'use strict';
+// Ediciones del bingo. Cada una tiene su catálogo, su aspecto y sus propios datos guardados
+// (canciones y partidas), así que cambiar de edición no mezcla nada.
+// Se elige con ?edicion=navidad en la dirección; sin ella se abre la edición clásica.
+window.BINGO_EDICIONES = {
+  clasica: {
+    id: 'clasica', letra: 'C', nombre: 'Edición clásica', catalogo: 'catalog.json', tema: '',
+    almacen: 'bingo-musical', lema: 'QUE SUENE LA SUERTE', disco: 'EDICIÓN MUSICAL',
+    portada: ['Que empiece', 'la música.'], titulo: 'BINGO · Que suene la suerte'
+  },
+  navidad: {
+    id: 'navidad', letra: 'N', nombre: 'Edición Navidad', catalogo: 'catalogos/navidad.json', tema: 'tema-navidad',
+    almacen: 'bingo-musical-navidad', lema: 'QUE SUENE LA NAVIDAD', disco: 'EDICIÓN NAVIDAD',
+    portada: ['Que empiece', 'la Navidad.'], titulo: 'BINGO · Edición Navidad'
+  }
+};
+window.bingoEdicion = function (id) {
+  const pedido = id || new URLSearchParams(location.search).get('edicion');
+  return window.BINGO_EDICIONES[pedido] || window.BINGO_EDICIONES.clasica;
+};
+window.bingoEdicionPorLetra = letra => Object.values(window.BINGO_EDICIONES).find(e => e.letra === letra) || null;
+(function () {
+  const tema = window.bingoEdicion().tema;
+  if (tema) document.documentElement.classList.add(tema);
+})();

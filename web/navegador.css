@@ -76,3 +76,50 @@ body.revealing #disc-number{color:#3a5a1e;text-shadow:0 0 12px rgba(255,255,255,
 
 .fullscreen-button{color:#aab5c8}
 @media(max-width:760px){.bingo-stamp{font-size:22px;right:10px}.fullscreen-button{display:none}.song-area .disc-wrap{margin-top:26px}}
+
+/* ---------- Comprobar por código: mini cartón con las líneas ---------- */
+.code-entry input{text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.code-entry input::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.code-entry .field-error a{color:inherit;font-weight:700}
+.or-divider{display:flex;align-items:center;gap:10px;color:#8692a6;font-size:12px;margin:4px 0 12px}
+.or-divider:before,.or-divider:after{content:'';flex:1;height:1px;background:#e1e6ee}
+.verify-modal:has(.verify-result:not([hidden]) .mini-card) :is(.or-divider,.number-entry:not(.code-entry),.verify-tracks),.verify-modal:has(.verify-result:not([hidden]) .mini-card)>.search{display:none}
+.verify-modal:has(.verify-result:not([hidden]) .mini-card) .verify-result{max-height:none}
+.mini-card{display:grid;gap:4px;margin:12px 0 4px}
+.mini-card.size-3{grid-template-columns:repeat(3,1fr)}.mini-card.size-4{grid-template-columns:repeat(4,1fr)}.mini-card.size-5{grid-template-columns:repeat(5,1fr)}
+.mc{background:#fff;border:1px solid #e1e6ee;border-radius:8px;padding:5px 6px;min-height:48px;display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:1.2;overflow:hidden}
+.mc b{font-size:11px;color:#8a96aa;font-variant-numeric:tabular-nums}
+.mc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#2a3448;font-weight:600}
+.mc.on{background:#e3f2d3;border-color:#a6c878}.mc.on b{color:#4d7a20}
+.mc.win{background:#fff1c7;border-color:#e9b740;box-shadow:inset 0 0 0 1px #e9b740}
+.mc.free{align-items:center;justify-content:center;text-align:center}.mc.free b{font-size:15px;color:#d49a1f}
+.mc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0!important;font-size:12px!important}
+.mc-legend span{display:inline-flex;align-items:center;gap:6px}
+.mc-legend i{width:13px;height:13px;border-radius:4px;border:1px solid #d5dce7;background:#fff}
+.mc-legend i.on{background:#e3f2d3;border-color:#a6c878}.mc-legend i.win{background:#fff1c7;border-color:#e9b740}
+.edition-switch{margin-left:auto;text-decoration:none}
+.bottom-bar{gap:18px}
+
+/* ---------- Edición Navidad: dorado, rojo y verde, con nieve ---------- */
+.snow{position:absolute;inset:0;width:100%;height:100%}
+.tema-navidad{--bg:#0a1716;--lime:#f5c85a}
+.tema-navidad .stage{background:radial-gradient(ellipse at 50% 25%,rgba(31,66,56,.94) 0%,rgba(18,44,39,.92) 42%,rgba(13,31,30,.94) 80%);border-color:#28483f}
+.tema-navidad body.is-playing .stage{border-color:#6b5a2a;box-shadow:0 0 80px -30px rgba(245,200,90,.5)}
+.tema-navidad .button.lime{color:#3a2306}
+.tema-navidad .button.lime:hover{background:#ffd97a}
+.tema-navidad .disc-label{background:radial-gradient(circle at 35% 30%,#ef5b5f,#c3262c 70%);color:#fff4d6}
+.tema-navidad body.revealing #disc-number{color:#fff;text-shadow:0 0 14px rgba(255,220,140,.9)}
+.tema-navidad .disc-glow{background:radial-gradient(circle,rgba(245,200,90,.55),rgba(229,72,77,.16) 45%,transparent 68%)}
+.tema-navidad .tonearm .ta-head{fill:#f5c85a;stroke:#c99a2e}
+.tema-navidad .reveal-ring{border-color:#f5c85a}
+.tema-navidad .ambient i:nth-child(1){background:radial-gradient(circle,rgba(229,72,77,.2),transparent 62%)}
+.tema-navidad .ambient i:nth-child(2){background:radial-gradient(circle,rgba(47,158,107,.22),transparent 62%)}
+.tema-navidad .ambient i:nth-child(3){background:radial-gradient(circle,rgba(245,200,90,.14),transparent 62%)}
+.tema-navidad .history-row.current{border-color:#e8c66d;background:#fdf7e6}
+.tema-navidad .history-row.current .history-number{color:#4a3206}
+.tema-navidad .history-row.enter{animation-name:row-in-gold}
+@keyframes row-in-gold{0%{opacity:0;transform:translateX(40px) scale(.94)}50%{box-shadow:0 0 0 6px rgba(245,200,90,.5)}100%{opacity:1;transform:none;box-shadow:0 0 0 0 rgba(245,200,90,0)}}
+.tema-navidad .bingo-stamp{color:#c3262c}
+.tema-navidad .brand-word span{position:relative}
+.tema-navidad .brand-word span:before{content:'';position:absolute;left:-7px;top:-21px;width:46px;height:33px;transform:rotate(-12deg);pointer-events:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 46'%3E%3Cpath d='M7 35C12 15 27 3 44 5c9 1 14 9 12 19-6-6-13-6-16-2-4 6 5 11 11 13Z' fill='%23e5484d'/%3E%3Crect x='3' y='31' width='52' height='12' rx='6' fill='%23fff'/%3E%3Ccircle cx='56' cy='24' r='6.5' fill='%23fff'/%3E%3C/svg%3E")}
+@media(max-width:760px){.tema-navidad .brand-word span:before{left:-6px;top:-17px;width:37px;height:27px}.edition-switch{margin-left:0}.bottom-bar{flex-wrap:wrap}}
