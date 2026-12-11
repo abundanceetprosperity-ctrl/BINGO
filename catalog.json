@@ -1,0 +1,302 @@
+[
+  {
+    "number": 1,
+    "title": "Happy",
+    "artist": "Pharrell Williams",
+    "language": "Inglés"
+  },
+  {
+    "number": 2,
+    "title": "Waving Flag",
+    "artist": "K'naan",
+    "language": "Inglés"
+  },
+  {
+    "number": 3,
+    "title": "Three Little Birds",
+    "artist": "Bob Marley",
+    "language": "Inglés"
+  },
+  {
+    "number": 4,
+    "title": "Count on Me",
+    "artist": "Bruno Mars",
+    "language": "Inglés"
+  },
+  {
+    "number": 5,
+    "title": "Uptown Funk",
+    "artist": "Mark Ronson ft. Bruno Mars",
+    "language": "Inglés"
+  },
+  {
+    "number": 6,
+    "title": "Shape of You",
+    "artist": "Ed Sheeran",
+    "language": "Inglés"
+  },
+  {
+    "number": 7,
+    "title": "Dynamite",
+    "artist": "BTS",
+    "language": "Inglés"
+  },
+  {
+    "number": 8,
+    "title": "Dancing Queen",
+    "artist": "ABBA",
+    "language": "Inglés"
+  },
+  {
+    "number": 9,
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "language": "Inglés"
+  },
+  {
+    "number": 10,
+    "title": "Don't Stop Believin'",
+    "artist": "Journey",
+    "language": "Inglés"
+  },
+  {
+    "number": 11,
+    "title": "Can't Stop the Feeling!",
+    "artist": "Justin Timberlake",
+    "language": "Inglés"
+  },
+  {
+    "number": 12,
+    "title": "Shake It Off",
+    "artist": "Taylor Swift",
+    "language": "Inglés"
+  },
+  {
+    "number": 13,
+    "title": "Rolling in the Deep",
+    "artist": "Adele",
+    "language": "Inglés"
+  },
+  {
+    "number": 14,
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "language": "Inglés"
+  },
+  {
+    "number": 15,
+    "title": "Imagine",
+    "artist": "John Lennon",
+    "language": "Inglés"
+  },
+  {
+    "number": 16,
+    "title": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "language": "Inglés"
+  },
+  {
+    "number": 17,
+    "title": "Girls Just Want to Have Fun",
+    "artist": "Cyndi Lauper",
+    "language": "Inglés"
+  },
+  {
+    "number": 18,
+    "title": "Waka Waka (Esto es África)",
+    "artist": "Shakira",
+    "language": "Castellano"
+  },
+  {
+    "number": 19,
+    "title": "Despacito",
+    "artist": "Luis Fonsi ft. Daddy Yankee",
+    "language": "Castellano"
+  },
+  {
+    "number": 20,
+    "title": "Vivir mi vida",
+    "artist": "Marc Anthony",
+    "language": "Castellano"
+  },
+  {
+    "number": 21,
+    "title": "Color esperanza",
+    "artist": "Diego Torres",
+    "language": "Castellano"
+  },
+  {
+    "number": 22,
+    "title": "La bicicleta",
+    "artist": "Carlos Vives y Shakira",
+    "language": "Castellano"
+  },
+  {
+    "number": 23,
+    "title": "Bailando",
+    "artist": "Enrique Iglesias",
+    "language": "Castellano"
+  },
+  {
+    "number": 24,
+    "title": "Macarena",
+    "artist": "Los del Río",
+    "language": "Castellano"
+  },
+  {
+    "number": 25,
+    "title": "Danza Kuduro",
+    "artist": "Don Omar ft. Lucenzo",
+    "language": "Castellano"
+  },
+  {
+    "number": 26,
+    "title": "Gasolina",
+    "artist": "Daddy Yankee",
+    "language": "Castellano"
+  },
+  {
+    "number": 27,
+    "title": "La camisa negra",
+    "artist": "Juanes",
+    "language": "Castellano"
+  },
+  {
+    "number": 28,
+    "title": "Me gustas tú",
+    "artist": "Manu Chao",
+    "language": "Castellano"
+  },
+  {
+    "number": 29,
+    "title": "Bamboleo",
+    "artist": "Gipsy Kings",
+    "language": "Castellano"
+  },
+  {
+    "number": 30,
+    "title": "La Bamba",
+    "artist": "Ritchie Valens",
+    "language": "Castellano"
+  },
+  {
+    "number": 31,
+    "title": "Mediterráneo",
+    "artist": "Joan Manuel Serrat",
+    "language": "Castellano"
+  },
+  {
+    "number": 32,
+    "title": "Corazón partío",
+    "artist": "Alejandro Sanz",
+    "language": "Castellano"
+  },
+  {
+    "number": 33,
+    "title": "La flaca",
+    "artist": "Jarabe de Palo",
+    "language": "Castellano"
+  },
+  {
+    "number": 34,
+    "title": "Hijo de la Luna",
+    "artist": "Mecano",
+    "language": "Castellano"
+  },
+  {
+    "number": 35,
+    "title": "L'Estaca",
+    "artist": "Lluís Llach",
+    "language": "Català"
+  },
+  {
+    "number": 36,
+    "title": "Viatge a Itaca",
+    "artist": "Lluís Llach",
+    "language": "Català"
+  },
+  {
+    "number": 37,
+    "title": "Boig per tu",
+    "artist": "Sau",
+    "language": "Català"
+  },
+  {
+    "number": 38,
+    "title": "El boig de la ciutat",
+    "artist": "Sopa de Cabra",
+    "language": "Català"
+  },
+  {
+    "number": 39,
+    "title": "Camins",
+    "artist": "Sopa de Cabra",
+    "language": "Català"
+  },
+  {
+    "number": 40,
+    "title": "Paraules d'amor",
+    "artist": "Joan Manuel Serrat",
+    "language": "Català"
+  },
+  {
+    "number": 41,
+    "title": "Teresa Rampell",
+    "artist": "Manel",
+    "language": "Català"
+  },
+  {
+    "number": 42,
+    "title": "Al mar!",
+    "artist": "Manel",
+    "language": "Català"
+  },
+  {
+    "number": 43,
+    "title": "Els millors professors d'Europa",
+    "artist": "Manel",
+    "language": "Català"
+  },
+  {
+    "number": 44,
+    "title": "Jean-Luc",
+    "artist": "Els Amics de les Arts",
+    "language": "Català"
+  },
+  {
+    "number": 45,
+    "title": "Jo mai mai",
+    "artist": "Els Catarres",
+    "language": "Català"
+  },
+  {
+    "number": 46,
+    "title": "Jenifer",
+    "artist": "Els Catarres",
+    "language": "Català"
+  },
+  {
+    "number": 47,
+    "title": "Tanca els ulls",
+    "artist": "Txarango",
+    "language": "Català"
+  },
+  {
+    "number": 48,
+    "title": "Bon dia",
+    "artist": "Els Pets",
+    "language": "Català"
+  },
+  {
+    "number": 49,
+    "title": "Wa yeah!",
+    "artist": "Antònia Font",
+    "language": "Català"
+  },
+  {
+    "number": 50,
+    "title": "Al vent",
+    "artist": "Raimon",
+    "language": "Català"
+  }
+]

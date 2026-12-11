@@ -1,0 +1,22 @@
+# Música y partidas personales: siempre locales.
+data/
+music/
+*.mp3
+*.m4a
+*.wav
+*.ogg
+*.flac
+*.aac
+*.aiff
+*.pdf
+*.m3u8
+*.log
+.env
+.env.*
+
+# Accesos generados para cada ordenador.
+*.app/
+icon.iconset/
+__pycache__/
+*.py[cod]
+.DS_Store

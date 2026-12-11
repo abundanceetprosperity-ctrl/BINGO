@@ -1,0 +1,44 @@
+BINGO - REPRODUCTOR MUSICAL
+
+ABRIR
+Haz doble clic en BINGO.app, en el Escritorio. El reproductor se abrirá
+en el navegador y funcionará con los archivos de este Mac, sin internet.
+
+JUGAR
+1. Pulsa Empezar bingo: elegirá una canción al azar.
+2. Usa el botón redondo para pausar o continuar.
+3. Pulsa Siguiente al azar para sacar otra canción sin repetir.
+4. Si activas Siguiente automática, pasará a otra al terminar cada audio.
+El registro de la derecha conserva el número del PDF y el orden del sorteo.
+Una canción entra en el registro cuando el reproductor empieza a reproducirla.
+El volumen del Mac y el del reproductor deben estar activados para escucharla.
+
+COMPROBAR UN CARTÓN
+Pulsa ¡Bingo! Comprobar cartón. La música se pausa.
+Marca los títulos del cartón o escribe sus números del PDF y pulsa Usar números.
+Después pulsa Comprobar cartón. Verás cuáles han sonado y cuáles faltan.
+La comprobación confirma las canciones seleccionadas, no el patrón de líneas
+o las demás reglas de tu partida. Selecciona todas las casillas del cartón.
+
+AÑADIR LAS OTRAS 25 CANCIONES
+Pulsa Añadir canciones y después Añadir archivos de audio.
+Selecciona uno o varios audios; confirma qué canción del PDF contiene cada uno.
+También puedes usar Añadir junto a un título pendiente.
+Los archivos se copian a Escritorio/BINGO y conservan la numeración del PDF.
+Si ya has copiado archivos numerados a esa carpeta, pulsa Actualizar carpeta.
+Las canciones nuevas podrán entrar en el sorteo de la partida en curso.
+
+CONSERVAR LA PARTIDA
+El registro se guarda automáticamente en este Mac, incluso si cierras la pestaña.
+Al abrir de nuevo, puedes continuar; la música permanece en pausa.
+Guardar registro descarga un listado de las canciones y sus horas.
+Nueva partida empieza un sorteo nuevo y archiva el registro anterior.
+
+UBICACIONES
+Canciones: Escritorio/BINGO
+Programa: Documentos/ChatGPT/Mini Apps/BINGO
+Partida actual: data/partida.json dentro de la carpeta del programa
+Partidas archivadas: data/partidas dentro de la carpeta del programa
+
+No muevas la carpeta del programa ni la carpeta de canciones para que
+el acceso del Escritorio siga encontrándolas.
