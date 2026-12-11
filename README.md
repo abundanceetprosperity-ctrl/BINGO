@@ -22,6 +22,7 @@ La rama `bingo` incluye una versión que funciona en el navegador, sin instalar 
 - Safari borra los datos de un sitio si pasan unas semanas sin abrirlo. En iPhone o iPad, usa **Compartir → Añadir a pantalla de inicio** para conservarlos, y ten los audios a mano por si hay que añadirlos otra vez.
 - Abrir la página necesita internet. Una vez abierta, el sorteo y la música funcionan con las canciones guardadas.
 - La partida, el registro y las partidas archivadas se guardan en el navegador (localStorage). **Guardar registro** descarga el listado igual que la versión de escritorio.
+- Es un espectáculo: cada sorteo hace girar los números en el disco antes de revelar la canción, el disco gira con su brazo apoyado mientras suena, un anillo de barras sigue la música y, cuando un cartón tiene bingo, hay confeti, sello y fanfarria. El botón de pantalla completa sirve para proyectarlo. Si el sistema tiene activado «reducir movimiento», las animaciones se desactivan.
 - El sorteo, la siguiente automática y la comprobación de cartones funcionan igual. **Quitar** permite cambiar un audio asignado por error. Los archivos ocultos y los `._nombre` que macOS deja en las memorias USB se ignoran.
 
 Para activarla: en GitHub, **Settings → Pages → Build and deployment → Source: Deploy from a branch**, elige la rama `bingo` y la carpeta `/ (root)`, y pulsa **Save**.
@@ -99,8 +100,9 @@ En ese caso abre `http://127.0.0.1:18428`. `launch.py` inicia el servidor habitu
 python3 -m unittest -v
 node --check web/app.js
 node --check web/navegador.js
+node --check web/espectaculo.js
 ```
 
 Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.
 
-Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js` y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio.
+Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js`, `web/espectaculo.js` (efectos) y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio.

@@ -13,7 +13,8 @@ const FORMAT_ERROR = 'Este navegador no puede reproducir el archivo de esta canc
 let catalog = [], songs = new Map(), files = new Map();
 let state = null, tracks = [], busy = false, activePlayback = null, recording = false, audioUrl = null;
 let selected = new Set(), importQueue = [], importInFlight = false, importing = false, forcedImportNumber = null;
-let toastTimer, lastVolume = 0.75;
+let toastTimer, lastVolume = 0.75, fadeTimer = 0, reveal = null, shownHistory = -1;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = n => String(n).padStart(2, '0');
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -141,6 +142,7 @@ function randomItem(list) {
 }
 function accept(game) {
   const differentGame = state && state.id !== game.id;
+  if (reveal && (differentGame || game.current !== reveal.number)) cancelReveal();
   if (differentGame) { stopAudio(); selected.clear(); }
   state = game;
   tracks = catalog.map(s => ({...s, available: files.has(s.number), filename: files.get(s.number)?.name || null}));
@@ -188,18 +190,18 @@ function render() {
   if (!state) return;
   const available = availableCount();
   $('library-badge').textContent = `${available}/50`;
-  $('stat-played').textContent = pad(state.history.length);
-  $('stat-left').textContent = pad(remaining().length);
-  $('stat-available').textContent = pad(available);
+  setStat('stat-played', pad(state.history.length));
+  setStat('stat-left', pad(remaining().length));
+  setStat('stat-available', pad(available));
   $('history-count').textContent = state.history.length;
   $('library-summary').textContent = `${available} disponibles · ${50 - available} por añadir. El orden corresponde a tu PDF.`;
   const track = currentTrack();
-  if (track) {
-    $('song-title').textContent = track.title;
-    $('song-artist').textContent = track.artist;
-    $('disc-caption').textContent = 'CANCIÓN';
-    $('disc-number').textContent = pad(track.number);
+  if (reveal) {
+    // Durante el sorteo, el disco y el título los controla la animación.
+  } else if (track) {
+    if ($('song-title').dataset.number !== String(track.number)) showSong(track, false);
   } else {
+    delete $('song-title').dataset.number; $('song-title').removeAttribute('aria-label');
     $('song-title').innerHTML = 'Que empiece<br>la música.';
     $('song-artist').textContent = available ? `${available} canciones. Una sorpresa en cada turno.` : 'Añade tus canciones para empezar.';
     $('disc-caption').textContent = 'BINGO'; $('disc-number').textContent = '♪';
@@ -216,16 +218,97 @@ function updatePlaybackUI() {
   document.body.classList.toggle('is-playing', playing);
   $('play-toggle').innerHTML = icon(playing ? 'pause' : 'play');
   $('play-toggle').setAttribute('aria-label', playing ? 'Pausar canción' : 'Reproducir canción');
-  $('playback-status').textContent = !state?.current ? 'LISTO PARA JUGAR' : !currentTrack()?.available ? 'FALTA EL ARCHIVO DE ESTA CANCIÓN' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
+  $('playback-status').textContent = reveal ? 'SORTEANDO…' : !state?.current ? 'LISTO PARA JUGAR' : !currentTrack()?.available ? 'FALTA EL ARCHIVO DE ESTA CANCIÓN' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
 }
 function renderHistory() {
   const list = $('history-list'), query = norm($('history-search').value);
   if (!state.history.length) {
+    shownHistory = 0;
     list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('note')}</div><h3>La primera está por llegar</h3><p>Pulsa «Empezar bingo». Aquí aparecerán las canciones que vayan sonando.</p><span class="empty-dots"><i></i><i></i><i></i></span></div>`;
     return;
   }
+  const grew = shownHistory >= 0 && state.history.length > shownHistory;
+  shownHistory = state.history.length;
+  const newest = state.history[state.history.length - 1]?.number;
   const items = state.history.slice().reverse().filter(s => norm(`${s.title} ${s.artist} ${pad(s.number)}`).includes(query));
-  list.innerHTML = items.length ? items.map(s => `<div class="history-row${s.number === state.current ? ' current' : ''}"><div class="history-number" title="Número en el PDF">${pad(s.number)}</div><div class="history-track"><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div><div class="history-meta"><span class="heard-check">✓</span>Turno ${pad(s.order)} · ${new Date(s.heardAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('') : '<p class="no-match">No aparece en las canciones que han sonado.</p>';
+  list.innerHTML = items.length ? items.map(s => `<div class="history-row${s.number === state.current ? ' current' : ''}${grew && s.number === newest ? ' enter' : ''}"><div class="history-number" title="Número en el PDF">${pad(s.number)}</div><div class="history-track"><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div><div class="history-meta"><span class="heard-check">✓</span>Turno ${pad(s.order)} · ${new Date(s.heardAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('') : '<p class="no-match">No aparece en las canciones que han sonado.</p>';
+}
+
+// ---- Espectáculo: sorteo con suspenso, título letra a letra y contadores ----
+function setStat(id, value) {
+  const el = $(id);
+  if (el.textContent !== value) {
+    el.textContent = value;
+    if (el.dataset.ready) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  }
+  el.dataset.ready = '1';
+}
+function showSong(track, animate) {
+  const h1 = $('song-title'), artist = $('song-artist');
+  h1.classList.remove('teaser'); artist.classList.remove('teaser', 'arrive');
+  h1.dataset.number = String(track.number);
+  $('disc-caption').textContent = 'CANCIÓN'; $('disc-number').textContent = pad(track.number);
+  artist.textContent = track.artist;
+  if (!animate) { h1.removeAttribute('aria-label'); h1.textContent = track.title; return; }
+  h1.textContent = ''; h1.setAttribute('aria-label', track.title);
+  let i = 0;
+  track.title.split(' ').forEach((word, index) => {
+    if (index) h1.append(' ');
+    const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+    for (const ch of word) {
+      const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch;
+      c.style.setProperty('--i', i++); w.append(c);
+    }
+    h1.append(w);
+  });
+  void artist.offsetWidth; artist.classList.add('arrive');
+}
+function cancelReveal() {
+  if (!reveal) return;
+  clearTimeout(reveal.timer); reveal = null;
+  document.body.classList.remove('revealing');
+  $('song-title').classList.remove('teaser'); $('song-artist').classList.remove('teaser');
+}
+function startReveal(track) {
+  cancelReveal();
+  if (!track) return;
+  if (reduceMotion() || document.hidden) { showSong(track, false); return; }
+  const pool = tracks.filter(t => t.available).map(t => t.number), h1 = $('song-title'), artist = $('song-artist');
+  h1.dataset.number = String(track.number); h1.removeAttribute('aria-label');
+  h1.textContent = '¿Qué sonará?'; h1.classList.add('teaser');
+  artist.classList.remove('arrive'); artist.classList.add('teaser');
+  artist.textContent = `Sorteando entre ${remaining().length} canciones…`;
+  $('disc-caption').textContent = 'SORTEANDO';
+  document.body.classList.add('revealing');
+  reveal = {number: track.number, timer: 0};
+  let delay = 40, elapsed = 0, last = 0;
+  const roll = () => {
+    if (elapsed >= 1250) { finishReveal(); return; }
+    let n; do n = pool[Math.floor(Math.random() * pool.length)]; while (pool.length > 1 && n === last);
+    last = n; $('disc-number').textContent = pad(n);
+    elapsed += delay; delay = Math.min(220, delay * 1.16);
+    reveal.timer = setTimeout(roll, delay);
+  };
+  roll(); updatePlaybackUI();
+}
+function finishReveal() {
+  const number = reveal?.number; cancelReveal();
+  const track = tracks.find(t => t.number === number);
+  if (track && state?.current === number) { showSong(track, true); window.espectaculo?.burst(); }
+  render();
+}
+// La canción nueva entra con un fundido corto. Mover el volumen o silenciar lo cancela.
+function stopFade() { clearInterval(fadeTimer); fadeTimer = 0; }
+function fadeIn() {
+  stopFade();
+  const target = Number($('volume').value);
+  if (!target || document.hidden) { audio.volume = target; return; }
+  const start = performance.now(); audio.volume = 0;
+  fadeTimer = setInterval(() => {
+    const k = Math.min(1, (performance.now() - start) / 1100);
+    audio.volume = target * (1 - (1 - k) * (1 - k));
+    if (k >= 1) stopFade();
+  }, 40);
 }
 
 // ---- Reproducción ----
@@ -238,7 +321,7 @@ function stopAudio() {
   audio.pause(); activePlayback = null; setSource(null);
   $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0; $('seek').disabled = true;
 }
-async function playCurrent() {
+async function playCurrent({fade = false} = {}) {
   const track = currentTrack(), file = track && files.get(track.number);
   if (!file) { error('El archivo de esta canción no está en este navegador. Añádelo desde «Añadir canciones».'); return; }
   // Todo hasta audio.play() es síncrono para que Safari lo acepte como respuesta al clic.
@@ -246,6 +329,7 @@ async function playCurrent() {
     activePlayback = {number: track.number, gameId: state.id, addedAt: file.addedAt};
     setSource(file.blob);
     $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0;
+    if (fade) fadeIn();
   }
   try { await audio.play(); clearError(); }
   catch (e) {
@@ -259,13 +343,15 @@ async function drawNext() {
   if (!availableCount()) { openLibrary(); return; }
   if (!remaining().length) return;
   audio.pause(); clearError();
+  window.espectaculo?.unlock();
   try { command('next'); } catch (e) { error(e.message); return; }
-  await playCurrent();
+  startReveal(currentTrack());
+  await playCurrent({fade: true});
 }
 $('draw').addEventListener('click', drawNext);
 $('play-toggle').addEventListener('click', async () => {
   if (!audio.paused && !audio.ended) audio.pause();
-  else await playCurrent();
+  else { window.espectaculo?.unlock(); await playCurrent(); }
 });
 audio.addEventListener('playing', () => {
   updatePlaybackUI();
@@ -293,8 +379,8 @@ audio.addEventListener('timeupdate', () => {
 });
 $('seek').addEventListener('input', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number($('seek').value) / 1000 * audio.duration; });
 audio.volume = 0.75;
-$('volume').addEventListener('input', () => { audio.volume = Number($('volume').value); if (audio.volume > 0) lastVolume = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
-$('mute').addEventListener('click', () => { audio.volume = audio.volume ? 0 : lastVolume; $('volume').value = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
+$('volume').addEventListener('input', () => { stopFade(); audio.volume = Number($('volume').value); if (audio.volume > 0) lastVolume = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
+$('mute').addEventListener('click', () => { stopFade(); audio.volume = audio.volume ? 0 : lastVolume; $('volume').value = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
 $('history-search').addEventListener('input', renderHistory);
 
 // ---- Comprobar cartón: compara con el registro de la partida, no con los archivos ----
@@ -339,7 +425,13 @@ $('check-card').addEventListener('click', async () => {
   const missing = chosen.filter(t => !played.has(t.number));
   const result = $('verify-result'); result.classList.toggle('invalid', missing.length > 0);
   result.innerHTML = `<h3>${missing.length ? `Falta${missing.length === 1 ? '' : 'n'} ${missing.length} por sonar` : '¡Todas han sonado!'}</h3><p>${missing.length ? 'Este cartón todavía no tiene todas sus canciones registradas.' : `Las ${chosen.length} canciones seleccionadas están en el registro de esta partida.`}</p><ul>${chosen.map(t => `<li class="${played.has(t.number) ? '' : 'missing'}">${played.has(t.number) ? '✓' : '○'} ${pad(t.number)} · ${esc(t.title)} ${played.has(t.number) ? '· Ha sonado' : '· NO ha sonado'}</li>`).join('')}</ul>`;
-  result.hidden = false; result.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  result.classList.toggle('win', !missing.length); result.classList.remove('shake');
+  result.hidden = false;
+  if (!missing.length) {
+    result.insertAdjacentHTML('afterbegin', '<div class="bingo-stamp" aria-hidden="true">¡BINGO!</div>');
+    window.espectaculo?.celebrate(Number($('volume').value));
+  } else { void result.offsetWidth; result.classList.add('shake'); }
+  result.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 });
 
 // ---- Biblioteca: los audios se copian a este navegador, nunca a internet ----
@@ -503,7 +595,7 @@ document.querySelectorAll('[data-close]').forEach(button => button.addEventListe
 $('new-game').addEventListener('click', () => { audio.pause(); $('new-dialog').showModal(); });
 $('confirm-new').addEventListener('click', () => {
   if (busy || recording) return;
-  stopAudio();
+  cancelReveal(); stopFade(); stopAudio();
   try {
     command('new'); selected.clear(); $('card-numbers').value = ''; $('history-search').value = '';
     $('save-status').textContent = 'Guardado automático'; render(); $('new-dialog').close(); clearError(); toast('Nueva partida preparada');
@@ -515,6 +607,20 @@ $('export').addEventListener('click', () => {
   const link = document.createElement('a'); link.href = url; link.download = `BINGO - Registro ${new Date(state.startedAt).toISOString().slice(0, 10)} - ${state.id.slice(0, 8)}.txt`; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Registro preparado para guardar');
 });
+
+// Pantalla completa, para proyectar el bingo.
+if (document.fullscreenEnabled) {
+  const fs = $('fullscreen');
+  fs.hidden = false;
+  fs.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => toast('No se ha podido activar la pantalla completa.'));
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const on = Boolean(document.fullscreenElement), label = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    fs.innerHTML = icon(on ? 'shrink' : 'expand'); fs.setAttribute('aria-label', label); fs.title = label;
+  });
+}
 
 // Al abrir de nuevo, la partida guardada se muestra y la música queda en pausa.
 window.addEventListener('storage', e => {

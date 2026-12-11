@@ -2,3 +2,77 @@
 .library-row .remove-one{color:#5f6b7f;font-size:13px;margin-left:4px}
 .library-row .remove-one:hover{color:#ad483d}
 .library-row .track-info small{overflow-wrap:anywhere}
+
+/* ---------- Espectáculo: luces, disco vivo, sorteo y celebración ---------- */
+.app-shell{position:relative;z-index:1}
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ambient i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.55;transition:opacity 1.6s ease;will-change:transform}
+.ambient i:nth-child(1){left:-28vmax;top:-34vmax;background:radial-gradient(circle,rgba(203,243,107,.17),transparent 62%);animation:drift-a 26s ease-in-out infinite alternate}
+.ambient i:nth-child(2){right:-32vmax;top:8vmax;background:radial-gradient(circle,rgba(107,139,245,.2),transparent 62%);animation:drift-b 31s ease-in-out infinite alternate}
+.ambient i:nth-child(3){left:18vmax;bottom:-44vmax;background:radial-gradient(circle,rgba(255,126,182,.11),transparent 62%);animation:drift-c 37s ease-in-out infinite alternate}
+body.is-playing .ambient i,body.revealing .ambient i{opacity:1}
+@keyframes drift-a{to{transform:translate(20vmax,16vmax) scale(1.15)}}
+@keyframes drift-b{to{transform:translate(-18vmax,12vmax) scale(.9)}}
+@keyframes drift-c{to{transform:translate(-14vmax,-18vmax) scale(1.2)}}
+
+.stage{background:radial-gradient(ellipse at 50% 25%,rgba(38,54,78,.94) 0%,rgba(26,38,57,.92) 42%,rgba(24,34,52,.94) 80%);transition:border-color 1s,box-shadow 1s}
+body.is-playing .stage{border-color:#3e5540;box-shadow:0 0 80px -30px rgba(203,243,107,.45)}
+
+/* Disco: la etiqueta gira a 33 rpm y el número se mantiene derecho. */
+.disc-wrap{--disc:196px}
+.vinyl{z-index:2}
+.disc-label{animation:label-spin 1.8s linear infinite;animation-play-state:paused}
+.disc-label strong{animation:label-spin 1.8s linear infinite reverse;animation-play-state:paused}
+body.is-playing .disc-label,body.is-playing .disc-label strong,body.revealing .disc-label,body.revealing .disc-label strong{animation-play-state:running}
+body.is-playing .vinyl:before{animation:none}
+@keyframes label-spin{to{transform:rotate(360deg)}}
+.vinyl.pop{animation:disc-pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes disc-pop{0%{transform:scale(1)}35%{transform:scale(1.09)}100%{transform:scale(1)}}
+.disc-glow{position:absolute;left:50%;top:50%;width:calc(var(--disc)*1.35);height:calc(var(--disc)*1.35);margin:calc(var(--disc)*-.675) 0 0 calc(var(--disc)*-.675);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(203,243,107,.55),rgba(203,243,107,.12) 45%,transparent 68%);opacity:calc(.08 + .75*var(--energy,0));transform:scale(calc(.85 + .4*var(--energy,0)));z-index:0}
+.viz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.reveal-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--lime);opacity:0;pointer-events:none}
+.reveal-ring.go{animation:ring-out .9s cubic-bezier(.1,.7,.3,1)}
+@keyframes ring-out{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.75)}}
+.music-spark.pop{animation:spark-pop .8s cubic-bezier(.2,1.5,.4,1)}
+@keyframes spark-pop{0%{transform:scale(1) rotate(0)}40%{transform:scale(2.2) rotate(90deg);filter:drop-shadow(0 0 8px var(--lime))}100%{transform:scale(1) rotate(180deg)}}
+
+/* Brazo del tocadiscos: se apoya en el disco mientras suena. */
+.tonearm{position:absolute;top:-10px;right:-8px;width:43%;height:auto;overflow:visible;pointer-events:none;z-index:3;filter:drop-shadow(0 6px 8px rgba(5,10,20,.55))}
+.tonearm .ta-base{fill:#243146;stroke:#46536a;stroke-width:2}
+.tonearm .ta-pivot{fill:#cfd8e6;stroke:#8f9db3;stroke-width:2}
+.tonearm .ta-weight{fill:#9aa8be}
+.tonearm .ta-rod{fill:none;stroke:#d7dfeb;stroke-width:4.5;stroke-linecap:round}
+.tonearm .ta-head{fill:#cbf36b;stroke:#9cc24a;stroke-width:1.5;stroke-linejoin:round}
+.tonearm .ta-arm{transform-box:view-box;transform-origin:100px 18px;transform:rotate(-24deg);transition:transform 1s cubic-bezier(.3,1.25,.5,1)}
+body.is-playing .tonearm .ta-arm,body.revealing .tonearm .ta-arm{transform:rotate(0deg)}
+
+/* Sorteo: números que giran y título que aparece letra a letra. */
+body.revealing #disc-number{color:#3a5a1e;text-shadow:0 0 12px rgba(255,255,255,.6)}
+#song-title.teaser,#song-artist.teaser{animation:teaser 1s ease-in-out infinite alternate}
+#song-title.teaser{color:#c7d3e6}
+@keyframes teaser{from{opacity:.45}to{opacity:1}}
+#song-title .w{display:inline-block;white-space:nowrap}
+#song-title .ch{display:inline-block;animation:ch-in .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*26ms)}
+@keyframes ch-in{from{opacity:0;transform:translateY(.55em) rotate(10deg) scale(.5);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+#song-artist.arrive{animation:artist-in .7s .35s ease-out both}
+@keyframes artist-in{from{opacity:0;transform:translateY(8px);letter-spacing:.2em}to{opacity:1;transform:none}}
+
+.button.lime.draw{position:relative;overflow:hidden}
+.button.lime.draw:not(:disabled):after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s ease-in-out 1.5s infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.game-stats strong.bump{animation:bump .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{40%{transform:scale(1.35);color:var(--lime)}}
+.history-row.enter{animation:row-in .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes row-in{0%{opacity:0;transform:translateX(40px) scale(.94);box-shadow:0 0 0 0 rgba(203,243,107,0)}50%{box-shadow:0 0 0 6px rgba(203,243,107,.45)}100%{opacity:1;transform:none;box-shadow:0 0 0 0 rgba(203,243,107,0)}}
+
+/* ¡Bingo! Sello, confeti y aviso cuando faltan canciones. */
+.verify-result{position:relative}
+.bingo-stamp{position:absolute;right:16px;top:12px;font-weight:900;font-size:30px;line-height:1.1;color:#4d7a20;border:4px solid currentColor;border-radius:12px;padding:2px 12px;letter-spacing:1px;transform:rotate(-11deg);opacity:.92;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+@keyframes stamp{from{transform:rotate(-11deg) scale(3.2);opacity:0}to{transform:rotate(-11deg) scale(1);opacity:.92}}
+.verify-result.win h3{font-size:24px}
+.verify-result.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+
+.fullscreen-button{color:#aab5c8}
+@media(max-width:760px){.bingo-stamp{font-size:22px;right:10px}.fullscreen-button{display:none}.song-area .disc-wrap{margin-top:26px}}
