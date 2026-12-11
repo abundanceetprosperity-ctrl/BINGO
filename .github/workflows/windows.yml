@@ -6,6 +6,7 @@ on:
       - '.github/workflows/windows.yml'
       - 'windows_bingo.py'
       - 'server.py'
+      - 'test_server.py'
       - 'web/**'
       - 'catalog.json'
 permissions:
