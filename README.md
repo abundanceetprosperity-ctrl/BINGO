@@ -1,0 +1,90 @@
+# BINGO · Que suene la suerte
+
+Reproductor de bingo musical en español. Sortea canciones sin repetir, registra las que empiezan a reproducirse y comprueba las canciones de un cartón ganador.
+
+## Qué incluye
+
+- Catálogo de 50 canciones, con los números y el orden de la lista del presentador.
+- Reproducción aleatoria, pausa, avance, volumen y siguiente canción automática opcional.
+- Historial lateral con título, artista, número del catálogo, turno y hora.
+- Comprobación de cartones por números o por selección de títulos.
+- Importación de los audios que falten, conservando el archivo original.
+- Guardado de la partida, exportación del registro y archivo de partidas anteriores.
+
+Los audios y las partidas se guardan en el ordenador. Este repositorio contiene el programa y los títulos del catálogo; no incluye canciones ni registros personales.
+
+## Instalación
+
+Necesitas Python 3.9 o posterior y un navegador moderno. El programa utiliza únicamente la biblioteca estándar de Python: no requiere `pip` ni una compilación.
+
+1. Descarga el repositorio y descomprímelo en una carpeta permanente, o clónalo con Git.
+2. Abre una terminal en esa carpeta y ejecuta:
+
+   ```sh
+   python3 launch.py
+   ```
+
+3. El reproductor se abrirá en `http://127.0.0.1:18427`.
+4. Pulsa **Añadir canciones → Añadir archivos de audio** y asigna cada archivo al título correspondiente.
+
+En Windows, si `python3` no está disponible, utiliza `py -3 launch.py`.
+
+### Acceso en el Escritorio de macOS
+
+Desde la carpeta del programa, ejecuta una vez:
+
+```sh
+python3 install_macos.py
+```
+
+Después abre **BINGO.app** en el Escritorio con doble clic. El acceso utiliza la ubicación actual del programa; si lo mueves, vuelve a ejecutar el instalador.
+
+## Canciones
+
+Por defecto, BINGO utiliza la carpeta `BINGO` del Escritorio (`~/Desktop/BINGO`) y la crea si aún no existe. Puedes importar audios desde el reproductor o copiar archivos numerados a esa carpeta y pulsar **Actualizar carpeta**.
+
+Ejemplos de nombres:
+
+```text
+01 - Happy - Pharrell Williams.mp3
+05 - Uptown Funk - Mark Ronson ft. Bruno Mars.mp3
+08 - Dancing Queen - ABBA.mp3
+```
+
+El número inicial identifica la canción en `catalog.json`. Los títulos mantienen el orden de la lista del presentador; el sorteo usa un orden aleatorio. Solo participan las canciones cuyo archivo está disponible. Puedes empezar con 25 y añadir las otras 25 más adelante.
+
+Se admiten MP3, M4A, WAV, OGG, FLAC, AAC y AIFF, hasta 150 MB por archivo. La reproducción de cada formato depende del navegador; MP3 es la opción más sencilla. La importación no sustituye canciones que ya tengan un archivo.
+
+## Jugar y comprobar un bingo
+
+1. Pulsa **Empezar bingo**. Cada canción queda registrada cuando comienza a reproducirse.
+2. Pulsa **Siguiente al azar** cuando quieras continuar, o activa **Siguiente automática**.
+3. Cuando alguien cante bingo, pulsa **¡Bingo! Comprobar cartón**. La música se pausa.
+4. Introduce los números del cartón o marca sus títulos. La comprobación muestra cuáles han sonado y cuáles faltan.
+
+La comprobación verifica las canciones seleccionadas. El presentador debe comprobar también las líneas o el patrón que exijan las reglas de la partida. El registro indica el inicio de la reproducción, incluso si el dispositivo estaba silenciado; no certifica que toda la canción se haya escuchado.
+
+## Guardado y funcionamiento local
+
+La partida se guarda en `data/partida.json`. **Nueva partida** archiva la anterior en `data/partidas/`. **Guardar registro** descarga un listado legible. Al recargar el reproductor, se recupera el registro y la música queda pausada.
+
+El servidor escucha solo en el propio ordenador. No necesita internet después de la instalación. GitHub guarda el código; esta versión se ejecuta localmente y no funciona directamente como una página de GitHub Pages.
+
+Para utilizar otras carpetas o detener el servidor con `Ctrl+C`, inicia el servidor en primer plano:
+
+```sh
+python3 server.py --music "/ruta/a/tus/canciones" --data "/ruta/a/tus/partidas" --port 18428
+```
+
+En ese caso abre `http://127.0.0.1:18428`. `launch.py` inicia el servidor habitual en segundo plano, en el puerto 18427.
+
+## Desarrollo y comprobaciones
+
+```sh
+python3 -m unittest -v
+node --check web/app.js
+```
+
+Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.
+
+Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS).
