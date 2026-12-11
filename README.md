@@ -18,9 +18,11 @@ Los audios y las partidas se guardan en el ordenador. Este repositorio contiene 
 La rama `bingo` incluye una versión que funciona en el navegador, sin instalar nada: `index.html` en la raíz del repositorio. Se publica en `https://abundanceetprosperity-ctrl.github.io/BINGO/` cuando GitHub Pages usa esa rama.
 
 - Pulsa **Añadir canciones** y elige tus audios, o **Añadir una carpeta** para añadirlos todos a la vez. Los archivos que empiezan por su número del PDF (`05 - Uptown Funk.mp3`) se asignan solos; para los demás, el reproductor pregunta qué canción es.
-- Las canciones se guardan solo en ese navegador y en ese dispositivo (IndexedDB). No se suben a internet ni al repositorio. En otro navegador u otro dispositivo hay que añadirlas de nuevo, y también si se borran los datos del sitio.
+- Las canciones se guardan solo en ese navegador y en ese dispositivo (IndexedDB). No se suben a internet ni al repositorio. En otro navegador u otro dispositivo hay que añadirlas de nuevo, y también si se borran los datos del sitio. Si Chrome pregunta si quieres «subir» los archivos de una carpeta, acepta: solo los lee el navegador.
+- Safari borra los datos de un sitio si pasan unas semanas sin abrirlo. En iPhone o iPad, usa **Compartir → Añadir a pantalla de inicio** para conservarlos, y ten los audios a mano por si hay que añadirlos otra vez.
+- Abrir la página necesita internet. Una vez abierta, el sorteo y la música funcionan con las canciones guardadas.
 - La partida, el registro y las partidas archivadas se guardan en el navegador (localStorage). **Guardar registro** descarga el listado igual que la versión de escritorio.
-- El sorteo, la siguiente automática y la comprobación de cartones funcionan igual. **Quitar** permite cambiar un audio asignado por error.
+- El sorteo, la siguiente automática y la comprobación de cartones funcionan igual. **Quitar** permite cambiar un audio asignado por error. Los archivos ocultos y los `._nombre` que macOS deja en las memorias USB se ignoran.
 
 Para activarla: en GitHub, **Settings → Pages → Build and deployment → Source: Deploy from a branch**, elige la rama `bingo` y la carpeta `/ (root)`, y pulsa **Save**.
 

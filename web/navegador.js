@@ -6,12 +6,13 @@ const $ = id => document.getElementById(id);
 const audio = $('audio');
 const GAME_KEY = 'bingo-musical:partida';
 const ARCHIVE_KEY = 'bingo-musical:partidas';
-const DB_NAME = 'bingo-musical', STORE = 'canciones';
+const DB_NAME = 'bingo-musical', STORE = 'canciones', INFO = 'info';
 const EXTENSIONS = ['.mp3', '.m4a', '.wav', '.ogg', '.flac', '.aac', '.aiff', '.aif'];
 const MAX_BYTES = 150 * 1024 * 1024, MAX_ARCHIVED = 30;
+const FORMAT_ERROR = 'Este navegador no puede reproducir el archivo de esta canción. Prueba con un MP3: quítala en «Añadir canciones» y añádela de nuevo.';
 let catalog = [], songs = new Map(), files = new Map();
 let state = null, tracks = [], busy = false, activePlayback = null, recording = false, audioUrl = null;
-let selected = new Set(), importQueue = [], importInFlight = false, forcedImportNumber = null;
+let selected = new Set(), importQueue = [], importInFlight = false, importing = false, forcedImportNumber = null;
 let toastTimer, lastVolume = 0.75;
 const pad = n => String(n).padStart(2, '0');
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -32,13 +33,27 @@ function error(message) { $('banner').textContent = message; $('banner').hidden 
 function clearError() { $('banner').hidden = true; }
 
 // ---- Almacenamiento de audios (IndexedDB) ----
+// Dos almacenes: «canciones» guarda el audio y «info» sus datos (nombre, fecha). Así se
+// comprueba qué hay sin volver a leer los audios, que se leen una sola vez por sesión.
 let dbPromise = null;
 function openDb() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error('Este navegador no permite guardar canciones. Usa Chrome, Edge, Firefox o Safari actualizados.')); return; }
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE, {keyPath: 'number'});
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = () => {
+        const db = req.result, tx = req.transaction;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, {keyPath: 'number'});
+        if (!db.objectStoreNames.contains(INFO)) {
+          const info = db.createObjectStore(INFO, {keyPath: 'number'});
+          tx.objectStore(STORE).openCursor().onsuccess = e => {
+            const cursor = e.target.result; if (!cursor) return;
+            const r = cursor.value;
+            info.put({number: r.number, name: r.name, type: r.type || '', size: r.size || 0, addedAt: r.addedAt || new Date().toISOString()});
+            cursor.continue();
+          };
+        }
+      };
       req.onsuccess = () => { const db = req.result; db.onversionchange = () => db.close(); resolve(db); };
       req.onerror = () => reject(new Error('No se puede abrir el almacenamiento del navegador. Si es una ventana privada, abre BINGO en una ventana normal.'));
     });
@@ -49,35 +64,48 @@ function openDb() {
 async function dbRun(mode, operation) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode), req = operation(tx.objectStore(STORE));
-    tx.oncomplete = () => resolve(req.result);
-    tx.onabort = () => reject(tx.error || req.error || new Error('Operación cancelada.'));
+    const tx = db.transaction([STORE, INFO], mode);
+    let req;
+    try { req = operation(tx); }
+    catch (e) { try { tx.abort(); } catch {} reject(e); return; }
+    tx.oncomplete = () => resolve(req?.result);
+    tx.onabort = () => reject(tx.error || req?.error || new Error('Operación cancelada.'));
   });
 }
-function storageMessage(e) {
-  if (e?.name === 'QuotaExceededError') return 'No queda espacio para más canciones en este navegador. Libera espacio en el dispositivo o usa archivos MP3 más pequeños.';
-  if (e?.name === 'ConstraintError') return 'Esta canción ya tiene un archivo. Quítalo primero si quieres cambiarlo.';
-  return e?.message || 'No se ha podido guardar la canción en este navegador.';
+function storageError(e) {
+  const err = new Error(e?.message || 'No se ha podido guardar la canción en este navegador.');
+  if (e?.name === 'QuotaExceededError') { err.message = 'No queda espacio para más canciones en este navegador. Libera espacio en el dispositivo o usa archivos MP3 más pequeños.'; err.quota = true; }
+  if (e?.name === 'ConstraintError') { err.message = 'Esta canción ya tiene un archivo. Quítalo primero si quieres cambiarlo.'; err.exists = true; }
+  return err;
 }
 async function loadFiles() {
-  const records = await dbRun('readonly', store => store.getAll());
-  files = new Map();
-  for (const r of records) {
-    if (!songs.has(r.number)) continue;
-    const blob = r.blob instanceof Blob ? r.blob : r.data ? new Blob([r.data], {type: r.type || ''}) : null;
-    if (blob && blob.size > 0) files.set(r.number, {name: r.name, blob});
+  const infos = await dbRun('readonly', tx => tx.objectStore(INFO).getAll());
+  const next = new Map();
+  for (const info of infos) {
+    if (!songs.has(info.number)) continue;
+    const cached = files.get(info.number);
+    if (cached && cached.addedAt === info.addedAt) { next.set(info.number, cached); continue; }
+    const r = await dbRun('readonly', tx => tx.objectStore(STORE).get(info.number));
+    const blob = r?.blob instanceof Blob ? r.blob : r?.data ? new Blob([r.data], {type: info.type || ''}) : null;
+    if (blob && blob.size > 0) next.set(info.number, {name: info.name, addedAt: info.addedAt, blob});
+  }
+  files = next;
+}
+async function saveFile(number, file, addedAt) {
+  const info = {number, name: file.name, type: file.type || '', size: file.size, addedAt};
+  const write = audio => dbRun('readwrite', tx => { tx.objectStore(STORE).add(audio); return tx.objectStore(INFO).add(info); });
+  try { await write({number, blob: file}); }
+  catch (e) {
+    if (e?.name === 'QuotaExceededError' || e?.name === 'ConstraintError') throw storageError(e);
+    // Algunos navegadores (p. ej. Safari en ventana privada) no guardan archivos: se guarda el contenido.
+    try { await write({number, data: await file.arrayBuffer()}); }
+    catch (e2) { throw storageError(e2); }
   }
 }
-async function saveFile(number, file) {
-  const record = {number, name: file.name, type: file.type || '', size: file.size, addedAt: new Date().toISOString()};
-  try { await dbRun('readwrite', store => store.add({...record, blob: file})); }
-  catch (e) {
-    // Algunos navegadores (p. ej. Safari en ventana privada) no guardan archivos: se guarda el contenido.
-    if (e?.name === 'QuotaExceededError' || e?.name === 'ConstraintError') throw new Error(storageMessage(e));
-    try { const data = await file.arrayBuffer(); await dbRun('readwrite', store => store.add({...record, data})); }
-    catch (e2) { throw new Error(storageMessage(e2)); }
-  }
-  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+let persistAsked = false;
+function askPersistence() {
+  if (persistAsked || !navigator.storage?.persist) return;
+  persistAsked = true; navigator.storage.persist().catch(() => {});
 }
 
 // ---- Partida (localStorage) ----
@@ -188,7 +216,7 @@ function updatePlaybackUI() {
   document.body.classList.toggle('is-playing', playing);
   $('play-toggle').innerHTML = icon(playing ? 'pause' : 'play');
   $('play-toggle').setAttribute('aria-label', playing ? 'Pausar canción' : 'Reproducir canción');
-  $('playback-status').textContent = !state?.current ? 'LISTO PARA JUGAR' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
+  $('playback-status').textContent = !state?.current ? 'LISTO PARA JUGAR' : !currentTrack()?.available ? 'FALTA EL ARCHIVO DE ESTA CANCIÓN' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
 }
 function renderHistory() {
   const list = $('history-list'), query = norm($('history-search').value);
@@ -214,15 +242,16 @@ async function playCurrent() {
   const track = currentTrack(), file = track && files.get(track.number);
   if (!file) { error('El archivo de esta canción no está en este navegador. Añádelo desde «Añadir canciones».'); return; }
   // Todo hasta audio.play() es síncrono para que Safari lo acepte como respuesta al clic.
-  if (!activePlayback || activePlayback.number !== track.number || activePlayback.gameId !== state.id || activePlayback.blob !== file.blob) {
-    activePlayback = {number: track.number, gameId: state.id, blob: file.blob};
+  if (!activePlayback || activePlayback.number !== track.number || activePlayback.gameId !== state.id || activePlayback.addedAt !== file.addedAt) {
+    activePlayback = {number: track.number, gameId: state.id, addedAt: file.addedAt};
     setSource(file.blob);
     $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0;
   }
   try { await audio.play(); clearError(); }
   catch (e) {
     if (e?.name === 'AbortError') return;
-    error('Pulsa el botón de reproducir para iniciar el audio. Si no suena, comprueba el archivo en la biblioteca.'); updatePlaybackUI();
+    error(e?.name === 'NotSupportedError' ? FORMAT_ERROR : 'Pulsa el botón de reproducir para iniciar el audio. Si no suena, comprueba el archivo en la biblioteca.');
+    updatePlaybackUI();
   }
 }
 async function drawNext() {
@@ -256,7 +285,7 @@ audio.addEventListener('ended', () => {
   updatePlaybackUI();
   if ($('auto-next').checked && !$('verify-dialog').open && !$('new-dialog').open && !$('library-dialog').open && !$('assign-dialog').open) drawNext();
 });
-audio.addEventListener('error', () => { if (activePlayback) error('Este navegador no puede reproducir el archivo. Prueba con un MP3 o comprueba que la canción se abre en tu dispositivo.'); updatePlaybackUI(); });
+audio.addEventListener('error', () => { if (activePlayback) error(FORMAT_ERROR); updatePlaybackUI(); });
 audio.addEventListener('loadedmetadata', () => { $('time-total').textContent = time(audio.duration); $('seek').disabled = !Number.isFinite(audio.duration); });
 audio.addEventListener('timeupdate', () => {
   $('time-current').textContent = time(audio.currentTime);
@@ -315,16 +344,25 @@ $('check-card').addEventListener('click', async () => {
 
 // ---- Biblioteca: los audios se copian a este navegador, nunca a internet ----
 function renderLibrary() {
-  $('library-list').innerHTML = tracks.map(t => `<div class="library-row"><span class="track-n">${pad(t.number)}</span><div class="track-info"><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.language)}${t.filename ? ` · ${esc(t.filename)}` : ''}</small></div>${t.available ? `<span class="ready-tag">${icon('check')}Lista</span><button class="text-button remove-one" data-remove="${t.number}" aria-label="Quitar ${esc(t.title)}">Quitar</button>` : `<button class="button subtle add-one" data-add="${t.number}">Añadir</button>`}</div>`).join('');
+  $('library-list').innerHTML = tracks.map(t => `<div class="library-row"><span class="track-n">${pad(t.number)}</span><div class="track-info"><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.language)}${t.filename ? ` · ${esc(t.filename)}` : ''}</small></div>${t.available ? `<span class="ready-tag">${icon('check')}Lista</span><button class="text-button remove-one" data-remove="${t.number}" aria-label="Quitar ${esc(t.title)}"${importing ? ' disabled' : ''}>Quitar</button>` : `<button class="button subtle add-one" data-add="${t.number}" aria-label="Añadir ${esc(t.title)}"${importing ? ' disabled' : ''}>Añadir</button>`}</div>`).join('');
+  $('import-many').disabled = importing; $('import-folder').disabled = importing;
   renderStorageInfo();
 }
 async function renderStorageInfo() {
-  let text = 'Las canciones se guardan solo en este navegador y en este dispositivo; no se suben a internet. En otro navegador u otro dispositivo tendrás que añadirlas de nuevo.';
+  let text = 'Las canciones se guardan solo en este navegador y en este dispositivo; no se suben a internet. En otro navegador u otro dispositivo tendrás que añadirlas de nuevo. Safari puede borrarlas si pasan varias semanas sin abrir BINGO.';
   try {
     const {usage} = await navigator.storage.estimate();
     if (usage) text += ` Espacio usado: ${Math.max(1, Math.round(usage / 1048576))} MB.`;
   } catch {}
   $('library-location').textContent = text;
+}
+function focusLibraryButton(selector) {
+  if (!$('library-dialog').open) return;
+  renderLibrary(); $('library-list').querySelector(selector)?.focus();
+}
+function setImporting(value) {
+  importing = value;
+  if ($('library-dialog').open) renderLibrary();
 }
 async function openLibrary() {
   try { await refresh(); } catch (e) { error(e.message); }
@@ -342,18 +380,25 @@ $('folder-input').addEventListener('change', () => importFiles(Array.from($('fol
 $('library-list').addEventListener('click', async e => {
   const add = e.target.closest('[data-add]');
   if (add) { forcedImportNumber = Number(add.dataset.add); $('file-input').multiple = false; $('file-input').value = ''; $('file-input').click(); return; }
-  const remove = e.target.closest('[data-remove]'); if (!remove) return;
+  const remove = e.target.closest('[data-remove]'); if (!remove || importing) return;
   const number = Number(remove.dataset.remove), song = songs.get(number);
   if (!confirm(`¿Quitar «${song.title}» de este navegador? Podrás añadirla de nuevo. El registro de la partida no cambia.`)) return;
   if (activePlayback?.number === number) stopAudio();
-  try { await dbRun('readwrite', store => store.delete(number)); await refresh(); toast(`${pad(number)} · ${song.title} quitada`); }
-  catch (e) { error(storageMessage(e)); }
+  try {
+    await dbRun('readwrite', tx => { tx.objectStore(STORE).delete(number); return tx.objectStore(INFO).delete(number); });
+    await refresh(); focusLibraryButton(`[data-add="${number}"]`); toast(`${pad(number)} · ${song.title} quitada`);
+  } catch (e) { error(storageError(e).message); }
 });
 async function addForTrack(number, file) {
-  try { await addFile(number, file); await refresh(); toast(`${pad(number)} · ${songs.get(number).title} añadida`); }
+  if (importing) return;
+  setImporting(true);
+  try { await addFile(number, file); askPersistence(); await refresh(); toast(`${pad(number)} · ${songs.get(number).title} añadida`); }
   catch (e) { await refresh().catch(() => {}); toast(e.message); }
+  finally { setImporting(false); focusLibraryButton(`[data-remove="${number}"], [data-add="${number}"]`); }
 }
-const isAudioFile = file => EXTENSIONS.includes(extOf(file.name)) || file.type.startsWith('audio/');
+// Se ignoran los archivos ocultos y los «._nombre» que macOS deja en memorias USB.
+const isAudioFile = file => !file.name.startsWith('.') && !/(^|\/)__MACOSX\//.test(file.webkitRelativePath || '')
+  && (EXTENSIONS.includes(extOf(file.name)) || file.type.startsWith('audio/'));
 async function looksLikeAudio(file) {
   // Reconoce los contenedores de audio habituales sin modificar el archivo.
   const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
@@ -365,11 +410,12 @@ async function looksLikeAudio(file) {
 }
 async function addFile(number, file) {
   if (!songs.has(number)) throw new Error('Selecciona una canción del listado.');
-  if (files.has(number)) throw new Error('Esta canción ya tiene un archivo. Quítalo primero si quieres cambiarlo.');
+  if (files.has(number)) throw storageError({name: 'ConstraintError'});
   if (file.size <= 128 || file.size > MAX_BYTES) throw new Error(`${file.name}: elige un audio de hasta 150 MB.`);
   if (!await looksLikeAudio(file)) throw new Error(`${file.name} no parece contener audio. Elige un MP3, M4A, WAV, FLAC, OGG, AAC o AIFF.`);
-  await saveFile(number, file);
-  files.set(number, {name: file.name, blob: file});
+  const addedAt = new Date().toISOString();
+  await saveFile(number, file, addedAt);
+  files.set(number, {name: file.name, addedAt, blob: file});
 }
 function numberFromName(name) {
   const match = name.match(/^(\d{1,2})\s*[-_. ]/), n = match && Number(match[1]);
@@ -390,28 +436,36 @@ function guessTrack(file) {
   return byTitle.length === 1 ? byTitle[0].number : numberFromName(file.name);
 }
 async function importFiles(list) {
+  if (importing || importInFlight) { toast('Espera a que terminen de guardarse las canciones.'); return; }
   const candidates = list.filter(isAudioFile).sort((a, b) => a.name.localeCompare(b.name, 'es', {numeric: true}));
   if (!candidates.length) { if (list.length) toast('No se ha encontrado ningún archivo de audio.'); return; }
-  try { await refresh(); } catch (e) { error(e.message); return; }
+  setImporting(true);
   const ask = [], problems = []; let added = 0, skipped = 0;
-  $('library-summary').textContent = 'Guardando canciones…';
-  for (const file of candidates) {
-    const n = autoNumber(file);
-    if (!n) { ask.push(file); continue; }
-    if (files.has(n)) { skipped++; continue; }
-    try { await addFile(n, file); added++; }
-    catch (e) {
-      problems.push(e.message);
-      if (/espacio/.test(e.message)) break;
+  try {
+    await refresh();
+    $('library-summary').textContent = 'Guardando canciones…';
+    for (const file of candidates) {
+      const n = autoNumber(file);
+      if (!n) { ask.push(file); continue; }
+      if (files.has(n)) { skipped++; continue; }
+      try { await addFile(n, file); added++; }
+      catch (e) {
+        if (e.exists) { skipped++; continue; }
+        problems.push(e.message);
+        if (e.quota) break;
+      }
     }
-  }
+  } catch (e) { problems.push(e.message); }
+  finally { setImporting(false); }
   try { await refresh(); } catch {}
+  if (added) askPersistence();
   if (problems.length) error(problems.slice(0, 3).join(' '));
   const parts = [];
   if (added) parts.push(`${added} canci${added === 1 ? 'ón añadida' : 'ones añadidas'}`);
   if (skipped) parts.push(`${skipped} ya estaba${skipped === 1 ? '' : 'n'}`);
+  if (ask.length && !tracks.some(t => !t.available)) parts.push('Las 50 canciones ya están preparadas');
   if (parts.length) toast(parts.join(' · '));
-  importQueue = ask.filter(() => tracks.some(t => !t.available));
+  importQueue = tracks.some(t => !t.available) ? ask : [];
   showNextImport();
 }
 function showNextImport() {
@@ -433,7 +487,7 @@ $('assign-confirm').addEventListener('click', async () => {
   const file = importQueue[0], number = Number($('assign-track').value);
   importInFlight = true; $('assign-confirm').disabled = true; $('assign-confirm').textContent = 'Guardando…'; $('assign-skip').disabled = true;
   try {
-    await addFile(number, file); await refresh();
+    await addFile(number, file); askPersistence(); await refresh();
     toast(`${pad(number)} · ${songs.get(number).title} añadida`);
     importQueue.shift();
   } catch (e) { toast(e.message); }
@@ -457,17 +511,22 @@ $('confirm-new').addEventListener('click', () => {
 });
 $('export').addEventListener('click', () => {
   const text = ['BINGO MUSICAL - REGISTRO DE LA PARTIDA', `Inicio: ${new Date(state.startedAt).toLocaleString('es-ES')}`, `Partida: ${state.id}`, `Canciones que han sonado: ${state.history.length}`, '', ...state.history.map(t => `Turno ${pad(t.order)} | PDF ${pad(t.number)} | ${t.title} | ${t.artist} | ${new Date(t.heardAt).toLocaleTimeString('es-ES')}`)].join('\n');
-  const url = URL.createObjectURL(new Blob(['﻿' + text], {type: 'text/plain;charset=utf-8'}));
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + text], {type: 'text/plain;charset=utf-8'}));
   const link = document.createElement('a'); link.href = url; link.download = `BINGO - Registro ${new Date(state.startedAt).toISOString().slice(0, 10)} - ${state.id.slice(0, 8)}.txt`; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Registro preparado para guardar');
 });
 
 // Al abrir de nuevo, la partida guardada se muestra y la música queda en pausa.
 window.addEventListener('storage', e => {
-  if (e.key === GAME_KEY && state && !recording) { try { accept(readGame()); } catch {} }
+  if (e.key !== GAME_KEY || !state || recording) return;
+  try {
+    const game = readGame();
+    if (activePlayback && (game.id !== activePlayback.gameId || game.current !== activePlayback.number)) stopAudio();
+    accept(game);
+  } catch {}
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state && !busy && !recording && !importInFlight && audio.paused) refresh().catch(() => {});
+  if (!document.hidden && state && !busy && !recording && !importing && !importInFlight && audio.paused) refresh().catch(() => {});
 });
 (async function start() {
   try {
