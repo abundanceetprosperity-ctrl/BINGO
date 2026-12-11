@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101725"><title>BINGO · Que suene la suerte</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="Bingo musical: sortea canciones sin repetir y comprueba cartones. Tus audios se quedan en tu navegador.">
+  <link rel="icon" href="web/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="web/style.css"><link rel="stylesheet" href="web/navegador.css">
+  <script src="web/navegador.js" defer></script>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true"><defs>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+ <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c2 0 3-2 5-5m2-2c2-3 3-5 5-5h3m-4-4 4 4-4 4m0 4 4 4-4 4"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4V5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+</defs></svg>
+
+<div class="app-shell">
+ <header class="topbar">
+  <div class="brand"><div class="brand-word">BING<span>O</span><i></i></div><div class="brand-sub">QUE SUENE LA SUERTE</div></div>
+  <div class="top-actions"><span class="local-label">Tu bingo musical</span><button class="button outline" id="library-open"><svg><use href="#i-plus"/></svg>Añadir canciones<span id="library-badge" class="mini-badge">0/50</span></button></div>
+ </header>
+
+ <main class="game-layout">
+  <section class="stage" aria-label="Reproductor">
+   <div class="stage-heading"><span class="eyebrow">LA MÚSICA PONE EL AZAR</span><span class="pill" id="save-status">Guardado automático</span></div>
+   <div class="song-area">
+    <div class="disc-wrap"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="vinyl" id="vinyl"><div class="vinyl-ring"></div><div class="disc-label"><span id="disc-caption">BINGO</span><strong id="disc-number">♪</strong><small>EDICIÓN MUSICAL</small></div></div><span class="music-spark spark-a">✦</span><span class="music-spark spark-b">+</span></div>
+    <div class="now-label" id="now-label"><span class="eq"><i></i><i></i><i></i></span><span id="playback-status">LISTO PARA JUGAR</span></div>
+    <h1 id="song-title">Que empiece<br>la música.</h1>
+    <p class="song-artist" id="song-artist">Preparando el bingo…</p>
+    <div class="track-position"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición de la canción" disabled><div class="time-labels"><span id="time-current">0:00</span><span id="time-total">0:00</span></div></div>
+    <div class="transport"><button id="play-toggle" class="pause-button" aria-label="Reproducir canción" title="Reproducir o pausar" disabled><svg><use href="#i-play"/></svg></button><button id="draw" class="button lime draw" disabled><svg><use href="#i-shuffle"/></svg><span id="draw-label">Preparando…</span></button></div>
+    <p class="draw-note" id="draw-note">Una canción al azar. Ninguna repetida.</p>
+    <div class="player-settings"><label class="auto-toggle"><input id="auto-next" type="checkbox"><span class="switch"></span><span>Siguiente automática</span></label><div class="volume"><button id="mute" class="icon-button" aria-label="Silenciar"><svg><use href="#i-volume"/></svg></button><input id="volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Volumen"></div></div>
+   </div>
+   <div class="game-stats"><div><strong id="stat-played">00</strong><span>HAN SONADO</span></div><div><strong id="stat-left">00</strong><span>POR SONAR</span></div><div><strong id="stat-available">00</strong><span>DISPONIBLES</span></div></div>
+  </section>
+
+  <aside class="history-panel" aria-label="Registro de la partida">
+   <div class="history-heading"><div><span class="eyebrow">EL REGISTRO DE TU PARTIDA</span><h2>Ya han sonado<span id="history-count">0</span></h2></div><button id="export" class="icon-button light" title="Guardar registro" aria-label="Guardar registro" disabled><svg><use href="#i-download"/></svg></button></div>
+   <p class="history-intro">Cada canción queda anotada cuando empieza a sonar.</p>
+   <label class="search"><svg><use href="#i-search"/></svg><input id="history-search" type="search" placeholder="Buscar una canción o artista…" aria-label="Buscar en el historial"></label>
+   <div class="history-list" id="history-list" aria-live="polite"><div class="empty-state"><div class="empty-icon"><svg><use href="#i-note"/></svg></div><h3>La primera está por llegar</h3><p>Pulsa «Empezar bingo». Aquí aparecerán las canciones que vayan sonando.</p><span class="empty-dots"><i></i><i></i><i></i></span></div></div>
+   <div class="history-footer"><button id="verify-open" class="button dark"><svg><use href="#i-grid"/></svg>¡Bingo! Comprobar cartón</button><span>La música se pausará para comprobarlo.</span></div>
+  </aside>
+ </main>
+ <footer class="bottom-bar"><span id="session-label">Partida nueva · Todo preparado</span><button id="new-game" class="text-button"><svg><use href="#i-reset"/></svg>Nueva partida</button></footer>
+ <div id="banner" class="banner" role="alert" hidden></div>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<dialog id="library-dialog" class="modal library-modal">
+ <div class="modal-header"><div><span class="eyebrow">TU COLECCIÓN</span><h2>50 canciones, un bingo.</h2><p id="library-summary">Añade las que faltan cuando quieras.</p></div><button class="icon-button light" data-close="library-dialog" aria-label="Cerrar biblioteca"><svg><use href="#i-close"/></svg></button></div>
+ <div class="library-toolbar"><button id="import-many" class="button dark"><svg><use href="#i-plus"/></svg>Añadir archivos de audio</button><button id="import-folder" class="button subtle">Añadir una carpeta</button><span>MP3, M4A, WAV y otros audios</span></div>
+ <p class="library-help">Se guardan en este navegador, con el número del PDF. Los archivos que empiezan por su número (por ejemplo «05 - Uptown Funk.mp3») se asignan solos. Las canciones nuevas también podrán salir en esta partida.</p>
+ <div class="library-list" id="library-list"></div>
+ <p class="library-location" id="library-location"></p>
+</dialog>
+
+<dialog id="assign-dialog" class="modal compact-modal">
+ <div class="modal-header"><div><span class="eyebrow">AÑADIR CANCIÓN</span><h2>¿Qué canción es?</h2></div><button class="icon-button light" data-close="assign-dialog" aria-label="Cancelar importación"><svg><use href="#i-close"/></svg></button></div>
+ <p class="filename-label" id="import-filename"></p><label for="assign-track" class="field-label">Canción del PDF</label><select id="assign-track"></select><p class="muted">Se guardará una copia en este navegador. El archivo original no cambia y no se sube a internet.</p>
+ <div class="modal-actions"><button id="assign-skip" class="button subtle">Omitir archivo</button><button id="assign-confirm" class="button dark">Añadir canción</button></div>
+</dialog>
+
+<dialog id="verify-dialog" class="modal verify-modal">
+ <div class="modal-header"><div><span class="eyebrow">MOMENTO DE COMPROBAR</span><h2>¿Tenemos bingo?</h2><p>Marca las canciones del cartón ganador o introduce sus números del PDF.</p></div><button class="icon-button light" data-close="verify-dialog" aria-label="Cerrar comprobación"><svg><use href="#i-close"/></svg></button></div>
+ <div class="number-entry"><label for="card-numbers">Números del cartón</label><div><input id="card-numbers" placeholder="Ej.: 01, 04, 08, 12, 19" autocomplete="off"><button id="apply-numbers" class="button subtle">Usar números</button></div><span id="number-error" class="field-error" role="alert"></span></div>
+ <label class="search"><svg><use href="#i-search"/></svg><input id="verify-search" type="search" placeholder="O busca por título o artista…" aria-label="Buscar canciones del cartón"></label>
+ <div id="verify-tracks" class="verify-tracks"></div>
+ <div id="verify-result" class="verify-result" aria-live="polite" hidden></div>
+ <div class="modal-actions sticky-actions"><button id="clear-card" class="text-button">Vaciar selección</button><span id="selection-count">0 seleccionadas</span><button id="check-card" class="button dark" disabled><svg><use href="#i-check"/></svg>Comprobar cartón</button></div>
+</dialog>
+
+<dialog id="new-dialog" class="modal compact-modal">
+ <div class="modal-header"><div><span class="eyebrow">VOLVEMOS A EMPEZAR</span><h2>¿Nueva partida?</h2></div></div><p>El registro de esta partida se archivará y todas las canciones disponibles volverán a entrar en el sorteo.</p><div class="modal-actions"><button class="button subtle" data-close="new-dialog">Seguir jugando</button><button class="button dark" id="confirm-new">Sí, nueva partida</button></div>
+</dialog>
+<input id="file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.aiff,.aif" multiple hidden>
+<input id="folder-input" type="file" webkitdirectory multiple hidden>
+</body></html>

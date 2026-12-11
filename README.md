@@ -13,6 +13,19 @@ Reproductor de bingo musical en español. Sortea canciones sin repetir, registra
 
 Los audios y las partidas se guardan en el ordenador. Este repositorio contiene el programa y los títulos del catálogo; no incluye canciones ni registros personales.
 
+## Versión web (GitHub Pages)
+
+La rama `bingo` incluye una versión que funciona en el navegador, sin instalar nada: `index.html` en la raíz del repositorio. Se publica en `https://abundanceetprosperity-ctrl.github.io/BINGO/` cuando GitHub Pages usa esa rama.
+
+- Pulsa **Añadir canciones** y elige tus audios, o **Añadir una carpeta** para añadirlos todos a la vez. Los archivos que empiezan por su número del PDF (`05 - Uptown Funk.mp3`) se asignan solos; para los demás, el reproductor pregunta qué canción es.
+- Las canciones se guardan solo en ese navegador y en ese dispositivo (IndexedDB). No se suben a internet ni al repositorio. En otro navegador u otro dispositivo hay que añadirlas de nuevo, y también si se borran los datos del sitio.
+- La partida, el registro y las partidas archivadas se guardan en el navegador (localStorage). **Guardar registro** descarga el listado igual que la versión de escritorio.
+- El sorteo, la siguiente automática y la comprobación de cartones funcionan igual. **Quitar** permite cambiar un audio asignado por error.
+
+Para activarla: en GitHub, **Settings → Pages → Build and deployment → Source: Deploy from a branch**, elige la rama `bingo` y la carpeta `/ (root)`, y pulsa **Save**.
+
+Para probarla en tu ordenador, abre una terminal en la carpeta del repositorio, ejecuta `python3 -m http.server 8000` y abre `http://127.0.0.1:8000/`. Abrir `index.html` con doble clic no funciona, porque el navegador bloquea la lectura de `catalog.json`.
+
 ## Instalación
 
 Necesitas Python 3.9 o posterior y un navegador moderno. El programa utiliza únicamente la biblioteca estándar de Python: no requiere `pip` ni una compilación.
@@ -68,7 +81,7 @@ La comprobación verifica las canciones seleccionadas. El presentador debe compr
 
 La partida se guarda en `data/partida.json`. **Nueva partida** archiva la anterior en `data/partidas/`. **Guardar registro** descarga un listado legible. Al recargar el reproductor, se recupera el registro y la música queda pausada.
 
-El servidor escucha solo en el propio ordenador. No necesita internet después de la instalación. GitHub guarda el código; esta versión se ejecuta localmente y no funciona directamente como una página de GitHub Pages.
+El servidor escucha solo en el propio ordenador. No necesita internet después de la instalación. Esta versión de escritorio se ejecuta localmente; la versión para GitHub Pages es `index.html` (ver **Versión web**).
 
 Para utilizar otras carpetas o detener el servidor con `Ctrl+C`, inicia el servidor en primer plano:
 
@@ -83,8 +96,9 @@ En ese caso abre `http://127.0.0.1:18428`. `launch.py` inicia el servidor habitu
 ```sh
 python3 -m unittest -v
 node --check web/app.js
+node --check web/navegador.js
 ```
 
 Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.
 
-Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS).
+Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js` y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio.

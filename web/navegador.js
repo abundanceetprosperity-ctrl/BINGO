@@ -1,0 +1,488 @@
+'use strict';
+// Versión para navegador (GitHub Pages): funciona sin server.py.
+// Los audios se guardan en IndexedDB y la partida en localStorage, solo en este navegador.
+// Nada se sube a internet.
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+const GAME_KEY = 'bingo-musical:partida';
+const ARCHIVE_KEY = 'bingo-musical:partidas';
+const DB_NAME = 'bingo-musical', STORE = 'canciones';
+const EXTENSIONS = ['.mp3', '.m4a', '.wav', '.ogg', '.flac', '.aac', '.aiff', '.aif'];
+const MAX_BYTES = 150 * 1024 * 1024, MAX_ARCHIVED = 30;
+let catalog = [], songs = new Map(), files = new Map();
+let state = null, tracks = [], busy = false, activePlayback = null, recording = false, audioUrl = null;
+let selected = new Set(), importQueue = [], importInFlight = false, forcedImportNumber = null;
+let toastTimer, lastVolume = 0.75;
+const pad = n => String(n).padStart(2, '0');
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const time = sec => !Number.isFinite(sec) ? '0:00' : `${Math.floor(sec / 60)}:${pad(Math.floor(sec % 60))}`;
+const heard = () => new Set((state?.history || []).map(x => x.number));
+const remaining = () => tracks.filter(x => x.available && !heard().has(x.number));
+const currentTrack = () => tracks.find(x => x.number === state?.current);
+const availableCount = () => tracks.filter(x => x.available).length;
+const extOf = name => (name.match(/\.[^./\\]+$/) || [''])[0].toLowerCase();
+
+function toast(message) {
+  clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4500);
+}
+function error(message) { $('banner').textContent = message; $('banner').hidden = false; }
+function clearError() { $('banner').hidden = true; }
+
+// ---- Almacenamiento de audios (IndexedDB) ----
+let dbPromise = null;
+function openDb() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('Este navegador no permite guardar canciones. Usa Chrome, Edge, Firefox o Safari actualizados.')); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, {keyPath: 'number'});
+      req.onsuccess = () => { const db = req.result; db.onversionchange = () => db.close(); resolve(db); };
+      req.onerror = () => reject(new Error('No se puede abrir el almacenamiento del navegador. Si es una ventana privada, abre BINGO en una ventana normal.'));
+    });
+    dbPromise.catch(() => { dbPromise = null; });
+  }
+  return dbPromise;
+}
+async function dbRun(mode, operation) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, mode), req = operation(tx.objectStore(STORE));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onabort = () => reject(tx.error || req.error || new Error('Operación cancelada.'));
+  });
+}
+function storageMessage(e) {
+  if (e?.name === 'QuotaExceededError') return 'No queda espacio para más canciones en este navegador. Libera espacio en el dispositivo o usa archivos MP3 más pequeños.';
+  if (e?.name === 'ConstraintError') return 'Esta canción ya tiene un archivo. Quítalo primero si quieres cambiarlo.';
+  return e?.message || 'No se ha podido guardar la canción en este navegador.';
+}
+async function loadFiles() {
+  const records = await dbRun('readonly', store => store.getAll());
+  files = new Map();
+  for (const r of records) {
+    if (!songs.has(r.number)) continue;
+    const blob = r.blob instanceof Blob ? r.blob : r.data ? new Blob([r.data], {type: r.type || ''}) : null;
+    if (blob && blob.size > 0) files.set(r.number, {name: r.name, blob});
+  }
+}
+async function saveFile(number, file) {
+  const record = {number, name: file.name, type: file.type || '', size: file.size, addedAt: new Date().toISOString()};
+  try { await dbRun('readwrite', store => store.add({...record, blob: file})); }
+  catch (e) {
+    // Algunos navegadores (p. ej. Safari en ventana privada) no guardan archivos: se guarda el contenido.
+    if (e?.name === 'QuotaExceededError' || e?.name === 'ConstraintError') throw new Error(storageMessage(e));
+    try { const data = await file.arrayBuffer(); await dbRun('readwrite', store => store.add({...record, data})); }
+    catch (e2) { throw new Error(storageMessage(e2)); }
+  }
+  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+}
+
+// ---- Partida (localStorage) ----
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+function newGame() { return {id: uuid(), startedAt: new Date().toISOString(), history: [], current: null, revision: 0}; }
+function writeGame(game) {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(game)); }
+  catch { throw new Error('No se ha podido guardar la partida en este navegador. Comprueba que no sea una ventana privada.'); }
+}
+function readGame() {
+  try {
+    const game = JSON.parse(localStorage.getItem(GAME_KEY));
+    if (game && typeof game.id === 'string' && Array.isArray(game.history)) return game;
+  } catch {}
+  const game = newGame(); writeGame(game); return game;
+}
+function archiveGame(game) {
+  let archived = [];
+  try { archived = JSON.parse(localStorage.getItem(ARCHIVE_KEY)) || []; } catch {}
+  archived = [...archived.filter(g => g?.id !== game.id), game].slice(-MAX_ARCHIVED);
+  try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archived)); } catch {}
+}
+function randomItem(list) {
+  // Sorteo uniforme con el generador criptográfico del navegador.
+  const limit = Math.floor(0x100000000 / list.length) * list.length, buf = new Uint32Array(1);
+  do crypto.getRandomValues(buf); while (buf[0] >= limit);
+  return list[buf[0] % list.length];
+}
+function accept(game) {
+  const differentGame = state && state.id !== game.id;
+  if (differentGame) { stopAudio(); selected.clear(); }
+  state = game;
+  tracks = catalog.map(s => ({...s, available: files.has(s.number), filename: files.get(s.number)?.name || null}));
+  render();
+}
+async function refresh() {
+  await loadFiles();
+  accept(readGame());
+}
+function command(action, fields = {}) {
+  let game = readGame();
+  if (game.id !== state.id) { accept(game); throw new Error('La partida ha cambiado en otra pestaña. Revisa el registro y vuelve a intentarlo.'); }
+  if (action === 'next') {
+    const played = new Set(game.history.map(x => x.number));
+    const left = [...files.keys()].filter(n => !played.has(n));
+    if (!left.length) throw new Error('Ya han sonado todas las canciones disponibles.');
+    game.current = randomItem(left);
+  } else if (action === 'heard') {
+    const number = fields.number;
+    if (number !== game.current || !songs.has(number)) throw new Error('Esta canción ya no es la canción actual.');
+    if (!game.history.some(x => x.number === number)) game.history.push({...songs.get(number), heardAt: new Date().toISOString(), order: game.history.length + 1});
+  } else if (action === 'new') {
+    if (game.history.length) archiveGame(game);
+    game = newGame();
+  } else throw new Error('Acción no reconocida.');
+  game.revision += 1;
+  writeGame(game); accept(game);
+}
+
+// ---- Pantalla principal ----
+function setBusy(value) { busy = value; renderControls(); }
+function renderControls() {
+  if (!state) return;
+  const left = remaining().length, noSongs = availableCount() === 0;
+  $('draw').disabled = busy || recording || (!noSongs && left === 0);
+  $('draw-label').textContent = busy ? 'Preparando…' : noSongs ? 'Añadir canciones' : left === 0 ? 'Todas han sonado' : state.history.length || state.current ? 'Siguiente al azar' : 'Empezar bingo';
+  $('draw-note').textContent = noSongs ? 'Elige tus audios. Se quedan en este navegador.' : left === 0 ? 'Puedes añadir más canciones o empezar una nueva partida.' : 'Una canción al azar. Ninguna repetida.';
+  $('play-toggle').disabled = busy || !currentTrack()?.available;
+  $('export').disabled = !state.history.length;
+  $('confirm-new').disabled = busy || recording;
+  $('new-game').disabled = busy || recording;
+  $('verify-open').disabled = busy || recording;
+}
+function render() {
+  if (!state) return;
+  const available = availableCount();
+  $('library-badge').textContent = `${available}/50`;
+  $('stat-played').textContent = pad(state.history.length);
+  $('stat-left').textContent = pad(remaining().length);
+  $('stat-available').textContent = pad(available);
+  $('history-count').textContent = state.history.length;
+  $('library-summary').textContent = `${available} disponibles · ${50 - available} por añadir. El orden corresponde a tu PDF.`;
+  const track = currentTrack();
+  if (track) {
+    $('song-title').textContent = track.title;
+    $('song-artist').textContent = track.artist;
+    $('disc-caption').textContent = 'CANCIÓN';
+    $('disc-number').textContent = pad(track.number);
+  } else {
+    $('song-title').innerHTML = 'Que empiece<br>la música.';
+    $('song-artist').textContent = available ? `${available} canciones. Una sorpresa en cada turno.` : 'Añade tus canciones para empezar.';
+    $('disc-caption').textContent = 'BINGO'; $('disc-number').textContent = '♪';
+  }
+  const started = new Date(state.startedAt);
+  $('session-label').textContent = state.history.length
+    ? `Partida del ${started.toLocaleDateString('es-ES')} · ${state.history.length} canciones registradas`
+    : 'Partida nueva · Todo preparado';
+  renderControls(); renderHistory(); updatePlaybackUI();
+  if ($('library-dialog').open) renderLibrary();
+}
+function updatePlaybackUI() {
+  const playing = !audio.paused && !audio.ended;
+  document.body.classList.toggle('is-playing', playing);
+  $('play-toggle').innerHTML = icon(playing ? 'pause' : 'play');
+  $('play-toggle').setAttribute('aria-label', playing ? 'Pausar canción' : 'Reproducir canción');
+  $('playback-status').textContent = !state?.current ? 'LISTO PARA JUGAR' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
+}
+function renderHistory() {
+  const list = $('history-list'), query = norm($('history-search').value);
+  if (!state.history.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('note')}</div><h3>La primera está por llegar</h3><p>Pulsa «Empezar bingo». Aquí aparecerán las canciones que vayan sonando.</p><span class="empty-dots"><i></i><i></i><i></i></span></div>`;
+    return;
+  }
+  const items = state.history.slice().reverse().filter(s => norm(`${s.title} ${s.artist} ${pad(s.number)}`).includes(query));
+  list.innerHTML = items.length ? items.map(s => `<div class="history-row${s.number === state.current ? ' current' : ''}"><div class="history-number" title="Número en el PDF">${pad(s.number)}</div><div class="history-track"><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div><div class="history-meta"><span class="heard-check">✓</span>Turno ${pad(s.order)} · ${new Date(s.heardAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('') : '<p class="no-match">No aparece en las canciones que han sonado.</p>';
+}
+
+// ---- Reproducción ----
+function setSource(blob) {
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = blob ? URL.createObjectURL(blob) : null;
+  if (audioUrl) audio.src = audioUrl; else { audio.removeAttribute('src'); audio.load(); }
+}
+function stopAudio() {
+  audio.pause(); activePlayback = null; setSource(null);
+  $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0; $('seek').disabled = true;
+}
+async function playCurrent() {
+  const track = currentTrack(), file = track && files.get(track.number);
+  if (!file) { error('El archivo de esta canción no está en este navegador. Añádelo desde «Añadir canciones».'); return; }
+  // Todo hasta audio.play() es síncrono para que Safari lo acepte como respuesta al clic.
+  if (!activePlayback || activePlayback.number !== track.number || activePlayback.gameId !== state.id || activePlayback.blob !== file.blob) {
+    activePlayback = {number: track.number, gameId: state.id, blob: file.blob};
+    setSource(file.blob);
+    $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0;
+  }
+  try { await audio.play(); clearError(); }
+  catch (e) {
+    if (e?.name === 'AbortError') return;
+    error('Pulsa el botón de reproducir para iniciar el audio. Si no suena, comprueba el archivo en la biblioteca.'); updatePlaybackUI();
+  }
+}
+async function drawNext() {
+  if (busy || recording) return;
+  if (!availableCount()) { openLibrary(); return; }
+  if (!remaining().length) return;
+  audio.pause(); clearError();
+  try { command('next'); } catch (e) { error(e.message); return; }
+  await playCurrent();
+}
+$('draw').addEventListener('click', drawNext);
+$('play-toggle').addEventListener('click', async () => {
+  if (!audio.paused && !audio.ended) audio.pause();
+  else await playCurrent();
+});
+audio.addEventListener('playing', () => {
+  updatePlaybackUI();
+  const started = activePlayback;
+  if (!started || started.gameId !== state.id || heard().has(started.number) || recording) return;
+  recording = true; renderControls();
+  try {
+    command('heard', {number: started.number});
+    $('save-status').textContent = 'Partida guardada';
+  } catch (e) {
+    audio.pause(); $('save-status').textContent = 'Registro pendiente';
+    error(`No se ha podido anotar la canción: ${e.message} Pulsa reproducir para volver a intentarlo.`);
+  } finally { recording = false; renderControls(); }
+});
+audio.addEventListener('pause', updatePlaybackUI);
+audio.addEventListener('ended', () => {
+  updatePlaybackUI();
+  if ($('auto-next').checked && !$('verify-dialog').open && !$('new-dialog').open && !$('library-dialog').open && !$('assign-dialog').open) drawNext();
+});
+audio.addEventListener('error', () => { if (activePlayback) error('Este navegador no puede reproducir el archivo. Prueba con un MP3 o comprueba que la canción se abre en tu dispositivo.'); updatePlaybackUI(); });
+audio.addEventListener('loadedmetadata', () => { $('time-total').textContent = time(audio.duration); $('seek').disabled = !Number.isFinite(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  $('time-current').textContent = time(audio.currentTime);
+  if (Number.isFinite(audio.duration) && audio.duration > 0) $('seek').value = Math.round(audio.currentTime / audio.duration * 1000);
+});
+$('seek').addEventListener('input', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number($('seek').value) / 1000 * audio.duration; });
+audio.volume = 0.75;
+$('volume').addEventListener('input', () => { audio.volume = Number($('volume').value); if (audio.volume > 0) lastVolume = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
+$('mute').addEventListener('click', () => { audio.volume = audio.volume ? 0 : lastVolume; $('volume').value = audio.volume; $('mute').setAttribute('aria-label', audio.volume ? 'Silenciar' : 'Activar sonido'); });
+$('history-search').addEventListener('input', renderHistory);
+
+// ---- Comprobar cartón: compara con el registro de la partida, no con los archivos ----
+function renderVerifier() {
+  const q = norm($('verify-search').value);
+  const visible = tracks.filter(t => norm(`${t.title} ${t.artist} ${pad(t.number)}`).includes(q));
+  $('verify-tracks').innerHTML = visible.map(t => `<label class="verify-track"><input type="checkbox" data-number="${t.number}" ${selected.has(t.number) ? 'checked' : ''}><span class="verify-n">${pad(t.number)}</span><span><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span></label>`).join('') || '<p class="no-match">No se ha encontrado esa canción.</p>';
+  $('selection-count').textContent = `${selected.size} seleccionada${selected.size === 1 ? '' : 's'}`;
+  $('check-card').disabled = selected.size === 0;
+}
+function invalidateResult() { $('verify-result').hidden = true; }
+function applyNumbers() {
+  const raw = $('card-numbers').value.trim();
+  const values = raw ? raw.split(/[\s,;]+/) : [];
+  if (values.some(n => !/^\d{1,2}$/.test(n) || Number(n) < 1 || Number(n) > 50)) {
+    $('number-error').textContent = 'Escribe números del 01 al 50, separados por comas o espacios.';
+    return false;
+  }
+  selected = new Set(values.map(Number)); $('number-error').textContent = ''; invalidateResult(); renderVerifier(); return true;
+}
+$('verify-open').addEventListener('click', async () => {
+  audio.pause(); clearError();
+  try { await refresh(); } catch (e) { error(e.message); return; }
+  invalidateResult(); renderVerifier(); $('verify-dialog').showModal();
+});
+$('verify-search').addEventListener('input', renderVerifier);
+$('apply-numbers').addEventListener('click', applyNumbers);
+$('card-numbers').addEventListener('input', () => { invalidateResult(); $('number-error').textContent = ''; $('check-card').disabled = !selected.size && !$('card-numbers').value.trim(); });
+$('card-numbers').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyNumbers(); } });
+$('verify-tracks').addEventListener('change', e => {
+  const n = Number(e.target.dataset.number); if (!n) return;
+  if (e.target.checked) selected.add(n); else selected.delete(n);
+  $('card-numbers').value = [...selected].sort((a, b) => a - b).map(pad).join(', ');
+  $('number-error').textContent = ''; invalidateResult(); renderVerifier();
+});
+$('clear-card').addEventListener('click', () => { selected.clear(); $('card-numbers').value = ''; $('number-error').textContent = ''; invalidateResult(); renderVerifier(); });
+$('check-card').addEventListener('click', async () => {
+  // Aplica los números editados desde la última selección antes de comprobar.
+  if (!applyNumbers() || !selected.size) return;
+  try { await refresh(); } catch (e) { error(e.message); return; }
+  const played = heard(), chosen = tracks.filter(t => selected.has(t.number));
+  const missing = chosen.filter(t => !played.has(t.number));
+  const result = $('verify-result'); result.classList.toggle('invalid', missing.length > 0);
+  result.innerHTML = `<h3>${missing.length ? `Falta${missing.length === 1 ? '' : 'n'} ${missing.length} por sonar` : '¡Todas han sonado!'}</h3><p>${missing.length ? 'Este cartón todavía no tiene todas sus canciones registradas.' : `Las ${chosen.length} canciones seleccionadas están en el registro de esta partida.`}</p><ul>${chosen.map(t => `<li class="${played.has(t.number) ? '' : 'missing'}">${played.has(t.number) ? '✓' : '○'} ${pad(t.number)} · ${esc(t.title)} ${played.has(t.number) ? '· Ha sonado' : '· NO ha sonado'}</li>`).join('')}</ul>`;
+  result.hidden = false; result.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+});
+
+// ---- Biblioteca: los audios se copian a este navegador, nunca a internet ----
+function renderLibrary() {
+  $('library-list').innerHTML = tracks.map(t => `<div class="library-row"><span class="track-n">${pad(t.number)}</span><div class="track-info"><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.language)}${t.filename ? ` · ${esc(t.filename)}` : ''}</small></div>${t.available ? `<span class="ready-tag">${icon('check')}Lista</span><button class="text-button remove-one" data-remove="${t.number}" aria-label="Quitar ${esc(t.title)}">Quitar</button>` : `<button class="button subtle add-one" data-add="${t.number}">Añadir</button>`}</div>`).join('');
+  renderStorageInfo();
+}
+async function renderStorageInfo() {
+  let text = 'Las canciones se guardan solo en este navegador y en este dispositivo; no se suben a internet. En otro navegador u otro dispositivo tendrás que añadirlas de nuevo.';
+  try {
+    const {usage} = await navigator.storage.estimate();
+    if (usage) text += ` Espacio usado: ${Math.max(1, Math.round(usage / 1048576))} MB.`;
+  } catch {}
+  $('library-location').textContent = text;
+}
+async function openLibrary() {
+  try { await refresh(); } catch (e) { error(e.message); }
+  renderLibrary(); if (!$('library-dialog').open) $('library-dialog').showModal();
+}
+$('library-open').addEventListener('click', openLibrary);
+$('import-many').addEventListener('click', () => { forcedImportNumber = null; $('file-input').multiple = true; $('file-input').value = ''; $('file-input').click(); });
+$('import-folder').addEventListener('click', () => { $('folder-input').value = ''; $('folder-input').click(); });
+$('file-input').addEventListener('change', () => {
+  const chosen = Array.from($('file-input').files), number = forcedImportNumber;
+  forcedImportNumber = null;
+  if (number && chosen.length) addForTrack(number, chosen[0]); else importFiles(chosen);
+});
+$('folder-input').addEventListener('change', () => importFiles(Array.from($('folder-input').files)));
+$('library-list').addEventListener('click', async e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { forcedImportNumber = Number(add.dataset.add); $('file-input').multiple = false; $('file-input').value = ''; $('file-input').click(); return; }
+  const remove = e.target.closest('[data-remove]'); if (!remove) return;
+  const number = Number(remove.dataset.remove), song = songs.get(number);
+  if (!confirm(`¿Quitar «${song.title}» de este navegador? Podrás añadirla de nuevo. El registro de la partida no cambia.`)) return;
+  if (activePlayback?.number === number) stopAudio();
+  try { await dbRun('readwrite', store => store.delete(number)); await refresh(); toast(`${pad(number)} · ${song.title} quitada`); }
+  catch (e) { error(storageMessage(e)); }
+});
+async function addForTrack(number, file) {
+  try { await addFile(number, file); await refresh(); toast(`${pad(number)} · ${songs.get(number).title} añadida`); }
+  catch (e) { await refresh().catch(() => {}); toast(e.message); }
+}
+const isAudioFile = file => EXTENSIONS.includes(extOf(file.name)) || file.type.startsWith('audio/');
+async function looksLikeAudio(file) {
+  // Reconoce los contenedores de audio habituales sin modificar el archivo.
+  const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
+  const starts = sig => sig.every((b, i) => head[i] === b);
+  if ([[73, 68, 51], [82, 73, 70, 70], [102, 76, 97, 67], [79, 103, 103, 83], [70, 79, 82, 77]].some(starts)) return true;
+  for (let i = 0; i < Math.min(head.length, 32) - 3; i++) if (head[i] === 102 && head[i + 1] === 116 && head[i + 2] === 121 && head[i + 3] === 112) return true;
+  for (let i = 0; i < head.length - 1; i++) if (head[i] === 255 && (head[i + 1] & 224) === 224) return true;
+  return false;
+}
+async function addFile(number, file) {
+  if (!songs.has(number)) throw new Error('Selecciona una canción del listado.');
+  if (files.has(number)) throw new Error('Esta canción ya tiene un archivo. Quítalo primero si quieres cambiarlo.');
+  if (file.size <= 128 || file.size > MAX_BYTES) throw new Error(`${file.name}: elige un audio de hasta 150 MB.`);
+  if (!await looksLikeAudio(file)) throw new Error(`${file.name} no parece contener audio. Elige un MP3, M4A, WAV, FLAC, OGG, AAC o AIFF.`);
+  await saveFile(number, file);
+  files.set(number, {name: file.name, blob: file});
+}
+function numberFromName(name) {
+  const match = name.match(/^(\d{1,2})\s*[-_. ]/), n = match && Number(match[1]);
+  return n >= 1 && n <= 50 ? n : null;
+}
+function titleMatches(name) {
+  const base = norm(name.replace(/\.[^.]+$/, ''));
+  return catalog.filter(t => base.includes(norm(t.title)));
+}
+function autoNumber(file) {
+  // Solo se asigna sin preguntar si el número del nombre no contradice el título.
+  const n = numberFromName(file.name), byTitle = titleMatches(file.name);
+  if (!n) return null;
+  return !byTitle.length || byTitle.some(t => t.number === n) ? n : null;
+}
+function guessTrack(file) {
+  const byTitle = titleMatches(file.name);
+  return byTitle.length === 1 ? byTitle[0].number : numberFromName(file.name);
+}
+async function importFiles(list) {
+  const candidates = list.filter(isAudioFile).sort((a, b) => a.name.localeCompare(b.name, 'es', {numeric: true}));
+  if (!candidates.length) { if (list.length) toast('No se ha encontrado ningún archivo de audio.'); return; }
+  try { await refresh(); } catch (e) { error(e.message); return; }
+  const ask = [], problems = []; let added = 0, skipped = 0;
+  $('library-summary').textContent = 'Guardando canciones…';
+  for (const file of candidates) {
+    const n = autoNumber(file);
+    if (!n) { ask.push(file); continue; }
+    if (files.has(n)) { skipped++; continue; }
+    try { await addFile(n, file); added++; }
+    catch (e) {
+      problems.push(e.message);
+      if (/espacio/.test(e.message)) break;
+    }
+  }
+  try { await refresh(); } catch {}
+  if (problems.length) error(problems.slice(0, 3).join(' '));
+  const parts = [];
+  if (added) parts.push(`${added} canci${added === 1 ? 'ón añadida' : 'ones añadidas'}`);
+  if (skipped) parts.push(`${skipped} ya estaba${skipped === 1 ? '' : 'n'}`);
+  if (parts.length) toast(parts.join(' · '));
+  importQueue = ask.filter(() => tracks.some(t => !t.available));
+  showNextImport();
+}
+function showNextImport() {
+  if (!importQueue.length) { if ($('assign-dialog').open) $('assign-dialog').close(); return; }
+  const file = importQueue[0], guess = guessTrack(file);
+  const missing = tracks.filter(t => !t.available);
+  if (!missing.length) { importQueue = []; if ($('assign-dialog').open) $('assign-dialog').close(); toast('Las 50 canciones ya están preparadas'); return; }
+  $('import-filename').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB${importQueue.length > 1 ? ` · ${importQueue.length} archivos por revisar` : ''}`;
+  $('assign-track').innerHTML = '<option value="">Elige la canción que contiene el archivo</option>' + missing.map(t => `<option value="${t.number}">${pad(t.number)} · ${esc(t.title)} — ${esc(t.artist)}</option>`).join('');
+  $('assign-track').value = missing.some(t => t.number === guess) ? String(guess) : '';
+  $('assign-confirm').disabled = !$('assign-track').value;
+  $('assign-confirm').textContent = 'Añadir canción';
+  if (!$('assign-dialog').open) $('assign-dialog').showModal();
+}
+$('assign-track').addEventListener('change', () => { $('assign-confirm').disabled = !$('assign-track').value || importInFlight; });
+$('assign-skip').addEventListener('click', () => { if (importInFlight) return; importQueue.shift(); showNextImport(); });
+$('assign-confirm').addEventListener('click', async () => {
+  if (importInFlight || !importQueue.length || !$('assign-track').value) return;
+  const file = importQueue[0], number = Number($('assign-track').value);
+  importInFlight = true; $('assign-confirm').disabled = true; $('assign-confirm').textContent = 'Guardando…'; $('assign-skip').disabled = true;
+  try {
+    await addFile(number, file); await refresh();
+    toast(`${pad(number)} · ${songs.get(number).title} añadida`);
+    importQueue.shift();
+  } catch (e) { toast(e.message); }
+  finally { importInFlight = false; $('assign-skip').disabled = false; showNextImport(); }
+});
+$('assign-dialog').addEventListener('cancel', e => { if (importInFlight) e.preventDefault(); else importQueue = []; });
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.close === 'assign-dialog') { if (importInFlight) return; importQueue = []; }
+  $(button.dataset.close).close();
+}));
+
+// ---- Nueva partida y registro ----
+$('new-game').addEventListener('click', () => { audio.pause(); $('new-dialog').showModal(); });
+$('confirm-new').addEventListener('click', () => {
+  if (busy || recording) return;
+  stopAudio();
+  try {
+    command('new'); selected.clear(); $('card-numbers').value = ''; $('history-search').value = '';
+    $('save-status').textContent = 'Guardado automático'; render(); $('new-dialog').close(); clearError(); toast('Nueva partida preparada');
+  } catch (e) { error(e.message); }
+});
+$('export').addEventListener('click', () => {
+  const text = ['BINGO MUSICAL - REGISTRO DE LA PARTIDA', `Inicio: ${new Date(state.startedAt).toLocaleString('es-ES')}`, `Partida: ${state.id}`, `Canciones que han sonado: ${state.history.length}`, '', ...state.history.map(t => `Turno ${pad(t.order)} | PDF ${pad(t.number)} | ${t.title} | ${t.artist} | ${new Date(t.heardAt).toLocaleTimeString('es-ES')}`)].join('\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + text], {type: 'text/plain;charset=utf-8'}));
+  const link = document.createElement('a'); link.href = url; link.download = `BINGO - Registro ${new Date(state.startedAt).toISOString().slice(0, 10)} - ${state.id.slice(0, 8)}.txt`; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Registro preparado para guardar');
+});
+
+// Al abrir de nuevo, la partida guardada se muestra y la música queda en pausa.
+window.addEventListener('storage', e => {
+  if (e.key === GAME_KEY && state && !recording) { try { accept(readGame()); } catch {} }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state && !busy && !recording && !importInFlight && audio.paused) refresh().catch(() => {});
+});
+(async function start() {
+  try {
+    const response = await fetch('catalog.json', {cache: 'no-cache'});
+    if (!response.ok) throw new Error();
+    catalog = await response.json();
+  } catch {
+    error('No se ha podido cargar la lista de canciones. Comprueba la conexión y recarga la página.');
+    return;
+  }
+  songs = new Map(catalog.map(s => [s.number, s]));
+  try { await refresh(); }
+  catch (e) {
+    files = new Map();
+    try { accept(readGame()); } catch {}
+    error(e.message);
+  }
+})();
