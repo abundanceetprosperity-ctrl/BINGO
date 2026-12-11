@@ -63,7 +63,7 @@ class BingoTests(unittest.TestCase):
         self.cmd('new')
         self.assertEqual(self.store.state['history'], [])
         self.assertNotEqual(self.store.state['id'], old['id'])
-        archived = json.loads((self.root / 'data' / 'partidas' / (old['id'] + '.json')).read_text())
+        archived = json.loads((self.root / 'data' / 'partidas' / (old['id'] + '.json')).read_text(encoding='utf-8'))
         self.assertEqual(archived, old)
 
     def test_stale_session_and_wrong_track_rejected(self):
