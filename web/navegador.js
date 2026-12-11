@@ -16,6 +16,7 @@ let catalog = [], songs = new Map(), files = new Map();
 let state = null, tracks = [], busy = false, activePlayback = null, recording = false, audioUrl = null;
 let selected = new Set(), importQueue = [], importInFlight = false, importing = false, forcedImportNumber = null;
 let toastTimer, lastVolume = 0.75, fadeTimer = 0, reveal = null, shownHistory = -1, card = null;
+let boardCells = null, boardLit = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = n => String(n).padStart(2, '0');
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -23,6 +24,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const time = sec => !Number.isFinite(sec) ? '0:00' : `${Math.floor(sec / 60)}:${pad(Math.floor(sec % 60))}`;
 const heard = () => new Set((state?.history || []).map(x => x.number));
+// Durante el sorteo, la canción nueva no aparece en el registro ni en el tablero hasta que se revela.
+const visibleHistory = () => (state?.history || []).filter(x => !reveal || x.number !== reveal.number);
 const remaining = () => tracks.filter(x => x.available && !heard().has(x.number));
 const currentTrack = () => tracks.find(x => x.number === state?.current);
 const availableCount = () => tracks.filter(x => x.available).length;
@@ -187,15 +190,16 @@ function renderControls() {
   $('confirm-new').disabled = busy || recording;
   $('new-game').disabled = busy || recording;
   $('verify-open').disabled = busy || recording;
+  $('draw').classList.toggle('invite', !busy && !noSongs && !state.history.length && !state.current);
 }
 function render() {
   if (!state) return;
-  const available = availableCount();
+  const available = availableCount(), visible = visibleHistory().length, hiddenNow = state.history.length - visible;
   $('library-badge').textContent = `${available}/50`;
-  setStat('stat-played', pad(state.history.length));
-  setStat('stat-left', pad(remaining().length));
+  setStat('stat-played', pad(visible));
+  setStat('stat-left', pad(remaining().length + hiddenNow));
   setStat('stat-available', pad(available));
-  $('history-count').textContent = state.history.length;
+  $('history-count').textContent = visible;
   $('library-summary').textContent = `${available} disponibles · ${50 - available} por añadir. El orden corresponde a tu PDF.`;
   const track = currentTrack();
   if (reveal) {
@@ -209,10 +213,10 @@ function render() {
     $('disc-caption').textContent = 'BINGO'; $('disc-number').textContent = '♪';
   }
   const started = new Date(state.startedAt);
-  $('session-label').textContent = state.history.length
-    ? `Partida del ${started.toLocaleDateString('es-ES')} · ${state.history.length} canciones registradas`
+  $('session-label').textContent = visible
+    ? `Partida del ${started.toLocaleDateString('es-ES')} · ${visible} canciones registradas`
     : 'Partida nueva · Todo preparado';
-  renderControls(); renderHistory(); updatePlaybackUI();
+  renderControls(); renderHistory(); renderBoard(); updatePlaybackUI();
   if ($('library-dialog').open) renderLibrary();
 }
 function updatePlaybackUI() {
@@ -223,17 +227,61 @@ function updatePlaybackUI() {
   $('playback-status').textContent = reveal ? 'SORTEANDO…' : !state?.current ? 'LISTO PARA JUGAR' : !currentTrack()?.available ? 'FALTA EL ARCHIVO DE ESTA CANCIÓN' : audio.ended ? 'CANCIÓN TERMINADA' : playing ? 'SONANDO AHORA' : 'EN PAUSA · LISTA PARA SONAR';
 }
 function renderHistory() {
-  const list = $('history-list'), query = norm($('history-search').value);
-  if (!state.history.length) {
+  const list = $('history-list'), query = norm($('history-search').value), visible = visibleHistory();
+  if (!visible.length) {
     shownHistory = 0;
     list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('note')}</div><h3>La primera está por llegar</h3><p>Pulsa «Empezar bingo». Aquí aparecerán las canciones que vayan sonando.</p><span class="empty-dots"><i></i><i></i><i></i></span></div>`;
     return;
   }
-  const grew = shownHistory >= 0 && state.history.length > shownHistory;
-  shownHistory = state.history.length;
-  const newest = state.history[state.history.length - 1]?.number;
-  const items = state.history.slice().reverse().filter(s => norm(`${s.title} ${s.artist} ${pad(s.number)}`).includes(query));
+  const grew = shownHistory >= 0 && visible.length > shownHistory;
+  shownHistory = visible.length;
+  const newest = visible[visible.length - 1]?.number;
+  const items = visible.slice().reverse().filter(s => norm(`${s.title} ${s.artist} ${pad(s.number)}`).includes(query));
   list.innerHTML = items.length ? items.map(s => `<div class="history-row${s.number === state.current ? ' current' : ''}${grew && s.number === newest ? ' enter' : ''}"><div class="history-number" title="Número en el PDF">${pad(s.number)}</div><div class="history-track"><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div><div class="history-meta"><span class="heard-check">✓</span>Turno ${pad(s.order)} · ${new Date(s.heardAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('') : '<p class="no-match">No aparece en las canciones que han sonado.</p>';
+}
+
+// ---- Tablero: las 50 canciones, encendidas a medida que suenan ----
+function renderBoard() {
+  const board = $('board');
+  if (!boardCells) {
+    board.replaceChildren(...catalog.map(s => {
+      const c = document.createElement('span');
+      c.className = 'cell'; c.textContent = pad(s.number); c.title = `${pad(s.number)} · ${s.title}`;
+      return c;
+    }));
+    boardCells = [...board.children];
+  }
+  const lit = new Set(visibleHistory().map(x => x.number)), now = reveal ? null : state.current;
+  catalog.forEach((s, i) => {
+    const c = boardCells[i], on = lit.has(s.number);
+    c.classList.toggle('on', on);
+    c.classList.toggle('now', s.number === now);
+    c.classList.toggle('off', !on && !files.has(s.number));
+    if (boardLit && on && !boardLit.has(s.number)) { c.classList.remove('land'); void c.offsetWidth; c.classList.add('land'); }
+  });
+  boardLit = lit;
+  board.setAttribute('aria-label', lit.size ? `Tablero: han sonado ${lit.size} de ${catalog.length} canciones` : 'Tablero: todavía no ha sonado ninguna canción');
+}
+// El número sale del disco y vuela hasta su casilla del tablero.
+function flyToBoard(number) {
+  const index = catalog.findIndex(s => s.number === number), cell = boardCells?.[index], from = document.querySelector('.disc-label');
+  if (reduceMotion() || document.hidden || !cell || !from || !cell.animate) return;
+  const a = from.getBoundingClientRect(), b = cell.getBoundingClientRect();
+  if (!b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return;
+  const size = Math.max(56, a.width * 1.05), ball = document.createElement('div');
+  ball.className = 'flying-number'; ball.textContent = pad(number); ball.setAttribute('aria-hidden', 'true');
+  ball.style.width = ball.style.height = `${size}px`; ball.style.fontSize = `${size * 0.4}px`;
+  ball.style.left = `${a.left + a.width / 2 - size / 2}px`; ball.style.top = `${a.top + a.height / 2 - size / 2}px`;
+  document.body.append(ball);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  cell.classList.add('awaiting');
+  const anim = ball.animate([
+    {transform: 'translate(0, 0) scale(.4) rotate(0deg)', opacity: 0},
+    {transform: 'translate(0, -70px) scale(1.3) rotate(-25deg)', opacity: 1, offset: 0.3},
+    {transform: `translate(${dx}px, ${dy}px) scale(${b.width / size}) rotate(335deg)`, opacity: 1}
+  ], {duration: 1150, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'forwards'});
+  const done = () => { ball.remove(); cell.classList.remove('awaiting', 'land'); void cell.offsetWidth; cell.classList.add('land'); };
+  anim.onfinish = done; anim.oncancel = done;
 }
 
 // ---- Espectáculo: sorteo con suspenso, título letra a letra y contadores ----
@@ -298,6 +346,7 @@ function finishReveal() {
   const track = tracks.find(t => t.number === number);
   if (track && state?.current === number) { showSong(track, true); window.espectaculo?.burst(); }
   render();
+  if (track && state?.current === number && heard().has(number)) flyToBoard(number);
 }
 // La canción nueva entra con un fundido corto. Mover el volumen o silenciar lo cancela.
 function stopFade() { clearInterval(fadeTimer); fadeTimer = 0; }
@@ -665,11 +714,26 @@ if (document.fullscreenEnabled) {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else document.documentElement.requestFullscreen().catch(() => toast('No se ha podido activar la pantalla completa.'));
   });
+  // Modo TV: a pantalla completa, el disco y el tablero se ven grandes para proyectarlos.
   document.addEventListener('fullscreenchange', () => {
-    const on = Boolean(document.fullscreenElement), label = on ? 'Salir de pantalla completa' : 'Pantalla completa';
-    fs.innerHTML = icon(on ? 'shrink' : 'expand'); fs.setAttribute('aria-label', label); fs.title = label;
+    const on = Boolean(document.fullscreenElement);
+    document.body.classList.toggle('tv', on);
+    fs.innerHTML = `${icon(on ? 'shrink' : 'tv')}<span id="fullscreen-label">${on ? 'Salir del modo TV' : 'Modo TV'}</span>`;
+    fs.title = on ? 'Salir de la pantalla completa (tecla F)' : 'Pantalla completa para proyectar (tecla F)';
+    if (on && document.activeElement === fs) fs.blur(); // así la barra espaciadora sortea y no sale del modo TV
   });
 }
+
+// Atajos de teclado: Espacio sortea, P pausa, B comprueba un cartón y F activa el modo TV.
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input, select, textarea, button, a, [contenteditable]')) return;
+  const key = e.key.toLowerCase(), press = id => { if (!$(id).disabled && !$(id).hidden) $(id).click(); };
+  if (key === ' ' || key === 'enter') { e.preventDefault(); press('draw'); }
+  else if (key === 'p') { e.preventDefault(); press('play-toggle'); }
+  else if (key === 'b') { e.preventDefault(); press('verify-open'); }
+  else if (key === 'f') { e.preventDefault(); press('fullscreen'); }
+});
 
 // Al abrir de nuevo, la partida guardada se muestra y la música queda en pausa.
 window.addEventListener('storage', e => {
