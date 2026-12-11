@@ -56,10 +56,10 @@
       <div class="field">
         <span>Serie</span>
         <div class="series-row">
-          <output id="serie" aria-live="polite">—</output>
+          <input id="serie" maxlength="3" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Serie" aria-describedby="serie-ayuda">
           <button type="button" id="nueva-serie" class="ghost-button">Nueva serie</button>
         </div>
-        <small class="hint">Guarda la serie de cada cliente: con la misma serie salen los mismos cartones y puedes imprimir más (p. ej. del 21 al 40) sin repetir ninguno.</small>
+        <small class="hint" id="serie-ayuda">Apunta la serie de cada cliente: con la misma serie salen los mismos cartones. Para reimprimir o añadir cartones (p. ej. del 21 al 40), escribe aquí su serie.</small>
       </div>
       <fieldset class="checks">
         <label><input type="checkbox" id="presentador" checked> Añadir la hoja del presentador</label>

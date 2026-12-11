@@ -125,7 +125,11 @@ async function pintar() {
   const a = ajustes(), ed = window.bingoEdicion(a.edicion);
   $('form-error').textContent = '';
   document.body.dataset.edicion = ed.id;
-  $('serie').textContent = serie;
+  if (document.activeElement !== $('serie')) $('serie').value = serie;
+  if ($('serie').value.toUpperCase() !== serie) {
+    $('form-error').textContent = 'La serie son 3 caracteres: letras (sin I ni O) y números del 2 al 9.';
+    return;
+  }
   guardarAjustes();
   if (!(a.cantidad >= 1 && a.cantidad <= C.MAX_CARTONES) || !(a.inicio >= 1)) {
     $('form-error').textContent = `Elige entre 1 y ${C.MAX_CARTONES} cartones, empezando en el 1 o más.`;
@@ -158,6 +162,11 @@ const pintarPronto = () => { clearTimeout(espera); espera = setTimeout(pintar, 1
 $('form').addEventListener('input', pintarPronto);
 $('form').addEventListener('change', pintarPronto);
 $('form').addEventListener('submit', e => e.preventDefault());
+$('serie').addEventListener('input', () => {
+  const v = $('serie').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (/^[A-Z2-9]{3}$/.test(v) && !/[IO]/.test(v)) serie = v;
+});
+$('serie').addEventListener('blur', () => { $('serie').value = serie; pintarPronto(); });
 $('nueva-serie').addEventListener('click', () => {
   if (!confirm('¿Crear una serie nueva? Los cartones que ya imprimiste con la serie ' + serie + ' siguen valiendo; solo cambian los que imprimas a partir de ahora.')) return;
   serie = C.nuevaSerie(); $('inicio').value = 1; pintar();
