@@ -3,7 +3,7 @@
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;font-family:var(--font);color:#172033;background:#e6eaf1}
 button,input,select{font:inherit}
-.sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
 [hidden]{display:none!important}
 
 /* ---------- Panel de ajustes ---------- */
@@ -196,15 +196,19 @@ body[data-edicion=reyes] .diploma{border-color:#3b2a85}
 body[data-edicion=reyes] .diploma h2{color:#4c1d95}
 
 @media (max-width:1250px){.sheets{zoom:.62}}
+/* En el móvil los ajustes ocupan varias pantallas: un botón fijo lleva a los cartones y vuelve */
+.ir-cartones{display:none}
 @media (max-width:860px){
   .panel{position:static;width:auto}
-  .preview-area{margin-left:0;padding:16px 8px 40px}
+  .preview-area{margin-left:0;padding:16px 8px 96px}
   .sheets{zoom:.42}
+  .ir-cartones{display:block;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;border:0;border-radius:999px;padding:14px 24px;background:var(--gold);color:#172033;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 10px 28px #0006,0 0 0 3px #ffffff40;cursor:pointer}
+  .ir-cartones:focus-visible{outline:3px solid #fff;outline-offset:3px}
 }
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}
-  .panel,.loading{display:none!important}
+  .panel,.loading,.ir-cartones{display:none!important}
   .preview-area{margin:0;padding:0}
   .sheets{zoom:1}
   .sheet{margin:0;box-shadow:none;break-after:page}

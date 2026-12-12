@@ -151,6 +151,7 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
   .nav nav{display:none}
   .nav .btn{margin-left:auto}
   .hero,.section{padding-left:18px;padding-right:18px}
+  .hero-visual{margin:0 -18px}
   .section{padding-top:64px;padding-bottom:64px}
   .lead{font-size:17px}
   .cta-row .btn{flex:1 1 100%}

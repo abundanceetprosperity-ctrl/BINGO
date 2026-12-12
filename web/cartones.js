@@ -272,4 +272,18 @@ $('imprimir').addEventListener('click', async () => {
   await pintar();
   if (!$('form-error').textContent) window.print();
 });
+
+// En el móvil el formulario va encima de las hojas: el botón fijo salta al primer cartón
+// y, cuando ya se ven los cartones, vuelve a los ajustes.
+let viendoCartones = false;
+const irCartones = $('ir-cartones');
+new IntersectionObserver(([e]) => {
+  viendoCartones = e.isIntersecting;
+  irCartones.textContent = viendoCartones ? '↑ Cambiar ajustes' : 'Ver los cartones ↓';
+}, {rootMargin: '0px 0px -55% 0px'}).observe(document.querySelector('.preview-area'));
+irCartones.addEventListener('click', () => {
+  const destino = viendoCartones ? document.querySelector('.panel')
+    : $('hojas').querySelector('.sheet.cards') || $('hojas');
+  destino.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
 pintar();
