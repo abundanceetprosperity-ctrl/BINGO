@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Solo para compilar la escena 3D de la página de venta (navidad/escena.js). La web no necesita Node.",
+  "scripts": {
+    "escena": "esbuild fuentes/escena-navidad.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=navidad/escena.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

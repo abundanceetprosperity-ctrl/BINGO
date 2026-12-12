@@ -145,6 +145,20 @@ class WebVersionTests(unittest.TestCase):
             self.assertIn(f"createObjectStore('{store}', {{keyPath: 'number'}})", game)
             self.assertIn(f"createObjectStore({const}, {{keyPath: 'number'}})", self.js)
 
+    def test_sales_page_3d_scene_has_a_photo_fallback(self):
+        html = (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')
+        landing = (ROOT / 'navidad' / 'landing.js').read_text(encoding='utf-8')
+        self.assertIn('data-escena', html)
+        self.assertIn('src="img/escena.jpg"', html)
+        self.assertIn("import('./escena.js')", landing)
+        self.assertIn('webgl2', landing)
+        for name in ['escena.jpg', 'bingo-pantalla.jpg', 'carton-a.jpg', 'carton-b.jpg', 'carton-c.jpg']:
+            self.assertTrue((ROOT / 'navidad' / 'img' / name).is_file(), name)
+        scene = (ROOT / 'navidad' / 'escena.js').read_text(encoding='utf-8')
+        self.assertIn('SPDX-License-Identifier: MIT', scene)
+        self.assertIn('export{', scene.replace(' ', ''))
+        self.assertTrue((ROOT / 'fuentes' / 'escena-navidad.js').is_file())
+
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())
 

@@ -20,3 +20,6 @@ icon.iconset/
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# Dependencias para compilar la escena 3D
+node_modules/

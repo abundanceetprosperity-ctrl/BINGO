@@ -39,3 +39,18 @@
   }
   if (!hayContacto) document.documentElement.classList.add('sin-contacto');
 })();
+
+// Portada en 3D: la tele con el bingo, los cartones y las luces. Solo se carga si el navegador
+// tiene WebGL 2 y no pide ahorrar datos; si no, se queda la foto de la misma escena.
+(function () {
+  const caja = document.querySelector('[data-escena]');
+  if (!caja || navigator.connection?.saveData) return;
+  try {
+    const prueba = document.createElement('canvas').getContext('webgl2');
+    if (!prueba) return;
+    prueba.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { return; }
+  const empezar = () => import('./escena.js').then(m => m.iniciar(caja)).catch(() => {});
+  const cuandoPueda = () => ('requestIdleCallback' in window ? requestIdleCallback(empezar, {timeout: 2000}) : setTimeout(empezar, 400));
+  if (document.readyState === 'complete') cuandoPueda(); else addEventListener('load', cuandoPueda, {once: true});
+})();
