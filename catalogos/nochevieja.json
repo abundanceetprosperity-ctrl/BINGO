@@ -1,0 +1,302 @@
+[
+  {
+    "number": 1,
+    "title": "Mi gran noche",
+    "artist": "Raphael",
+    "language": "Castellano"
+  },
+  {
+    "number": 2,
+    "title": "Un rayo de sol",
+    "artist": "Los Diablos",
+    "language": "Castellano"
+  },
+  {
+    "number": 3,
+    "title": "Eva María",
+    "artist": "Fórmula V",
+    "language": "Castellano"
+  },
+  {
+    "number": 4,
+    "title": "Resistiré",
+    "artist": "Dúo Dinámico",
+    "language": "Castellano"
+  },
+  {
+    "number": 5,
+    "title": "Corazón contento",
+    "artist": "Marisol",
+    "language": "Castellano"
+  },
+  {
+    "number": 6,
+    "title": "Me colé en una fiesta",
+    "artist": "Mecano",
+    "language": "Castellano"
+  },
+  {
+    "number": 7,
+    "title": "La chica de ayer",
+    "artist": "Nacha Pop",
+    "language": "Castellano"
+  },
+  {
+    "number": 8,
+    "title": "Devuélveme a mi chica",
+    "artist": "Hombres G",
+    "language": "Castellano"
+  },
+  {
+    "number": 9,
+    "title": "A quién le importa",
+    "artist": "Alaska y Dinarama",
+    "language": "Castellano"
+  },
+  {
+    "number": 10,
+    "title": "La flaca",
+    "artist": "Jarabe de Palo",
+    "language": "Castellano"
+  },
+  {
+    "number": 11,
+    "title": "Macarena",
+    "artist": "Los del Río",
+    "language": "Castellano"
+  },
+  {
+    "number": 12,
+    "title": "Aserejé",
+    "artist": "Las Ketchup",
+    "language": "Castellano"
+  },
+  {
+    "number": 13,
+    "title": "Que la detengan",
+    "artist": "David Civera",
+    "language": "Castellano"
+  },
+  {
+    "number": 14,
+    "title": "Rosas",
+    "artist": "La Oreja de Van Gogh",
+    "language": "Castellano"
+  },
+  {
+    "number": 15,
+    "title": "Torero",
+    "artist": "Chayanne",
+    "language": "Castellano"
+  },
+  {
+    "number": 16,
+    "title": "Livin' la vida loca",
+    "artist": "Ricky Martin",
+    "language": "Inglés"
+  },
+  {
+    "number": 17,
+    "title": "Suavemente",
+    "artist": "Elvis Crespo",
+    "language": "Castellano"
+  },
+  {
+    "number": 18,
+    "title": "Vivir mi vida",
+    "artist": "Marc Anthony",
+    "language": "Castellano"
+  },
+  {
+    "number": 19,
+    "title": "La camisa negra",
+    "artist": "Juanes",
+    "language": "Castellano"
+  },
+  {
+    "number": 20,
+    "title": "La bicicleta",
+    "artist": "Carlos Vives y Shakira",
+    "language": "Castellano"
+  },
+  {
+    "number": 21,
+    "title": "Waka Waka (Esto es África)",
+    "artist": "Shakira",
+    "language": "Castellano e inglés"
+  },
+  {
+    "number": 22,
+    "title": "Gasolina",
+    "artist": "Daddy Yankee",
+    "language": "Castellano"
+  },
+  {
+    "number": 23,
+    "title": "Danza Kuduro",
+    "artist": "Don Omar y Lucenzo",
+    "language": "Castellano y portugués"
+  },
+  {
+    "number": 24,
+    "title": "Bailando",
+    "artist": "Enrique Iglesias",
+    "language": "Castellano"
+  },
+  {
+    "number": 25,
+    "title": "Despacito",
+    "artist": "Luis Fonsi y Daddy Yankee",
+    "language": "Castellano"
+  },
+  {
+    "number": 26,
+    "title": "Tusa",
+    "artist": "Karol G y Nicki Minaj",
+    "language": "Castellano"
+  },
+  {
+    "number": 27,
+    "title": "Ella baila sola",
+    "artist": "Eslabon Armado y Peso Pluma",
+    "language": "Castellano"
+  },
+  {
+    "number": 28,
+    "title": "Quédate",
+    "artist": "Bizarrap y Quevedo",
+    "language": "Castellano"
+  },
+  {
+    "number": 29,
+    "title": "September",
+    "artist": "Earth, Wind & Fire",
+    "language": "Inglés"
+  },
+  {
+    "number": 30,
+    "title": "Celebration",
+    "artist": "Kool & The Gang",
+    "language": "Inglés"
+  },
+  {
+    "number": 31,
+    "title": "Dancing Queen",
+    "artist": "ABBA",
+    "language": "Inglés"
+  },
+  {
+    "number": 32,
+    "title": "I Will Survive",
+    "artist": "Gloria Gaynor",
+    "language": "Inglés"
+  },
+  {
+    "number": 33,
+    "title": "Y.M.C.A.",
+    "artist": "Village People",
+    "language": "Inglés"
+  },
+  {
+    "number": 34,
+    "title": "Don't Stop Me Now",
+    "artist": "Queen",
+    "language": "Inglés"
+  },
+  {
+    "number": 35,
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "language": "Inglés"
+  },
+  {
+    "number": 36,
+    "title": "Girls Just Want to Have Fun",
+    "artist": "Cyndi Lauper",
+    "language": "Inglés"
+  },
+  {
+    "number": 37,
+    "title": "Wake Me Up Before You Go-Go",
+    "artist": "Wham!",
+    "language": "Inglés"
+  },
+  {
+    "number": 38,
+    "title": "Footloose",
+    "artist": "Kenny Loggins",
+    "language": "Inglés"
+  },
+  {
+    "number": 39,
+    "title": "Sweet Caroline",
+    "artist": "Neil Diamond",
+    "language": "Inglés"
+  },
+  {
+    "number": 40,
+    "title": "Mr. Brightside",
+    "artist": "The Killers",
+    "language": "Inglés"
+  },
+  {
+    "number": 41,
+    "title": "I Gotta Feeling",
+    "artist": "The Black Eyed Peas",
+    "language": "Inglés"
+  },
+  {
+    "number": 42,
+    "title": "Bad Romance",
+    "artist": "Lady Gaga",
+    "language": "Inglés"
+  },
+  {
+    "number": 43,
+    "title": "Gangnam Style",
+    "artist": "PSY",
+    "language": "Coreano"
+  },
+  {
+    "number": 44,
+    "title": "Happy",
+    "artist": "Pharrell Williams",
+    "language": "Inglés"
+  },
+  {
+    "number": 45,
+    "title": "Uptown Funk",
+    "artist": "Mark Ronson y Bruno Mars",
+    "language": "Inglés"
+  },
+  {
+    "number": 46,
+    "title": "Shut Up and Dance",
+    "artist": "Walk the Moon",
+    "language": "Inglés"
+  },
+  {
+    "number": 47,
+    "title": "Can't Stop the Feeling!",
+    "artist": "Justin Timberlake",
+    "language": "Inglés"
+  },
+  {
+    "number": 48,
+    "title": "Dance Monkey",
+    "artist": "Tones and I",
+    "language": "Inglés"
+  },
+  {
+    "number": 49,
+    "title": "Levitating",
+    "artist": "Dua Lipa",
+    "language": "Inglés"
+  },
+  {
+    "number": 50,
+    "title": "Flowers",
+    "artist": "Miley Cyrus",
+    "language": "Inglés"
+  }
+]

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="web/cartones.css">
   <script src="web/ediciones.js"></script>
   <script src="web/cartones-core.js" defer></script>
+  <script src="web/vendor/qrcode.js" defer></script>
   <script src="web/cartones.js" defer></script>
 </head>
 <body>
@@ -65,6 +66,18 @@
         <label><input type="checkbox" id="presentador" checked> Añadir la hoja del presentador</label>
         <label><input type="checkbox" id="instrucciones" checked> Añadir la hoja «Cómo se juega»</label>
         <label><input type="checkbox" id="muestra"> Marca de agua «MUESTRA» (para fotos y anuncios)</label>
+      </fieldset>
+      <fieldset class="checks extras">
+        <legend>Para vender más</legend>
+        <label><input type="checkbox" id="qr" checked> Código QR a tu página de venta en cada cartón</label>
+        <label class="field sub" id="qr-campo"><span>Enlace del QR</span>
+          <input id="qr-url" type="url" inputmode="url" spellcheck="false" maxlength="200">
+        </label>
+        <label><input type="checkbox" id="cupon" checked> Cupón para el próximo bingo (hoja del presentador y diplomas)</label>
+        <label class="field sub" id="cupon-campo"><span>Texto del cupón</span>
+          <input id="cupon-texto" maxlength="90">
+        </label>
+        <label><input type="checkbox" id="diplomas"> Diplomas para los ganadores (2 hojas, 4 diplomas)</label>
       </fieldset>
       <small id="form-error" class="error" role="alert"></small>
     </form>

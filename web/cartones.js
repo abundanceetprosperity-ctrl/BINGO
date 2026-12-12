@@ -9,6 +9,9 @@ const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const catalogos = new Map();
 let serie = '', logo = '', pintando = 0;
+const qrs = new Map();
+const QR_POR_DEFECTO = new URL('navidad/', location.href).href;
+const CUPON_POR_DEFECTO = '20 % de descuento en vuestro próximo bingo con el código REPITE';
 
 const ediciones = Object.values(window.BINGO_EDICIONES);
 $('edicion').innerHTML = ediciones.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
@@ -29,7 +32,12 @@ function ajustes() {
     inicio: Math.floor(Number($('inicio').value)),
     presentador: $('presentador').checked,
     instrucciones: $('instrucciones').checked,
-    muestra: $('muestra').checked
+    muestra: $('muestra').checked,
+    qr: $('qr').checked,
+    qrUrl: $('qr-url').value.trim(),
+    cupon: $('cupon').checked,
+    cuponTexto: $('cupon-texto').value.trim(),
+    diplomas: $('diplomas').checked
   };
 }
 (function restaurar() {
@@ -40,7 +48,9 @@ function ajustes() {
   if ([3, 4, 5].includes(a.tamano)) document.querySelector(`input[name="tamano"][value="${a.tamano}"]`).checked = true;
   if (a.cantidad) $('cantidad').value = a.cantidad;
   if (a.inicio) $('inicio').value = a.inicio;
-  for (const k of ['presentador', 'instrucciones', 'muestra']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  for (const k of ['presentador', 'instrucciones', 'muestra', 'qr', 'cupon', 'diplomas']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  $('qr-url').value = typeof a.qrUrl === 'string' && a.qrUrl ? a.qrUrl : QR_POR_DEFECTO;
+  $('cupon-texto').value = typeof a.cuponTexto === 'string' && a.cuponTexto ? a.cuponTexto : CUPON_POR_DEFECTO;
   serie = /^[A-Z2-9]{3}$/.test(a.serie || '') ? a.serie : C.nuevaSerie();
   try { logo = localStorage.getItem(LOGO) || ''; } catch {}
   mostrarLogo();
@@ -58,6 +68,31 @@ async function catalogo(ed) {
     catalogos.set(ed.id, await r.json());
   }
   return catalogos.get(ed.id);
+}
+
+// Código QR en SVG (cada fila de módulos oscuros, un trazo). Si algo falla, el cartón sale sin QR.
+function qrSvg(texto) {
+  if (!texto || !window.qrcode) return '';
+  if (!qrs.has(texto)) {
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      const q = qrcode(0, 'M');
+      q.addData(texto); q.make();
+      const n = q.getModuleCount();
+      let d = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n;) {
+          if (!q.isDark(r, c)) { c++; continue; }
+          let k = c;
+          while (k < n && q.isDark(r, k)) k++;
+          d += `M${c} ${r}h${k - c}v1h${c - k}z`;
+          c = k;
+        }
+      }
+      qrs.set(texto, `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="Código QR: ${esc(texto)}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#101725" shape-rendering="crispEdges"/></svg>`);
+    } catch { qrs.set(texto, ''); }
+  }
+  return qrs.get(texto);
 }
 
 function cabecera(ed, a) {
@@ -80,7 +115,7 @@ function carton(ed, a, canciones, indice) {
   return `<article class="carton size-${a.tamano}${a.muestra ? ' muestra' : ''}" data-codigo="${codigo}">
     ${cabecera(ed, a)}
     <div class="c-grid">${celdas}</div>
-    <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span></footer>
+    <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span>${a.qr ? `<span class="c-qr"><small>¿Quieres este bingo<br>para tu fiesta?</small>${qrSvg(a.qrUrl)}</span>` : ''}</footer>
   </article>`;
 }
 
@@ -92,10 +127,43 @@ function hojaPresentador(ed, a, canciones, desde, hasta) {
     <p class="doc-meta">Serie <b>${serie}</b> · Cartones ${desde}–${hasta} · ${a.tamano}×${a.tamano} · ${canciones.length} canciones</p>
     <ol class="song-list">${canciones.map(s => `<li><span class="box"></span><b>${pad(s.number)}</b> ${esc(s.title)} <small>${esc(s.artist)}</small></li>`).join('')}</ol>
     <div class="doc-steps">
-      <p><b>Antes de empezar:</b> abre <span class="url">${esc(app)}</span> en el ordenador conectado a los altavoces y añade las canciones (archivos de audio con el número delante: «07 - Noche de paz.mp3»).</p>
+      <p><b>Antes de empezar:</b> abre <span class="url">${esc(app)}</span> en el ordenador conectado a los altavoces y añade las canciones (archivos de audio con el número delante: «07 - ${esc(canciones[6]?.title || 'Canción')}.mp3»).</p>
       <p><b>Durante la partida:</b> pulsa «Siguiente al azar». Cuando alguien cante línea o bingo, pulsa «¡Bingo! Comprobar cartón» y escribe el código de abajo del cartón.</p>
     </div>
+    ${cupon(a, '¿Os ha gustado? Para la próxima fiesta')}
   </section>`;
+}
+
+function cupon(a, titulo) {
+  if (!a.cupon || !a.cuponTexto) return '';
+  return `<div class="coupon"><div><b>${esc(titulo)}</b><span>${esc(a.cuponTexto)}</span>${a.qr ? `<span class="url">${esc(a.qrUrl)}</span>` : ''}</div>${a.qr ? qrSvg(a.qrUrl) : ''}</div>`;
+}
+
+const DIPLOMAS = [
+  ['Bingo de oro', 'Por cantar el primer ¡bingo! de la noche'],
+  ['Línea ganadora', 'Por completar la primera línea'],
+  ['Mejor voz de la noche', 'Por cantar el estribillo con más arte'],
+  ['Casi lo canto', 'Por quedarse a una sola canción del bingo']
+];
+function diploma(ed, a, [titulo, motivo]) {
+  return `<article class="diploma">
+    ${cabecera(ed, a)}
+    <div class="d-body">
+      <div class="d-seal" aria-hidden="true">★</div>
+      <p class="d-kicker">Diploma</p>
+      <h2>${esc(titulo)}</h2>
+      <p class="d-sub">${esc(motivo)}</p>
+      <div class="d-lines"><span>Para</span><i></i><span>Fecha</span><i></i></div>
+    </div>
+    ${cupon(a, 'Tu regalo')}
+  </article>`;
+}
+function hojasDiplomas(ed, a) {
+  const hojas = [];
+  for (let i = 0; i < DIPLOMAS.length; i += 2) {
+    hojas.push(`<section class="sheet diplomas">${diploma(ed, a, DIPLOMAS[i])}<div class="cut" aria-hidden="true"></div>${diploma(ed, a, DIPLOMAS[i + 1])}</section>`);
+  }
+  return hojas;
 }
 
 function hojaInstrucciones(ed, a) {
@@ -131,6 +199,12 @@ async function pintar() {
     return;
   }
   guardarAjustes();
+  $('qr-campo').hidden = !a.qr;
+  $('cupon-campo').hidden = !a.cupon;
+  if (a.qr && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(a.qrUrl)) {
+    $('form-error').textContent = 'El enlace del QR tiene que ser una dirección completa, que empiece por https://';
+    return;
+  }
   if (!(a.cantidad >= 1 && a.cantidad <= C.MAX_CARTONES) || !(a.inicio >= 1)) {
     $('form-error').textContent = `Elige entre 1 y ${C.MAX_CARTONES} cartones, empezando en el 1 o más.`;
     return;
@@ -150,6 +224,7 @@ async function pintar() {
     partes.push(`<section class="sheet cards">${carton(ed, a, canciones, i)}${i + 1 <= hasta ? '<div class="cut" aria-hidden="true"></div>' + carton(ed, a, canciones, i + 1) : ''}</section>`);
   }
   if (a.presentador) partes.push(hojaPresentador(ed, a, canciones, a.inicio, hasta));
+  if (a.diplomas) partes.push(...hojasDiplomas(ed, a));
   $('hojas').innerHTML = partes.join('');
   $('estado').hidden = true;
   const hojas = partes.length;

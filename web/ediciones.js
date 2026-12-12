@@ -1,7 +1,7 @@
 'use strict';
 // Ediciones del bingo. Cada una tiene su catálogo, su aspecto y sus propios datos guardados
 // (canciones y partidas), así que cambiar de edición no mezcla nada.
-// Se elige con ?edicion=navidad en la dirección; sin ella se abre la edición clásica.
+// Se elige con ?edicion=navidad (o nochevieja, reyes) en la dirección; sin ella se abre la clásica.
 window.BINGO_EDICIONES = {
   clasica: {
     id: 'clasica', letra: 'C', nombre: 'Edición clásica', catalogo: 'catalog.json', tema: '',
@@ -12,6 +12,16 @@ window.BINGO_EDICIONES = {
     id: 'navidad', letra: 'N', nombre: 'Edición Navidad', catalogo: 'catalogos/navidad.json', tema: 'tema-navidad',
     almacen: 'bingo-musical-navidad', lema: 'QUE SUENE LA NAVIDAD', disco: 'EDICIÓN NAVIDAD',
     portada: ['Que empiece', 'la Navidad.'], titulo: 'BINGO · Edición Navidad'
+  },
+  nochevieja: {
+    id: 'nochevieja', letra: 'V', nombre: 'Edición Nochevieja', catalogo: 'catalogos/nochevieja.json', tema: 'tema-nochevieja',
+    almacen: 'bingo-musical-nochevieja', lema: 'QUE SUENE EL AÑO NUEVO', disco: 'EDICIÓN NOCHEVIEJA',
+    portada: ['Que empiece', 'el año nuevo.'], titulo: 'BINGO · Edición Nochevieja'
+  },
+  reyes: {
+    id: 'reyes', letra: 'R', nombre: 'Edición Reyes', catalogo: 'catalogos/reyes.json', tema: 'tema-reyes',
+    almacen: 'bingo-musical-reyes', lema: 'QUE SUENE LA MAGIA', disco: 'EDICIÓN REYES',
+    portada: ['Que empiece', 'la magia.'], titulo: 'BINGO · Edición Reyes'
   }
 };
 window.bingoEdicion = function (id) {

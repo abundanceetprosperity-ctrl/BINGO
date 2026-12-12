@@ -6,7 +6,9 @@ window.TIENDA = {
   email: '',    // ejemplo: 'hola@tubingo.es'
   pagos: {      // enlaces de pago (Stripe Payment Links, PayPal.me…). Vacío: se pide por WhatsApp o email.
     familia: '',
+    packfiestas: '',
     fiesta: '',
+    empresa: '',
     medida: ''
   }
 };

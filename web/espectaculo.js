@@ -6,9 +6,10 @@
   // En iPhone y iPad, pasar el audio por Web Audio lo silencia con el interruptor de silencio.
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const navidad = document.documentElement.classList.contains('tema-navidad');
+  const TEMA = window.bingoEdicion?.().id || 'clasica';
   // Colores del anillo: de A (poca energía) a B (mucha). Cambian con la edición.
-  const VIZ_A = navidad ? [245, 200, 90] : [203, 243, 107], VIZ_B = navidad ? [230, 72, 77] : [93, 183, 247];
+  const VIZ = {navidad: [[245, 200, 90], [230, 72, 77]], nochevieja: [[243, 211, 138], [200, 214, 240]], reyes: [[245, 200, 90], [139, 92, 246]]};
+  const [VIZ_A, VIZ_B] = VIZ[TEMA] || [[203, 243, 107], [93, 183, 247]];
   let ctx = null, analyser = null, freq = null, media = null, connected = false;
   let energy = 0, bands = new Float32Array(48), loopId = 0;
 
@@ -125,7 +126,11 @@
   // ---- Confeti y fanfarria cuando el cartón es ganador ----
   const confetti = document.getElementById('confetti'), cg = confetti?.getContext('2d');
   let pieces = [], confettiId = 0, cratio = 1;
-  const COLORS = navidad ? ['#e5484d', '#f5c85a', '#2f9e6b', '#ffffff', '#ffe9a8', '#c3262c'] : ['#cbf36b', '#ffffff', '#6b8bf5', '#ff7eb6', '#ffd45c', '#7ef0e0'];
+  const COLORS = {
+    navidad: ['#e5484d', '#f5c85a', '#2f9e6b', '#ffffff', '#ffe9a8', '#c3262c'],
+    nochevieja: ['#f3d38a', '#ffffff', '#cfd8ea', '#d4a640', '#fff3c4', '#9fb4ff'],
+    reyes: ['#f5c85a', '#8b5cf6', '#ffffff', '#c4b5fd', '#3b82f6', '#ffe9a8']
+  }[TEMA] || ['#cbf36b', '#ffffff', '#6b8bf5', '#ff7eb6', '#ffd45c', '#7ef0e0'];
   function launch(x, y, angle, spread, count, speed) {
     for (let i = 0; i < count; i++) {
       const a = angle + (Math.random() - 0.5) * spread, v = speed * (0.55 + Math.random() * 0.6);
@@ -180,13 +185,29 @@
     const play = () => {
       const t0 = c.currentTime + 0.03, master = c.createGain();
       master.gain.value = 0.16 * Math.min(1, volume); master.connect(c.destination);
-      if (navidad) {
+      const bells = [['sine', 1, 1, 2.2], ['sine', 2.76, 0.35, 0.9], ['triangle', 4.07, 0.12, 0.5]];
+      const melody = (notes, q, voices) => { let at = t0; notes.forEach(([f, beats]) => { tone(c, master, f, at, Math.max(0.3, q * beats), voices); at += q * beats; }); };
+      if (TEMA === 'navidad') {
         // «Jingle Bells» (dominio público) con timbre de campanas. La línea toca solo la primera frase.
-        const E = 659.25, G = 783.99, C = 523.25, D = 587.33, q = 0.17;
+        const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
         const notes = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]];
-        const bells = [['sine', 1, 1, 2.2], ['sine', 2.76, 0.35, 0.9], ['triangle', 4.07, 0.12, 0.5]];
-        let at = t0;
-        notes.slice(0, kind === 'linea' ? 6 : notes.length).forEach(([f, beats]) => { tone(c, master, f, at, Math.max(0.3, q * beats), bells); at += q * beats; });
+        melody(notes.slice(0, kind === 'linea' ? 6 : notes.length), 0.17, bells);
+        return;
+      }
+      if (TEMA === 'nochevieja') {
+        // Cuartos de Westminster (dominio público) y campanadas: la línea, tres; el bingo, el carillón entero.
+        const E = 659.25, C = 523.25, D = 587.33, G = 392, toll = 196;
+        const cuartos = [[E, 2], [C, 2], [D, 2], [G, 4], [G, 2], [D, 2], [E, 2], [C, 4]];
+        const tolls = [[toll, 4], [toll, 4], [toll, 4]];
+        melody(kind === 'linea' ? tolls : [...cuartos, ...tolls], 0.16, bells);
+        return;
+      }
+      if (TEMA === 'reyes') {
+        // Fanfarria real de trompetas.
+        const C = 523.25, E = 659.25, G = 783.99, C2 = 1046.5;
+        const brass = [['sawtooth', 1, 0.32, 1], ['triangle', 1, 0.7, 1], ['triangle', 2, 0.15, 0.8]];
+        const notes = [[G, 0.6], [G, 0.6], [G, 0.6], [C2, 2.4]];
+        melody(kind === 'linea' ? notes : [...notes, [G, 0.8], [C2, 0.8], [E * 2, 1.2], [C2, 4]], 0.16, brass);
         return;
       }
       const notes = kind === 'linea' ? [[523.25, 0], [659.25, 0.12], [783.99, 0.24]] : [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36], [783.99, 0.6], [1046.5, 0.72]];
@@ -203,33 +224,68 @@
     try { fanfare(volume, kind); } catch {}
   }
 
-  // ---- Nieve para la edición Navidad ----
-  if (navidad && !reduceMotion()) {
-    const snow = document.createElement('canvas'), sg = snow.getContext('2d');
-    snow.className = 'snow'; snow.setAttribute('aria-hidden', 'true');
-    (document.querySelector('.ambient') || document.body).append(snow);
-    let flakes = [], sw = 0, sh = 0, sr = 1, lastSnow = 0;
+  // ---- Fondo animado según la edición: nieve, burbujas de cava o cielo estrellado ----
+  const FONDO = {navidad: 'nieve', nochevieja: 'burbujas', reyes: 'estrellas'}[TEMA];
+  if (FONDO && !reduceMotion()) {
+    const sky = document.createElement('canvas'), sg = sky.getContext('2d');
+    sky.className = 'snow'; sky.setAttribute('aria-hidden', 'true');
+    (document.querySelector('.ambient') || document.body).append(sky);
+    let items = [], sw = 0, sh = 0, sr = 1, last = 0, fugaz = null, proxima = 4000;
+    const nuevo = (y) => FONDO === 'estrellas'
+      ? {x: Math.random() * sw, y: Math.random() * sh * 0.9, r: 0.5 + Math.random() * 1.7, v: 0.6 + Math.random() * 1.6, p: Math.random() * 6.3}
+      : {x: Math.random() * sw, y: y ?? Math.random() * sh, r: FONDO === 'nieve' ? 0.8 + Math.random() * 2.6 : 1 + Math.random() * 3.2, s: 0.25 + Math.random() * 0.8, p: Math.random() * 6.3};
     const fit = () => {
       sr = Math.min(2, window.devicePixelRatio || 1); sw = innerWidth; sh = innerHeight;
-      snow.width = sw * sr; snow.height = sh * sr;
-      const count = Math.round(Math.min(110, sw * sh / 14000));
-      while (flakes.length < count) flakes.push({x: Math.random() * sw, y: Math.random() * sh, r: 0.8 + Math.random() * 2.6, s: 0.25 + Math.random() * 0.8, p: Math.random() * 6.3});
-      flakes.length = count;
+      sky.width = sw * sr; sky.height = sh * sr;
+      const area = sw * sh, count = Math.round(FONDO === 'nieve' ? Math.min(110, area / 14000) : FONDO === 'burbujas' ? Math.min(70, area / 20000) : Math.min(150, area / 9000));
+      items = items.filter(f => f.x <= sw && f.y <= sh + 6);
+      while (items.length < count) items.push(nuevo());
+      items.length = count;
     };
     fit(); addEventListener('resize', fit);
-    const fall = now => {
-      requestAnimationFrame(fall);
-      if (now - lastSnow < 33) return; // unos 30 fotogramas por segundo bastan
-      lastSnow = now;
+    const frame = now => {
+      requestAnimationFrame(frame);
+      if (now - last < 33) return; // unos 30 fotogramas por segundo bastan
+      last = now;
       sg.setTransform(sr, 0, 0, sr, 0, 0); sg.clearRect(0, 0, sw, sh);
-      sg.fillStyle = 'rgba(255,255,255,.75)';
-      for (const f of flakes) {
-        f.y += f.s * (1 + energy); f.x += Math.sin(now / 1600 + f.p) * 0.35;
-        if (f.y > sh + 4) { f.y = -4; f.x = Math.random() * sw; }
-        sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, Math.PI * 2); sg.fill();
+      if (FONDO === 'nieve') {
+        sg.fillStyle = 'rgba(255,255,255,.75)';
+        for (const f of items) {
+          f.y += f.s * (1 + energy); f.x += Math.sin(now / 1600 + f.p) * 0.35;
+          if (f.y > sh + 4) { f.y = -4; f.x = Math.random() * sw; }
+          sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, Math.PI * 2); sg.fill();
+        }
+      } else if (FONDO === 'burbujas') {
+        sg.lineWidth = 1;
+        for (const f of items) {
+          f.y -= f.s * (1 + energy * 1.6); f.x += Math.sin(now / 900 + f.p) * 0.4;
+          if (f.y < -6) Object.assign(f, nuevo(sh + 6));
+          sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sg.fillStyle = 'rgba(255,240,200,.12)'; sg.fill();
+          sg.strokeStyle = 'rgba(243,211,138,.55)'; sg.stroke();
+        }
+      } else {
+        const brillo = Math.min(1, 0.7 + energy * 0.6);
+        for (const f of items) {
+          const a = (0.25 + 0.75 * Math.abs(Math.sin(now / 1000 * f.v + f.p))) * brillo;
+          sg.fillStyle = `rgba(255,244,214,${a.toFixed(3)})`;
+          sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, Math.PI * 2); sg.fill();
+          if (f.r > 1.7) { sg.fillRect(f.x - f.r * 2.4, f.y - 0.4, f.r * 4.8, 0.8); sg.fillRect(f.x - 0.4, f.y - f.r * 2.4, 0.8, f.r * 4.8); }
+        }
+        // De vez en cuando cruza una estrella fugaz, como la que guió a los Reyes.
+        if (!fugaz && now > proxima) { fugaz = {x: sw * (0.35 + Math.random() * 0.55), y: sh * Math.random() * 0.3, t0: now}; proxima = now + 9000 + Math.random() * 8000; }
+        if (fugaz) {
+          const k = (now - fugaz.t0) / 1100;
+          if (k >= 1) fugaz = null;
+          else {
+            const hx = fugaz.x - k * 340, hy = fugaz.y + k * 170, g = sg.createLinearGradient(hx, hy, hx + 120, hy - 60);
+            g.addColorStop(0, `rgba(255,236,180,${(1 - k).toFixed(3)})`); g.addColorStop(1, 'rgba(255,236,180,0)');
+            sg.strokeStyle = g; sg.lineWidth = 2; sg.beginPath(); sg.moveTo(hx, hy); sg.lineTo(hx + 120, hy - 60); sg.stroke();
+          }
+        }
       }
     };
-    requestAnimationFrame(fall);
+    requestAnimationFrame(frame);
   }
 
   window.espectaculo = {unlock, wake, burst, celebrate};

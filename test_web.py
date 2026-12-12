@@ -50,6 +50,8 @@ class WebVersionTests(unittest.TestCase):
         letters = re.findall(r"letra: '([A-Z])'", editions)
         self.assertIn('catalog.json', catalogs)
         self.assertIn('catalogos/navidad.json', catalogs)
+        self.assertIn('catalogos/nochevieja.json', catalogs)
+        self.assertIn('catalogos/reyes.json', catalogs)
         self.assertEqual(len(letters), len(set(letters)), 'cada edición necesita una letra distinta')
         for name in catalogs:
             catalog = json.loads((ROOT / name).read_text(encoding='utf-8'))
@@ -58,6 +60,20 @@ class WebVersionTests(unittest.TestCase):
                 self.assertTrue(song['title'].strip() and song['artist'].strip(), f'{name}: {song}')
             titles = [s['title'].casefold() for s in catalog]
             self.assertEqual(len(titles), len(set(titles)), f'{name}: títulos repetidos')
+
+    def test_card_generator_loads_qr_library(self):
+        html = (ROOT / 'cartones.html').read_text(encoding='utf-8')
+        self.assertIn('web/vendor/qrcode.js', html)
+        lib = (ROOT / 'web' / 'vendor' / 'qrcode.js').read_text(encoding='utf-8')
+        self.assertIn('MIT license', lib)
+
+    def test_sales_page_plans_have_payment_slots(self):
+        html = (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')
+        shop = (ROOT / 'navidad' / 'tienda.js').read_text(encoding='utf-8')
+        landing = (ROOT / 'navidad' / 'landing.js').read_text(encoding='utf-8')
+        for plan in set(re.findall(r'data-plan="([a-z]+)"', html)):
+            self.assertRegex(shop, rf'\b{plan}:', plan)
+            self.assertRegex(landing, rf'\b{plan}:', plan)
 
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())

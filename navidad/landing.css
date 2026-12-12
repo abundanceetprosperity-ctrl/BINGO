@@ -110,10 +110,33 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
 .foot{text-align:center;border-top:1px solid rgba(255,255,255,.08);padding:30px 28px 40px;color:var(--muted);font-size:14px}
 .foot p{margin:4px 0}
 
+.plans-group{font-size:15px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:46px 0 26px}
+.plans-group:first-of-type{margin-top:10px}
+.plans.duo{grid-template-columns:repeat(2,minmax(0,380px));justify-content:center}
+.price .was{display:block;font-size:14px;color:#7a8597;margin-top:2px}
+.extras-box{margin:44px auto 0;max-width:760px;border:1px solid rgba(245,200,90,.4);border-radius:20px;padding:26px 30px;background:rgba(245,200,90,.06)}
+.extras-box h3{margin:0 0 14px;font-size:20px;color:var(--gold)}
+.extras-box ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+.extras-box li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed rgba(255,255,255,.16);padding:8px 0;font-size:16px}
+.extras-box b{color:var(--gold);white-space:nowrap}
+.extras-box p{margin:14px 0 0;color:var(--muted);font-size:14px}
+.editions{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:10px}
+.edition{border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+.edition h3{margin:0;font-size:26px;letter-spacing:-.6px}
+.edition p{margin:0;color:#e7ecf3;font-size:16px}
+.edition .songs{font-size:14px;color:#c8d0dc;font-style:italic;flex:1}
+.edition .btn{align-self:flex-start;margin-top:6px}
+.ed-navidad{background:radial-gradient(circle,rgba(255,255,255,.14) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(150deg,#a3161f,#5e1016 60%,#1f4d3e)}
+.ed-nochevieja{background:radial-gradient(circle,rgba(243,211,138,.3) 1px,transparent 1.6px) 0 0/18px 18px,linear-gradient(150deg,#2a2640,#0f0e18)}
+.ed-nochevieja h3{color:#f3d38a}
+.ed-reyes{background:radial-gradient(circle,rgba(245,200,90,.4) 1px,transparent 1.6px) 0 0/26px 26px,linear-gradient(150deg,#4c1d95,#2a1b6b 55%,#1e3a8a)}
+.ed-reyes h3{color:#f5c85a}
+
 @media (max-width:980px){
   .hero{grid-template-columns:1fr;padding-top:20px;gap:30px}
   .hero-visual{padding:0 0 60px 20px}
-  .steps,.cards,.plans{grid-template-columns:1fr}
+  .steps,.cards,.plans,.plans.duo,.editions{grid-template-columns:1fr}
+  .extras-box ul{grid-template-columns:1fr}
   .plan.featured{transform:none;margin:10px 0}
   .gallery{grid-template-columns:1fr}
   .strip{grid-template-columns:1fr;margin:0 20px 20px}

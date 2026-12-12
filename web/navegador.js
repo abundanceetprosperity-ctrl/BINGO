@@ -751,9 +751,9 @@ function applyEdition() {
   document.title = EDICION.titulo;
   $('brand-sub').textContent = EDICION.lema;
   $('disc-edition').textContent = EDICION.disco;
-  const other = EDICION.id === 'navidad' ? window.bingoEdicion('clasica') : window.bingoEdicion('navidad');
-  $('edition-switch').href = other.id === 'clasica' ? '?edicion=clasica' : `?edicion=${other.id}`;
-  $('edition-switch').textContent = `Cambiar a ${other.nombre}`;
+  const picker = $('edition-switch');
+  picker.innerHTML = Object.values(window.BINGO_EDICIONES).map(e => `<option value="${esc(e.id)}"${e.id === EDICION.id ? ' selected' : ''}>${esc(e.nombre)}</option>`).join('');
+  picker.addEventListener('change', () => { location.search = `?edicion=${encodeURIComponent(picker.value)}`; });
 }
 applyEdition();
 (async function start() {
