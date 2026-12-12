@@ -1,0 +1,141 @@
+/* Sala de juegos y «¿Cuánto me conoces?». Usa la base de navidad/landing.css (colores, botones, cabecera). */
+[tabindex="-1"]:focus{outline:none}
+.btn{cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.whatsapp{background:#25d366;color:#06301a;box-shadow:0 10px 30px -12px rgba(37,211,102,.75)}
+.btn.whatsapp:hover{background:#3ee07a}
+.sound-toggle{background:transparent}
+.sound-toggle[aria-pressed="false"]{opacity:.65}
+
+/* ---------- Sala de juegos ---------- */
+.hub-hero{max-width:900px;margin:0 auto;padding:50px 28px 30px;text-align:center}
+.hub-hero .lead{margin:0 auto}
+.hub-juegos{max-width:1200px;margin:0 auto;padding:30px 28px 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tile{position:relative;border-radius:24px;padding:30px 28px 28px;display:flex;flex-direction:column;gap:12px;border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:0 30px 60px -36px rgba(0,0,0,.9)}
+.tile h2{font-size:28px;letter-spacing:-.8px;margin:0}
+.tile p{margin:0;color:#e3e9f1;font-size:16px}
+.tile .tile-meta{font-size:14px;color:#c3cddb;flex:1}
+.tile-badge{align-self:flex-start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:20px}
+.tile-icon{width:62px;height:62px}
+.tile .btn{align-self:flex-start;margin-top:4px}
+.tile-actions{display:flex;gap:10px;flex-wrap:wrap}
+.t-conoces{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(155deg,#b4202a,#6b111a 60%,#3a0c18);box-shadow:0 0 0 2px var(--gold),0 30px 70px -30px rgba(229,72,77,.65)}
+.t-conoces .tile-badge{background:var(--gold);color:#3a2306;border-color:var(--gold)}
+.t-bingo{background:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(155deg,#1f4d3e,#0f2a24 70%)}
+.t-cartones{background:linear-gradient(155deg,#26304a,#141a2b)}
+.hub-venta{max-width:1144px;margin:20px auto 80px;padding:34px 38px;border-radius:24px;border:1px solid rgba(245,200,90,.45);background:rgba(245,200,90,.07);display:flex;align-items:center;justify-content:space-between;gap:30px}
+.hub-venta h2{font-size:clamp(26px,3vw,36px);margin:0 0 8px}
+.hub-venta p{margin:0;color:var(--text)}
+.hub-venta .kicker{margin-bottom:8px}
+.hub-venta .btn{flex:none}
+
+/* ---------- ¿Cuánto me conoces? ---------- */
+.quiz{max-width:820px;margin:0 auto;padding:30px 24px 60px}
+.pantalla{text-align:center}
+.pantalla h1{font-size:clamp(42px,7vw,72px)}
+.pantalla .lead,.pantalla .section-lead{margin-left:auto;margin-right:auto}
+.nombre-form{max-width:520px;margin:30px auto 0;text-align:left}
+.nombre-form label{display:block;font-weight:800;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.nombre-form>div{display:flex;gap:10px}
+.nombre-form input,.enlace input{flex:1;min-width:0;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}
+.nombre-form input::placeholder{color:#8ea39b}
+.nombre-form input:focus,.enlace input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,200,90,.2)}
+.field-error{display:block;min-height:1.4em;margin-top:8px;color:#ffb3b5;font-size:15px}
+.pasos{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.pasos li{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--text)}
+.pasos b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red2);color:var(--gold);font-weight:900}
+.mis-tests{margin-top:44px;text-align:left}
+.mis-tests h2{font-size:22px;letter-spacing:-.4px;margin:0 0 12px}
+.mis-tests ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mis-tests li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px}
+.mt-nombre{font-weight:800}
+.mt-info{color:var(--muted);font-size:14px;flex:1}
+
+/* Preguntas */
+.marcador{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.aciertos{color:var(--gold)}
+.progreso{height:8px;border-radius:8px;background:rgba(255,255,255,.1);margin:10px 0 30px;overflow:hidden}
+.progreso i{display:block;height:100%;width:calc(var(--p,0) * 100%);min-width:8px;border-radius:8px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .35s}
+.q-quien{color:var(--gold);font-weight:800;margin:0 0 10px;font-size:15px}
+.q-texto{font-size:clamp(28px,4.4vw,44px);letter-spacing:-1.2px;line-height:1.12;margin:0 0 30px;text-wrap:balance}
+.q-texto .nombre{color:var(--gold)}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opcion{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--cream);border:3px solid transparent;border-radius:18px;padding:16px 18px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;min-height:76px}
+.opcion:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(0,0,0,.8);border-color:var(--gold)}
+.opcion:disabled{cursor:default}
+.letra{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--pine);color:#fff;font-weight:900;font-size:16px}
+.opcion.elegida{border-color:var(--gold);background:#fff3d6;box-shadow:0 0 0 4px rgba(245,200,90,.35)}
+.opcion.elegida .letra{background:var(--gold);color:#3a2306}
+.opcion.correcta{background:#dff7ea;border-color:#2f9e6b;box-shadow:0 0 0 5px rgba(47,158,107,.35),0 0 40px -6px rgba(47,158,107,.8)}
+.opcion.correcta .letra{background:#2f9e6b}
+.opcion.correcta .letra:after{content:'✓';position:absolute}
+.opcion.correcta .letra,.opcion.fallada .letra{color:transparent;position:relative}
+.opcion.correcta .letra:after,.opcion.fallada .letra:after{color:#fff;font-size:20px;inset:0;display:grid;place-items:center}
+.opcion.fallada{background:#ffe1e2;border-color:var(--red);animation:temblor .4s}
+.opcion.fallada .letra{background:var(--red)}
+.opcion.fallada .letra:after{content:'✗';position:absolute}
+.opciones:has(.correcta) .opcion:not(.correcta):not(.fallada){opacity:.45}
+@keyframes temblor{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.feedback{min-height:1.6em;margin:22px 0 0;font-size:22px;font-weight:900;letter-spacing:-.4px}
+.feedback.bien{color:#7ee2ad}
+.feedback.mal{color:#ffb3b5}
+.q-acciones{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.pantalla.entra .q-texto,.pantalla.entra .opcion{animation:entra .45s both}
+.pantalla.entra .opcion:nth-child(2){animation-delay:.05s}
+.pantalla.entra .opcion:nth-child(3){animation-delay:.1s}
+.pantalla.entra .opcion:nth-child(4){animation-delay:.15s}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+
+/* Test listo */
+.enlace{display:flex;gap:10px;max-width:620px;margin:0 auto 18px}
+.enlace input{font-size:15px;color:var(--text)}
+#pantalla-listo .cta-row{justify-content:center}
+.juntos{margin:40px auto 0;max-width:620px;border-radius:22px;padding:26px;background:linear-gradient(160deg,rgba(229,72,77,.22),rgba(229,72,77,.06));border:1px solid rgba(229,72,77,.45)}
+.juntos h3{margin:0 0 6px;font-size:22px}
+.juntos p{margin:0 0 16px;color:var(--text)}
+.mis-respuestas{max-width:620px;margin:26px auto 0;text-align:left;color:var(--text)}
+.mis-respuestas summary{cursor:pointer;color:var(--muted);font-size:15px;text-align:center}
+.mis-respuestas ol{margin:14px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.mis-respuestas b{color:var(--gold)}
+
+/* Ranking y resultado */
+.ranking{max-width:520px;margin:36px auto 0;text-align:left}
+.ranking h2,.ranking h3{font-size:20px;letter-spacing:-.3px;margin:0 0 12px;text-align:center}
+.ranking ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ranking li{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.ranking li.tu{border-color:var(--gold);background:rgba(245,200,90,.12)}
+.ranking .pos{width:28px;text-align:center;font-weight:900;color:var(--muted)}
+.ranking .quien{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranking .pts{font-weight:900;color:var(--gold)}
+.nota{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:10px 0 6px;line-height:1}
+.nota strong{font-size:clamp(110px,22vw,180px);font-weight:900;letter-spacing:-6px;color:var(--gold);text-shadow:0 0 60px rgba(245,200,90,.45)}
+.nota span{font-size:44px;font-weight:900;color:var(--muted)}
+.nota em{font-style:normal}
+.resultado h2{margin-bottom:8px}
+.crea-tuyo{margin:44px auto 0;padding-top:30px;border-top:1px solid rgba(255,255,255,.1)}
+.crea-tuyo h3{margin:0 0 14px;font-size:22px}
+.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+/* Anuncio del bingo */
+.promo{margin:70px 0 0;border-radius:24px;padding:30px;text-align:left;background:radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(150deg,#a3161f,#5e1016 60%,#1f4d3e);border:1px solid rgba(255,255,255,.15)}
+.promo h2{font-size:28px;letter-spacing:-.8px;margin:0 0 8px}
+.promo p{color:#f1e6e6;margin:0 0 18px}
+.promo .kicker{margin:0 0 6px}
+body[data-pantalla="pregunta"] .promo{display:none}
+
+@media (max-width:980px){
+  .hub-juegos{grid-template-columns:1fr}
+  .hub-venta{flex-direction:column;align-items:flex-start;margin:20px 20px 60px}
+}
+@media (max-width:700px){
+  .quiz{padding:16px 16px 40px}
+  .hub-hero{padding:30px 18px 10px}
+  .hub-juegos{padding:20px 16px 30px}
+  .pasos{grid-template-columns:1fr}
+  .opciones{grid-template-columns:1fr}
+  .opcion{font-size:17px;min-height:64px;padding:12px 14px}
+  .nombre-form>div,.enlace{flex-direction:column}
+  .nota span{font-size:34px}
+  .promo{padding:24px}
+}

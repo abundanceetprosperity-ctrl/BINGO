@@ -154,3 +154,9 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
   .screen{transform:none}
   .paper{width:62%}
 }
+.free-game{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-radius:22px;padding:26px 30px;background:rgba(245,200,90,.07);border:1px dashed rgba(245,200,90,.55)}
+.free-game h3{margin:0 0 6px;font-size:24px;letter-spacing:-.5px}
+.free-game p{margin:0;color:var(--text);font-size:16px}
+.free-game .kicker{margin:0 0 6px}
+.free-game .btn{flex:none}
+@media (max-width:700px){.free-game{flex-direction:column;align-items:flex-start;padding:22px}}

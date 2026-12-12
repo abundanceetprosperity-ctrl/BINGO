@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # Páginas estáticas que se publican en GitHub Pages.
-PAGES = ['index.html', 'cartones.html', 'navidad/index.html']
+PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html']
 
 
 class WebVersionTests(unittest.TestCase):
@@ -74,6 +74,30 @@ class WebVersionTests(unittest.TestCase):
         for plan in set(re.findall(r'data-plan="([a-z]+)"', html)):
             self.assertRegex(shop, rf'\b{plan}:', plan)
             self.assertRegex(landing, rf'\b{plan}:', plan)
+
+    def test_quiz_uses_existing_elements(self):
+        html = (ROOT / 'juegos' / 'conoces' / 'index.html').read_text(encoding='utf-8')
+        js = (ROOT / 'juegos' / 'conoces' / 'conoces.js').read_text(encoding='utf-8')
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        used = set(re.findall(r"\$\('([^']+)'\)", js))
+        screens = set(re.findall(r"'(inicio|pregunta|listo|reto|resultado|error)'", js))
+        used |= {'pantalla-' + s for s in screens}
+        self.assertTrue(used)
+        self.assertEqual(sorted(used - ids), [])
+        self.assertNotIn('innerHTML', js, 'el nombre llega en el enlace: se escribe siempre como texto')
+
+    def test_quiz_questions_are_valid(self):
+        src = (ROOT / 'juegos' / 'conoces' / 'preguntas.js').read_text(encoding='utf-8')
+        bank = json.loads(src[src.index('['):src.rindex(']') + 1])
+        self.assertGreaterEqual(len(bank), 20)
+        ids = [q['id'] for q in bank]
+        self.assertEqual(len(ids), len(set(ids)), 'números de pregunta repetidos')
+        for q in bank:
+            self.assertTrue(1 <= q['id'] <= 255, q)
+            self.assertEqual(len(q['op']), 4, q)
+            self.assertEqual(len(set(q['op'])), 4, q)
+            self.assertIn('{n}', q['el'], q)
+            self.assertNotIn('{n}', q['yo'], q)
 
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())

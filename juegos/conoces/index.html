@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>¿Cuánto me conoces? · El test para jugar en familia</title>
+  <meta name="description" content="Responde 10 preguntas sobre ti y reta a tu familia y amigos a adivinarlas, por WhatsApp o pasando el móvil en la cena. Gratis y sin registrarse.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="¿Cuánto me conoces? Te reto 🎄">
+  <meta property="og:description" content="10 preguntas sobre mí. A ver cuántas aciertas.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/conoces/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="preguntas.js" defer></script>
+  <script src="conoces.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Juego gratis · Para familia y amigos</p>
+      <h1 tabindex="-1">¿Cuánto <span>me conoces?</span></h1>
+      <p class="lead">Responde 10 preguntas sobre ti y reta a tu familia y amigos a adivinar tus respuestas. Por WhatsApp o pasando el móvil en la cena.</p>
+      <form id="form-crear" class="nombre-form" novalidate>
+        <label for="crear-nombre">Tu nombre</label>
+        <div><input id="crear-nombre" maxlength="20" autocomplete="given-name" placeholder="Por ejemplo: Lucía"><button class="btn gold" type="submit">Crear mi test</button></div>
+        <span id="crear-error" class="field-error" role="alert"></span>
+      </form>
+      <ol class="pasos">
+        <li><b>1</b><span>Contestas 10 preguntas sobre ti. Si alguna no te gusta, la cambias.</span></li>
+        <li><b>2</b><span>Envías el enlace por WhatsApp o pasas el móvil.</span></li>
+        <li><b>3</b><span>Cada uno adivina tus respuestas y sale quién te conoce mejor.</span></li>
+      </ol>
+      <div id="mis-tests" class="mis-tests" hidden>
+        <h2>Tus tests</h2>
+        <ul id="mis-tests-lista"></ul>
+      </div>
+    </section>
+
+    <section id="pantalla-pregunta" class="pantalla" hidden>
+      <div class="marcador"><span id="q-paso">Pregunta 1 de 10</span><span id="q-puntos" class="aciertos" hidden>0 aciertos</span></div>
+      <div class="progreso" aria-hidden="true"><i id="q-barra"></i></div>
+      <p class="q-quien" id="q-quien"></p>
+      <h2 id="q-texto" class="q-texto" tabindex="-1"></h2>
+      <div id="q-opciones" class="opciones"></div>
+      <p id="q-feedback" class="feedback" aria-live="polite"></p>
+      <div class="q-acciones">
+        <button id="q-atras" class="btn small ghost" type="button">Atrás</button>
+        <button id="q-cambiar" class="btn small ghost" type="button">Otra pregunta</button>
+        <button id="q-siguiente" class="btn gold" type="button" hidden>Siguiente</button>
+      </div>
+    </section>
+
+    <section id="pantalla-listo" class="pantalla" hidden>
+      <p class="kicker">¡Hecho!</p>
+      <h2 tabindex="-1">Tu test está listo</h2>
+      <p class="section-lead">Envíalo a quien quieras: cada persona que lo abra adivinará tus respuestas y verá su nota.</p>
+      <div class="enlace"><input id="listo-enlace" readonly aria-label="Enlace de tu test"><button id="listo-copiar" class="btn small ghost" type="button">Copiar enlace</button></div>
+      <div class="cta-row">
+        <a id="listo-whatsapp" class="btn whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button id="listo-compartir" class="btn ghost" type="button" hidden>Compartir…</button>
+      </div>
+      <div class="juntos">
+        <h3>¿Estáis juntos?</h3>
+        <p>Pasa el móvil: cada uno pone su nombre, adivina y entra en el ranking.</p>
+        <button id="listo-jugar" class="btn gold" type="button">Jugar aquí ahora</button>
+      </div>
+      <details class="mis-respuestas"><summary>Ver mis respuestas (que no las vea nadie)</summary><ol id="listo-respuestas"></ol></details>
+    </section>
+
+    <section id="pantalla-reto" class="pantalla" hidden>
+      <p class="kicker">Te han retado</p>
+      <h1 tabindex="-1">¿Cuánto conoces <span id="reto-titulo">a tu amigo?</span></h1>
+      <p class="lead" id="reto-texto"></p>
+      <form id="form-jugar" class="nombre-form" novalidate>
+        <label for="jugar-nombre">Tu nombre</label>
+        <div><input id="jugar-nombre" maxlength="20" autocomplete="given-name" placeholder="Para el ranking"><button class="btn gold" type="submit">Empezar</button></div>
+        <span id="jugar-error" class="field-error" role="alert"></span>
+      </form>
+      <div id="reto-ranking" class="ranking" hidden>
+        <h2 id="reto-ranking-titulo">Ranking en este móvil</h2>
+        <ol id="reto-ranking-lista"></ol>
+      </div>
+    </section>
+
+    <section id="pantalla-resultado" class="pantalla resultado" hidden>
+      <p class="kicker" id="res-quien"></p>
+      <div class="nota" aria-live="polite"><strong id="res-nota">0</strong><span>/<em id="res-total">10</em></span></div>
+      <h2 id="res-titulo" tabindex="-1"></h2>
+      <p class="section-lead" id="res-texto"></p>
+      <div class="cta-row center">
+        <a id="res-whatsapp" class="btn whatsapp" href="#" target="_blank" rel="noopener">Enviar mi nota</a>
+        <button id="res-otro" class="btn gold" type="button">Que juegue otra persona</button>
+      </div>
+      <div class="ranking">
+        <h3 id="res-ranking-titulo">Ranking</h3>
+        <ol id="res-ranking-lista"></ol>
+      </div>
+      <div class="crea-tuyo">
+        <h3>¿Y a ti? ¿Cuánto te conocen?</h3>
+        <a class="btn ghost" href="./" id="res-crear">Crear mi propio test</a>
+      </div>
+    </section>
+
+    <section id="pantalla-error" class="pantalla" hidden>
+      <p class="kicker">Vaya</p>
+      <h2 tabindex="-1">Este enlace no funciona</h2>
+      <p class="section-lead">Puede que se haya cortado al copiarlo. Pide que te lo envíen otra vez o crea tu propio test.</p>
+      <a class="btn gold" href="./">Crear mi test</a>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Para Nochebuena, Nochevieja y Reyes</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Las respuestas viajan dentro del enlace: no se guardan en ningún servidor. El ranking se queda en este dispositivo.</p>
+  </footer>
+  <canvas id="confeti" class="confeti" aria-hidden="true" hidden></canvas>
+</body>
+</html>
