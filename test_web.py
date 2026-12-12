@@ -5,7 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # Páginas estáticas que se publican en GitHub Pages.
-PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html']
+PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html',
+         'juegos/quien/index.html', 'juegos/reto/index.html', 'juegos/intro/index.html', 'juegos/cena/index.html']
+GAMES = ['conoces', 'quien', 'reto', 'intro', 'cena']
 
 
 class WebVersionTests(unittest.TestCase):
@@ -98,6 +100,49 @@ class WebVersionTests(unittest.TestCase):
             self.assertEqual(len(set(q['op'])), 4, q)
             self.assertIn('{n}', q['el'], q)
             self.assertNotIn('{n}', q['yo'], q)
+
+    def test_games_use_existing_elements(self):
+        for game in GAMES:
+            html = (ROOT / 'juegos' / game / 'index.html').read_text(encoding='utf-8')
+            js = (ROOT / 'juegos' / game / f'{game}.js').read_text(encoding='utf-8')
+            ids = set(re.findall(r'\bid="([^"]+)"', html))
+            used = set(re.findall(r"\$\('([^']+)'\)", js))
+            screens = re.search(r'const pantallas = \[([^\]]+)\]', js)
+            self.assertTrue(screens, game)
+            used |= {'pantalla-' + s for s in re.findall(r"'([a-z]+)'", screens.group(1))}
+            self.assertEqual(sorted(used - ids), [], game)
+            self.assertIn('../comun.js', html, game)
+            self.assertNotIn('innerHTML', js, f'{game}: los nombres se escriben siempre como texto')
+        self.assertNotIn('innerHTML', (ROOT / 'juegos' / 'comun.js').read_text(encoding='utf-8'))
+
+    def bank(self, *parts):
+        src = (ROOT / 'juegos').joinpath(*parts).read_text(encoding='utf-8')
+        start = min(i for i in (src.find('['), src.find('{')) if i >= 0)
+        return json.loads(src[start:max(src.rfind(']'), src.rfind('}')) + 1])
+
+    def test_game_banks_are_valid(self):
+        phrases = self.bank('quien', 'frases.js')
+        self.assertGreaterEqual(len(phrases), 50)
+        self.assertEqual(len(phrases), len(set(phrases)), 'frases repetidas en «¿Quién es más probable?»')
+        cards = self.bank('reto', 'cartas.js')
+        for level in ('familia', 'atrevido'):
+            for kind in ('verdad', 'reto'):
+                deck = cards[level][kind]
+                self.assertGreaterEqual(len(deck), 15, (level, kind))
+                self.assertEqual(len(deck), len(set(deck)), (level, kind))
+        dinner = self.bank('cena', 'frases.js')
+        self.assertGreaterEqual(len(dinner), 40, 'el bingo de la cena necesita muchas más frases que casillas')
+        self.assertEqual(len(dinner), len(set(dinner)), 'frases repetidas en el bingo de la cena')
+        self.assertLessEqual(max(map(len, dinner)), 45, 'una frase larga no cabe en la casilla del móvil')
+
+    def test_intro_game_opens_the_bingo_database_the_same_way(self):
+        game = (ROOT / 'juegos' / 'intro' / 'intro.js').read_text(encoding='utf-8')
+        self.assertIn("indexedDB.open(nombre, 2)", game)
+        self.assertRegex(self.js, r"indexedDB\.open\([^,]+, 2\)")
+        self.assertIn("STORE = 'canciones', INFO = 'info'", self.js)
+        for store, const in (('canciones', 'STORE'), ('info', 'INFO')):
+            self.assertIn(f"createObjectStore('{store}', {{keyPath: 'number'}})", game)
+            self.assertIn(f"createObjectStore({const}, {{keyPath: 'number'}})", self.js)
 
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())

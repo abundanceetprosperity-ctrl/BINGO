@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>Verdad o reto navideño · Juego con ruleta para la cena</title>
+  <meta name="description" content="La ruleta elige a quién le toca, y esa persona elige: verdad o reto. Cartas para toda la familia y un nivel más atrevido. Gratis, en la tele o en el móvil.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Verdad o reto navideño 🎡">
+  <meta property="og:description" content="Gira la ruleta: ¿verdad o reto? El juego para la cena de Navidad.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/reto/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../comun.js" defer></script>
+  <script src="cartas.js" defer></script>
+  <script src="reto.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Juego gratis · De 2 a 16 jugadores</p>
+      <h1 tabindex="-1">Verdad <span>o reto</span></h1>
+      <p class="lead">La ruleta elige a quién le toca, y esa persona elige: ¿verdad o reto? Cada carta cumplida suma un punto.</p>
+
+      <div class="ajustes">
+        <h2>Jugadores</h2>
+        <form id="form-jugador" class="nombre-form compacto" novalidate>
+          <label for="jugador-nombre" class="sr-only">Nombre</label>
+          <div><input id="jugador-nombre" maxlength="20" autocomplete="off" placeholder="Nombre de un jugador"><button class="btn ghost" type="submit">Añadir</button></div>
+          <span id="jugador-error" class="field-error" role="alert"></span>
+        </form>
+        <ul id="jugadores-lista" class="chips"></ul>
+        <p id="jugadores-aviso" class="aviso">Añade al menos 2 jugadores.</p>
+
+        <h2>Nivel</h2>
+        <div class="opciones-modo" role="radiogroup" aria-label="Nivel">
+          <label class="modo"><input type="radio" name="nivel" value="familia" checked><span><b>Para toda la familia</b>Preguntas y retos para jugar con niños y abuelos.</span></label>
+          <label class="modo"><input type="radio" name="nivel" value="atrevido"><span><b>Más atrevido</b>Añade cartas más comprometidas, sin pasarse. Para jugar entre adultos.</span></label>
+        </div>
+        <button id="empezar" class="btn gold grande" type="button" disabled>Empezar</button>
+      </div>
+    </section>
+
+    <section id="pantalla-ruleta" class="pantalla" hidden>
+      <div class="marcador"><span id="r-turno">Turno 1</span><button id="r-terminar" class="enlace-boton" type="button">Terminar</button></div>
+      <div class="ruleta-wrap">
+        <svg id="ruleta" class="ruleta" viewBox="-110 -110 220 220" role="img" aria-label="Ruleta con los nombres de los jugadores"><circle r="108" class="ruleta-borde"/><g id="ruleta-giro"></g><circle r="14" class="ruleta-centro"/></svg>
+        <span class="aguja" aria-hidden="true"></span>
+      </div>
+      <p id="r-toca" class="ganador" aria-live="polite" tabindex="-1"></p>
+      <div id="r-acciones" class="q-acciones"><button id="girar" class="btn gold grande" type="button">Girar la ruleta</button></div>
+      <div id="r-eleccion" class="eleccion" hidden>
+        <div class="eleccion-fila"><button id="elige-verdad" class="btn eleccion-verdad" type="button">Verdad</button><button id="elige-reto" class="btn eleccion-reto" type="button">Reto</button></div>
+        <button id="elige-azar" class="btn small ghost" type="button">Que decida la suerte</button>
+      </div>
+      <ul id="marcador" class="marcador-chips" aria-label="Puntos"></ul>
+    </section>
+
+    <section id="pantalla-carta" class="pantalla" hidden>
+      <div id="carta" class="carta">
+        <p class="carta-tipo" id="c-tipo">Verdad</p>
+        <h2 id="c-texto" tabindex="-1"></h2>
+        <p class="carta-quien" id="c-quien"></p>
+      </div>
+      <div class="q-acciones">
+        <button id="c-hecho" class="btn gold grande" type="button">¡Cumplido! +1</button>
+        <button id="c-paso" class="btn ghost" type="button">Paso</button>
+        <button id="c-otra" class="btn small ghost" type="button">Cambiar carta (una vez)</button>
+      </div>
+    </section>
+
+    <section id="pantalla-final" class="pantalla resultado" hidden>
+      <p class="kicker">Fin de la partida</p>
+      <h1 id="fin-titulo" tabindex="-1"></h1>
+      <p class="section-lead" id="fin-texto"></p>
+      <div class="ranking"><h3>Clasificación</h3><ol id="fin-ranking"></ol></div>
+      <div class="cta-row center">
+        <a id="fin-whatsapp" class="btn whatsapp" href="#" target="_blank" rel="noopener">Contarlo por WhatsApp</a>
+        <button id="fin-otra" class="btn gold" type="button">Otra partida</button>
+      </div>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Para Nochebuena, Nochevieja y Reyes</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Los nombres se quedan en este dispositivo.</p>
+  </footer>
+</body>
+</html>

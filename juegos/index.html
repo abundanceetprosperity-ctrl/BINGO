@@ -6,11 +6,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="theme-color" content="#0a1716">
   <title>Juegos para la fiesta · Bingo musical y más</title>
-  <meta name="description" content="Juegos para la cena de Navidad, Nochevieja o Reyes: el bingo musical, el test «¿Cuánto me conoces?» y cartones para imprimir. En la tele o en el móvil, sin instalar nada.">
+  <meta name="description" content="Juegos gratis para la cena de Navidad, Nochevieja o Reyes: Bingo de la cena, ¿Cuánto me conoces?, ¿Quién es más probable que…?, Verdad o reto y Adivina la intro. Y el bingo musical para el gran momento.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Juegos para la fiesta 🎄">
-  <meta property="og:description" content="El bingo musical, «¿Cuánto me conoces?» y más. Para jugar en familia o con amigos.">
+  <meta property="og:description" content="Cinco juegos gratis para la cena y el bingo musical. Para jugar en familia o con amigos.">
   <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/navidad/img/og.jpg">
   <link rel="icon" href="../web/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../navidad/landing.css">
@@ -26,41 +26,82 @@
       <a href="../navidad/">Bingo de Navidad</a>
       <a href="../navidad/#precios">Precios</a>
     </nav>
-    <a class="btn small gold" href="conoces/">Jugar gratis</a>
+    <a class="btn small gold" href="#juegos">Jugar gratis</a>
   </header>
 
   <main>
     <section class="hub-hero">
       <p class="kicker">Juegos para la fiesta</p>
       <h1>Una noche, <span>muchos juegos.</span></h1>
-      <p class="lead">Para la cena de Navidad, Nochevieja o Reyes. En la tele o en el móvil, en familia o con amigos, y sin instalar nada.</p>
+      <p class="lead">Cinco juegos gratis para la cena de Navidad, Nochevieja o Reyes, y el bingo musical para el gran momento. En la tele o en el móvil, sin instalar nada.</p>
     </section>
 
-    <section id="juegos" class="hub-juegos" aria-label="Juegos">
-      <article class="tile t-conoces">
-        <p class="tile-badge">Nuevo · Gratis</p>
-        <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54C16 44 8 34 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 10-8 20-24 30Z" fill="#e5484d"/><path d="M27 22a5 5 0 1 1 7 4.6c-1.4.7-2 1.6-2 3.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="37" r="2.6" fill="#fff"/></svg>
-        <h2>¿Cuánto me conoces?</h2>
-        <p>Contesta 10 preguntas sobre ti y reta a tu familia y amigos a adivinarlas. Por WhatsApp o pasando el móvil en la cena, con ranking incluido.</p>
-        <p class="tile-meta">2 jugadores o más · 5 minutos</p>
-        <a class="btn gold" href="conoces/">Crear mi test</a>
-      </article>
-      <article class="tile t-bingo">
-        <p class="tile-badge">El clásico de la fiesta</p>
-        <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#11151f" stroke="#f5c85a" stroke-width="2"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2b3245" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="#e5484d"/><circle cx="32" cy="32" r="2.5" fill="#f5c85a"/></svg>
-        <h2>Bingo musical</h2>
-        <p>En vez de números suenan canciones: quien las reconoce, las tacha. Cuatro ediciones (Navidad, Nochevieja, Reyes y clásica) y comprobación de cartones al instante.</p>
-        <p class="tile-meta">Hasta 300 jugadores · En la tele</p>
-        <div class="tile-actions"><a class="btn gold" href="../?edicion=navidad">Probar gratis</a><a class="btn ghost" href="../navidad/#precios">Ver precios</a></div>
-      </article>
-      <article class="tile t-cartones">
-        <p class="tile-badge">Para imprimir</p>
-        <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="44" height="48" rx="6" fill="#fffaf0"/><path d="M10 22h44M10 34h44M10 46h44M24.7 8v48M39.3 8v48" stroke="#c9b98f" stroke-width="1.6"/><circle cx="17.3" cy="28" r="4" fill="#e5484d"/><circle cx="46.6" cy="40" r="4" fill="#e5484d"/><circle cx="32" cy="15" r="4" fill="#2f9e6b"/></svg>
-        <h2>Cartones del bingo</h2>
-        <p>Cartones con el nombre de vuestra fiesta, un código para comprobarlos, hoja del presentador y diplomas para los ganadores. En PDF, listos para imprimir.</p>
-        <p class="tile-meta">3×3, 4×4 o 5×5</p>
-        <a class="btn ghost" href="../cartones.html">Hacer cartones</a>
-      </article>
+    <section id="juegos" class="hub-grupo" aria-labelledby="titulo-gratis">
+      <h2 id="titulo-gratis" class="hub-titulo">Gratis, para jugar en la mesa</h2>
+      <div class="hub-juegos">
+        <article class="tile t-cena ancho">
+          <p class="tile-badge">Nuevo · Gratis</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="8" fill="#a3161f"/><g fill="#fffaf0"><rect x="10" y="10" width="10" height="10" rx="2"/><rect x="22" y="10" width="10" height="10" rx="2"/><rect x="34" y="10" width="10" height="10" rx="2"/><rect x="46" y="10" width="8" height="10" rx="2"/><rect x="10" y="22" width="10" height="10" rx="2"/><rect x="22" y="22" width="10" height="10" rx="2"/><rect x="34" y="22" width="10" height="10" rx="2"/><rect x="46" y="22" width="8" height="10" rx="2"/><rect x="10" y="34" width="10" height="10" rx="2"/><rect x="22" y="34" width="10" height="10" rx="2"/><rect x="34" y="34" width="10" height="10" rx="2"/><rect x="46" y="34" width="8" height="10" rx="2"/><rect x="10" y="46" width="10" height="8" rx="2"/><rect x="22" y="46" width="10" height="8" rx="2"/><rect x="34" y="46" width="10" height="8" rx="2"/><rect x="46" y="46" width="8" height="8" rx="2"/></g><g fill="none" stroke="#f5c85a" stroke-width="2.4"><circle cx="15" cy="15" r="4"/><circle cx="27" cy="27" r="4"/><circle cx="39" cy="39" r="4"/></g></svg>
+          <h2>Bingo de la cena</h2>
+          <p>Cartones con las frases de todas las cenas: «¿Y los novios?», alguien se duerme en el sofá, se derrama una copa… Cada uno tacha en su móvil cuando pasa, y quien llene el cartón canta bingo. Podéis añadir frases de vuestra familia.</p>
+          <p class="tile-meta">Toda la mesa · En el móvil o impreso</p>
+          <a class="btn gold" href="cena/">Coger mi cartón</a>
+        </article>
+        <article class="tile t-conoces ancho">
+          <p class="tile-badge">Gratis · Para retar</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54C16 44 8 34 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 10-8 20-24 30Z" fill="#e5484d"/><path d="M27 22a5 5 0 1 1 7 4.6c-1.4.7-2 1.6-2 3.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="37" r="2.6" fill="#fff"/></svg>
+          <h2>¿Cuánto me conoces?</h2>
+          <p>Contesta 10 preguntas sobre ti y reta a tu familia y amigos a adivinarlas. Por WhatsApp o pasando el móvil en la cena, con ranking incluido.</p>
+          <p class="tile-meta">2 jugadores o más · 5 minutos</p>
+          <a class="btn gold" href="conoces/">Crear mi test</a>
+        </article>
+        <article class="tile t-quien">
+          <p class="tile-badge">Nuevo · Gratis</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><g fill="#fffaf0"><circle cx="13" cy="38" r="7"/><path d="M2 60c0-8 5-12 11-12s11 4 11 12Z"/><circle cx="51" cy="38" r="7"/><path d="M40 60c0-8 5-12 11-12s11 4 11 12Z"/></g><circle cx="32" cy="34" r="8" fill="#f5c85a"/><path d="M19 60c0-9 6-14 13-14s13 5 13 14Z" fill="#f5c85a"/><path d="M32 4v14m-6-6 6 6 6-6" fill="none" stroke="#e5484d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h2>¿Quién es más probable que…?</h2>
+          <p>Sale una frase como «…se duerma antes de las uvas» y todos señalan a la vez a quien le pega más. También con voto secreto.</p>
+          <p class="tile-meta">De 3 a 16 jugadores</p>
+          <a class="btn gold" href="quien/">Jugar</a>
+        </article>
+        <article class="tile t-reto">
+          <p class="tile-badge">Nuevo · Gratis</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#0f2321" stroke="#f5c85a" stroke-width="2.5"/><path d="M32 34V9a25 25 0 0 1 25 25Z" fill="#e5484d"/><path d="M32 34h25a25 25 0 0 1-25 25Z" fill="#2f9e6b"/><path d="M32 34v25A25 25 0 0 1 7 34Z" fill="#f5c85a"/><path d="M32 34H7A25 25 0 0 1 32 9Z" fill="#fffaf0"/><circle cx="32" cy="34" r="5" fill="#f5c85a" stroke="#3a2306" stroke-width="2"/><path d="m24 2 8 12 8-12Z" fill="#fff"/></svg>
+          <h2>Verdad o reto</h2>
+          <p>La ruleta elige a quién le toca y el resto decide: ¿verdad o reto? Cien cartas, para toda la familia y para cuando se acuestan los niños.</p>
+          <p class="tile-meta">De 2 a 16 jugadores · En la tele</p>
+          <a class="btn gold" href="reto/">Girar la ruleta</a>
+        </article>
+        <article class="tile t-intro">
+          <p class="tile-badge">Nuevo · Con tus canciones</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#0b0b0b" stroke="#f5c85a" stroke-width="2.5"/><circle cx="32" cy="32" r="20" fill="none" stroke="#262626" stroke-width="2"/><circle cx="32" cy="32" r="13" fill="none" stroke="#262626" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#f5c85a"/><path d="M29 27v10l8-5Z" fill="#3a2306"/></svg>
+          <h2>Adivina la intro</h2>
+          <p>Suenan 5 segundos de una canción y gana el equipo que la adivina antes. Con las mismas canciones que el bingo musical.</p>
+          <p class="tile-meta">De 2 a 4 equipos · En la tele</p>
+          <a class="btn gold" href="intro/">Jugar</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="hub-grupo" aria-labelledby="titulo-bingo">
+      <h2 id="titulo-bingo" class="hub-titulo">Para el gran momento</h2>
+      <div class="hub-juegos">
+        <article class="tile t-bingo mas-ancho">
+          <p class="tile-badge">El clásico de la fiesta</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#11151f" stroke="#f5c85a" stroke-width="2"/><circle cx="32" cy="32" r="18" fill="none" stroke="#2b3245" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="#e5484d"/><circle cx="32" cy="32" r="2.5" fill="#f5c85a"/></svg>
+          <h2>Bingo musical</h2>
+          <p>En vez de números suenan canciones: quien las reconoce, las tacha. Cuatro ediciones (Navidad, Nochevieja, Reyes y clásica) y comprobación de cartones al instante.</p>
+          <p class="tile-meta">Hasta 300 jugadores · En la tele</p>
+          <div class="tile-actions"><a class="btn gold" href="../?edicion=navidad">Probar gratis</a><a class="btn ghost" href="../navidad/#precios">Ver precios</a></div>
+        </article>
+        <article class="tile t-cartones">
+          <p class="tile-badge">Para imprimir</p>
+          <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="44" height="48" rx="6" fill="#fffaf0"/><path d="M10 22h44M10 34h44M10 46h44M24.7 8v48M39.3 8v48" stroke="#c9b98f" stroke-width="1.6"/><circle cx="17.3" cy="28" r="4" fill="#e5484d"/><circle cx="46.6" cy="40" r="4" fill="#e5484d"/><circle cx="32" cy="15" r="4" fill="#2f9e6b"/></svg>
+          <h2>Cartones del bingo</h2>
+          <p>Cartones con el nombre de vuestra fiesta, un código para comprobarlos, hoja del presentador y diplomas para los ganadores. En PDF, listos para imprimir.</p>
+          <p class="tile-meta">3×3, 4×4 o 5×5</p>
+          <a class="btn ghost" href="../cartones.html">Hacer cartones</a>
+        </article>
+      </div>
     </section>
 
     <section class="hub-venta">
@@ -74,7 +115,8 @@
   </main>
 
   <footer class="foot">
-    <p><a href="conoces/">¿Cuánto me conoces?</a> · <a href="../?edicion=navidad">Bingo de Navidad</a> · <a href="../?edicion=nochevieja">Nochevieja</a> · <a href="../?edicion=reyes">Reyes</a> · <a href="../cartones.html">Cartones</a></p>
+    <p><a href="cena/">Bingo de la cena</a> · <a href="conoces/">¿Cuánto me conoces?</a> · <a href="quien/">¿Quién es más probable que…?</a> · <a href="reto/">Verdad o reto</a> · <a href="intro/">Adivina la intro</a></p>
+    <p><a href="../?edicion=navidad">Bingo de Navidad</a> · <a href="../?edicion=nochevieja">Nochevieja</a> · <a href="../?edicion=reyes">Reyes</a> · <a href="../cartones.html">Cartones</a></p>
   </footer>
 </body>
 </html>

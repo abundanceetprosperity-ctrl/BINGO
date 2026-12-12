@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>¿Quién es más probable que…? · Juego para la cena</title>
+  <meta name="description" content="Sale una frase y todos señalan a la vez a quien le pega más. El juego para cenas de Navidad y Nochevieja, gratis y sin instalar nada.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="¿Quién es más probable que…? 😂">
+  <meta property="og:description" content="Sale una frase y todos señalan a la vez. El juego para la cena.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/quien/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../comun.js" defer></script>
+  <script src="frases.js" defer></script>
+  <script src="quien.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Juego gratis · De 3 a 16 jugadores</p>
+      <h1 tabindex="-1">¿Quién es más <span>probable que…?</span></h1>
+      <p class="lead">Sale una frase y todos señalan a la vez a quien le pega más. Quien más rondas se lleve, gana. Ideal para cenas grandes.</p>
+
+      <div class="ajustes">
+        <h2>Jugadores</h2>
+        <form id="form-jugador" class="nombre-form compacto" novalidate>
+          <label for="jugador-nombre" class="sr-only">Nombre</label>
+          <div><input id="jugador-nombre" maxlength="20" autocomplete="off" placeholder="Nombre de un jugador"><button class="btn ghost" type="submit">Añadir</button></div>
+          <span id="jugador-error" class="field-error" role="alert"></span>
+        </form>
+        <ul id="jugadores-lista" class="chips"></ul>
+        <p id="jugadores-aviso" class="aviso">Añade al menos 3 jugadores.</p>
+
+        <h2>Cómo votáis</h2>
+        <div class="opciones-modo" role="radiogroup" aria-label="Cómo votáis">
+          <label class="modo"><input type="radio" name="modo" value="senalar" checked><span><b>Señalad a la vez</b>Con «3, 2, 1» todos señalan a alguien. Para la tele o un móvil en el centro de la mesa.</span></label>
+          <label class="modo"><input type="radio" name="modo" value="secreto"><span><b>Voto secreto</b>Pasáis el móvil y cada uno vota sin que lo vean los demás. Al final se descubre el resultado.</span></label>
+        </div>
+
+        <label class="fila-ajuste" for="rondas">Rondas
+          <select id="rondas"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option></select>
+        </label>
+        <button id="empezar" class="btn gold grande" type="button" disabled>Empezar</button>
+      </div>
+    </section>
+
+    <section id="pantalla-frase" class="pantalla" hidden>
+      <div class="marcador"><span id="f-ronda">Ronda 1 de 15</span><button id="f-terminar" class="enlace-boton" type="button">Terminar</button></div>
+      <div class="progreso" aria-hidden="true"><i id="f-barra"></i></div>
+      <p class="q-quien">¿Quién es más probable que…</p>
+      <h2 id="f-texto" class="q-texto frase" tabindex="-1"></h2>
+      <div id="f-cuenta" class="cuenta" aria-live="assertive" hidden></div>
+      <div id="f-acciones" class="q-acciones">
+        <button id="f-senalar" class="btn gold grande" type="button">3, 2, 1… ¡Señalad!</button>
+        <button id="f-votar" class="btn gold grande" type="button">Empezar la votación</button>
+        <button id="f-saltar" class="btn small ghost" type="button">Otra frase</button>
+      </div>
+      <div id="f-elegir" class="elegir" hidden>
+        <h3>¿Quién se ha llevado más dedos?</h3>
+        <div id="f-nombres" class="nombres"></div>
+        <button id="f-empate" class="btn small ghost" type="button">Empate o nadie</button>
+      </div>
+      <p id="f-ganador" class="ganador" aria-live="polite"></p>
+    </section>
+
+    <section id="pantalla-voto" class="pantalla" hidden>
+      <p class="kicker" id="v-cuenta">Voto 1 de 4</p>
+      <h2 id="v-turno" tabindex="-1">Pasa el móvil a…</h2>
+      <p class="section-lead" id="v-aviso">Que no mire nadie más.</p>
+      <button id="v-listo" class="btn gold grande" type="button">Votar</button>
+      <div id="v-opciones" class="elegir" hidden>
+        <p class="q-quien">¿Quién es más probable que…</p>
+        <h3 id="v-frase" class="frase-pequena"></h3>
+        <div id="v-nombres" class="nombres"></div>
+      </div>
+    </section>
+
+    <section id="pantalla-revelar" class="pantalla" hidden>
+      <p class="q-quien">¿Quién es más probable que…</p>
+      <h2 id="r-frase" class="q-texto frase" tabindex="-1"></h2>
+      <ol id="r-barras" class="barras"></ol>
+      <p id="r-ganador" class="ganador"></p>
+      <button id="r-siguiente" class="btn gold grande" type="button">Siguiente frase</button>
+    </section>
+
+    <section id="pantalla-final" class="pantalla resultado" hidden>
+      <p class="kicker">Fin de la partida</p>
+      <h1 id="fin-titulo" tabindex="-1"></h1>
+      <p class="section-lead" id="fin-texto"></p>
+      <div class="ranking"><h3>Clasificación</h3><ol id="fin-ranking"></ol></div>
+      <div class="cta-row center">
+        <a id="fin-whatsapp" class="btn whatsapp" href="#" target="_blank" rel="noopener">Contarlo por WhatsApp</a>
+        <button id="fin-otra" class="btn gold" type="button">Otra partida</button>
+      </div>
+      <details class="momentos"><summary>Lo que ha votado la mesa</summary><ol id="fin-momentos"></ol></details>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Para Nochebuena, Nochevieja y Reyes</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Los nombres se quedan en este dispositivo.</p>
+  </footer>
+</body>
+</html>

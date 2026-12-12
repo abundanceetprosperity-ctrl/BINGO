@@ -7,7 +7,7 @@
   const BANCO = window.CONOCES_PREGUNTAS || [];
   const POR_ID = new Map(BANCO.map(p => [p.id, p]));
   const TOTAL = 10, VERSION = 1, MAX_NOMBRE = 20;
-  const CLAVE_MIOS = 'conoces-mis-tests', CLAVE_SONIDO = 'conoces-sonido';
+  const CLAVE_MIOS = 'conoces-mis-tests';
   const claveRanking = codigo => 'conoces-ranking-' + codigo;
 
   // ---------- Enlace: datos <-> código ----------
@@ -65,14 +65,10 @@
   }
   window.conocesCodigo = {codificar, decodificar};
 
-  // ---------- Utilidades ----------
-  const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch (e) { return defecto; } };
-  const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* modo privado: no pasa nada */ } };
-  const limpiarNombre = s => String(s || '').replace(/\s+/g, ' ').trim();
-  const barajar = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // ---------- Utilidades (comunes a todos los juegos: ../comun.js) ----------
+  const {leer, guardar, barajar, el, whatsapp, sonar, confeti, reducido} = window.Juegos;
+  const limpiarNombre = window.Juegos.limpiar;
   const enlaceDe = codigo => location.href.split('#')[0] + '#t=' + codigo;
-  const whatsapp = texto => 'https://wa.me/?text=' + encodeURIComponent(texto);
-  const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
   // Escribe un texto con {n} sustituido por el nombre en negrita, sin usar HTML.
   function conNombre(nodo, texto, nombre) {
     nodo.replaceChildren();
@@ -81,7 +77,6 @@
       nodo.append(trozo);
     });
   }
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Pantallas ----------
   const pantallas = ['inicio', 'pregunta', 'listo', 'reto', 'resultado', 'error'];
@@ -93,61 +88,7 @@
     if (destino) destino.focus({preventScroll: true});
   }
 
-  // ---------- Sonido ----------
-  let audio = null, sonido = leer(CLAVE_SONIDO, true) !== false;
-  function pintarSonido() {
-    $('sonido').setAttribute('aria-pressed', String(sonido));
-    $('sonido').textContent = sonido ? 'Sonido: sí' : 'Sonido: no';
-  }
-  function tono(frec, inicio, dur, tipo = 'sine', vol = 0.18) {
-    const t0 = audio.currentTime + inicio, o = audio.createOscillator(), g = audio.createGain();
-    o.type = tipo; o.frequency.setValueAtTime(frec, t0);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-  function sonar(tipo) {
-    if (!sonido) return;
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === 'suspended') audio.resume();
-      if (tipo === 'bien') { tono(784, 0, 0.18); tono(1175, 0.09, 0.32); }
-      else if (tipo === 'mal') { tono(220, 0, 0.22, 'triangle', 0.2); tono(165, 0.14, 0.34, 'triangle', 0.2); }
-      else if (tipo === 'fin') [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, 0.45));
-      else tono(660, 0, 0.08, 'sine', 0.08);
-    } catch (e) { /* sin audio */ }
-  }
-  $('sonido').addEventListener('click', () => { sonido = !sonido; guardar(CLAVE_SONIDO, sonido); pintarSonido(); sonar('clic'); });
-  pintarSonido();
-
-  // ---------- Confeti ----------
-  const lienzo = $('confeti'), ctx = lienzo.getContext('2d');
-  let piezas = [], animando = 0;
-  const COLORES = ['#f5c85a', '#e5484d', '#ffffff', '#2f9e6b', '#ffd97a'];
-  function confeti() {
-    if (reducido) return;
-    const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 2);
-    lienzo.width = w * r; lienzo.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-    lienzo.hidden = false;
-    for (let i = 0; i < 160; i++) {
-      piezas.push({x: w / 2 + (Math.random() - 0.5) * w * 0.3, y: h * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4,
-        tam: 6 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, color: COLORES[i % COLORES.length]});
-    }
-    if (!animando) animando = requestAnimationFrame(cuadro);
-  }
-  function cuadro() {
-    animando = 0;
-    const w = innerWidth, h = innerHeight;
-    ctx.clearRect(0, 0, w, h);
-    piezas = piezas.filter(p => p.y < h + 30);
-    for (const p of piezas) {
-      p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
-      ctx.fillRect(-p.tam / 2, -p.tam / 4, p.tam, p.tam / 2); ctx.restore();
-    }
-    if (piezas.length) animando = requestAnimationFrame(cuadro);
-    else lienzo.hidden = true;
-  }
+  window.Juegos.botonSonido($('sonido'));
 
   // ---------- Mis tests (en este dispositivo) ----------
   function pintarMisTests() {

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>Adivina la intro · Juego musical por equipos</title>
+  <meta name="description" content="Suenan los primeros segundos de una canción y gana el equipo que la adivina antes. Con las canciones del bingo musical: villancicos, éxitos de Nochevieja y canciones infantiles.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Adivina la intro 🎵">
+  <meta property="og:description" content="5 segundos de canción. ¿Qué equipo la adivina antes?">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/intro/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../../web/ediciones.js"></script>
+  <script src="../comun.js" defer></script>
+  <script src="intro.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Juego gratis · Por equipos</p>
+      <h1 tabindex="-1">Adivina <span>la intro</span></h1>
+      <p class="lead">Suenan los primeros segundos de una canción y el equipo que la adivine antes se lleva los puntos: 3 si la acierta con 5 segundos, 2 con 10 y 1 con 15.</p>
+
+      <div class="ajustes">
+        <h2>Canciones</h2>
+        <label class="fila-ajuste" for="edicion">Edición
+          <select id="edicion"></select>
+        </label>
+        <p id="canciones-estado" class="aviso" aria-live="polite">Buscando canciones…</p>
+        <div id="sin-canciones" class="sin-canciones" hidden>
+          <p>Este juego usa las mismas canciones que el bingo musical. Añádelas en el bingo, desde este mismo navegador, y se quedan guardadas para los dos juegos. También puedes elegir archivos de audio solo para esta partida.</p>
+          <div class="cta-row"><a id="ir-bingo" class="btn small gold" href="../../">Añadir canciones en el bingo</a><button id="elegir-archivos" class="btn small ghost" type="button">Elegir archivos para hoy</button></div>
+          <input id="archivos" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden>
+        </div>
+
+        <h2>Equipos</h2>
+        <ol id="equipos" class="equipos"></ol>
+        <button id="mas-equipo" class="btn small ghost" type="button">Añadir equipo</button>
+
+        <label class="fila-ajuste" for="rondas">Rondas
+          <select id="rondas"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option></select>
+        </label>
+        <button id="empezar" class="btn gold grande" type="button" disabled>Empezar</button>
+      </div>
+    </section>
+
+    <section id="pantalla-ronda" class="pantalla" hidden>
+      <div class="marcador"><span id="i-ronda">Ronda 1 de 15</span><button id="i-terminar" class="enlace-boton" type="button">Terminar</button></div>
+      <div class="progreso" aria-hidden="true"><i id="i-barra"></i></div>
+      <ol id="i-marcador" class="tanteo" aria-label="Puntos de cada equipo"></ol>
+      <div class="disco-intro" id="disco" aria-hidden="true"><span id="i-segundos">?</span></div>
+      <p id="i-estado" class="q-quien" aria-live="polite">¿Preparados?</p>
+      <h2 id="i-titulo" class="q-texto" tabindex="-1">¿Qué canción es?</h2>
+      <p id="i-artista" class="song-artist"></p>
+      <div id="i-controles" class="q-acciones">
+        <button id="i-play" class="btn gold grande" type="button">▶ Escuchar 5 segundos</button>
+        <button id="i-mas" class="btn ghost" type="button" hidden>+5 segundos</button>
+        <button id="i-revelar" class="btn ghost" type="button" hidden>Revelar</button>
+      </div>
+      <div id="i-puntuar" class="elegir" hidden>
+        <h3 id="i-pregunta">¿Quién la ha acertado?</h3>
+        <div id="i-equipos" class="nombres"></div>
+        <button id="i-nadie" class="btn small ghost" type="button">Nadie</button>
+      </div>
+    </section>
+
+    <section id="pantalla-final" class="pantalla resultado" hidden>
+      <p class="kicker">Fin de la partida</p>
+      <h1 id="fin-titulo" tabindex="-1"></h1>
+      <p class="section-lead" id="fin-texto"></p>
+      <div class="ranking"><h3>Marcador final</h3><ol id="fin-ranking"></ol></div>
+      <div class="cta-row center">
+        <a id="fin-whatsapp" class="btn whatsapp" href="#" target="_blank" rel="noopener">Contarlo por WhatsApp</a>
+        <button id="fin-otra" class="btn gold" type="button">Otra partida</button>
+      </div>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Con las mismas canciones</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Las canciones se quedan en tu navegador: no se suben a internet. Las canciones tienen derechos de autor: usa tus propios archivos.</p>
+  </footer>
+  <audio id="audio" preload="auto"></audio>
+</body>
+</html>

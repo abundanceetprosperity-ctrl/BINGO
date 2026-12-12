@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>Bingo de la cena · «¿Y los novios?»</title>
+  <meta name="description" content="Cartones con las frases de todas las cenas de Navidad: «¿Y los novios?», alguien se duerme en el sofá, se derrama una copa… Tacha cuando pase y canta bingo. Gratis, en el móvil o impreso.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Bingo de la cena: «¿Y los novios?» 🎄">
+  <meta property="og:description" content="Coge tu cartón y tacha las frases cuando pasen en la mesa. Gana quien cante bingo primero.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/cena/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../comun.js" defer></script>
+  <script src="frases.js" defer></script>
+  <script src="cena.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Juego gratis · Para toda la mesa</p>
+      <h1 tabindex="-1">Bingo <span>de la cena</span></h1>
+      <p class="lead">Cada uno tiene un cartón con frases que salen en todas las cenas: «¿Y los novios?», alguien se duerme en el sofá, se derrama una copa… Cuando pase, se tacha. Quien complete una fila canta línea, y quien llene el cartón, ¡bingo!</p>
+      <p id="c-familia" class="familia-aviso" hidden></p>
+
+      <div class="ajustes">
+        <form id="c-form" class="nombre-form compacto" novalidate>
+          <label for="c-nombre">Tu nombre <small>(opcional)</small></label>
+          <div><input id="c-nombre" maxlength="20" autocomplete="off" placeholder="Para que se vea de quién es el cartón"><button class="btn gold" type="submit" id="c-empezar">Darme mi cartón</button></div>
+        </form>
+        <button id="c-seguir" class="enlace-boton seguir" type="button" hidden>Seguir con el cartón que ya tenía</button>
+
+        <details class="propias" id="c-propias-caja">
+          <summary>Añadir frases de vuestra familia</summary>
+          <p>Una por línea, como «El tío cuenta lo de la mili» o «Mamá pregunta si hay hambre». Saldrán mezcladas en los cartones y viajan en el enlace de invitación.</p>
+          <label for="c-propias" class="sr-only">Frases de vuestra familia</label>
+          <textarea id="c-propias" rows="5" maxlength="900" placeholder="El tío cuenta lo de la mili&#10;Mamá pregunta si hay hambre"></textarea>
+          <p id="c-propias-aviso" class="aviso" aria-live="polite">Hasta 12 frases.</p>
+        </details>
+
+        <div class="invitar">
+          <h2>Que juegue toda la mesa</h2>
+          <p>Manda el enlace al grupo de la familia: cada uno abre su cartón en el móvil.</p>
+          <a id="c-invitar-inicio" class="btn whatsapp" href="#" target="_blank" rel="noopener">Invitar por WhatsApp</a>
+        </div>
+
+        <div class="imprimir">
+          <h2>¿Mejor en papel?</h2>
+          <p>Cartones listos para imprimir, dos por folio, todos distintos.</p>
+          <div class="fila-imprimir">
+            <label for="c-cantidad">Cartones</label>
+            <select id="c-cantidad"><option>2</option><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select>
+            <button id="c-imprimir" class="btn ghost" type="button">Imprimir cartones</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pantalla-carton" class="pantalla" hidden>
+      <div class="marcador"><span id="c-titulo" tabindex="-1">Tu cartón</span><button id="c-volver" class="enlace-boton" type="button">Cambiar</button></div>
+      <div id="c-cantar" class="cantar" role="status" hidden><b id="c-cantar-titulo"></b><span id="c-cantar-texto"></span></div>
+      <div id="c-rejilla" class="rejilla" role="group" aria-label="Tu cartón: toca una frase cuando pase"></div>
+      <p id="c-estado" class="aviso estado-carton" aria-live="polite"></p>
+      <div class="cta-row center">
+        <a id="c-invitar" class="btn whatsapp" href="#" target="_blank" rel="noopener">Invitar a la familia</a>
+        <button id="c-nuevo" class="btn ghost" type="button">Cartón nuevo</button>
+      </div>
+      <p class="frase-ayuda">Toca una frase cuando pase en la mesa. Si te equivocas, tócala otra vez.</p>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Para después del turrón</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Tu cartón se guarda en este móvil: si cierras la página, sigue igual al volver.</p>
+  </footer>
+  <div id="hojas" class="hojas" aria-hidden="true"></div>
+</body>
+</html>
