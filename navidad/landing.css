@@ -160,3 +160,5 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
 .free-game .kicker{margin:0 0 6px}
 .free-game .btn{flex:none}
 @media (max-width:700px){.free-game{flex-direction:column;align-items:flex-start;padding:22px}}
+.edition .extra-gratis{font-size:14px;margin-top:-4px}
+.extra-gratis a{color:var(--gold);font-weight:700}

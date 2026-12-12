@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <title>Campanadas para niños · Las uvas a la hora que queráis</title>
+  <meta name="description" content="Campanadas de Nochevieja para los peques a la hora que elijáis: cuenta atrás en la tele, los cuartos, doce campanadas con doce uvas en pantalla y fuegos artificiales. Gratis y sin instalar nada.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Campanadas para los peques 🍇">
+  <meta property="og:description" content="Las doce uvas a las nueve, con cuenta atrás y fuegos artificiales en la tele.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/campanadas/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../comun.js" defer></script>
+  <script src="campanadas.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../?edicion=nochevieja">Bingo de Nochevieja</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Gratis · Para la tele</p>
+      <h1 tabindex="-1">Campanadas <span>para los peques</span></h1>
+      <p class="lead">Cuenta atrás, los cuartos y doce campanadas con doce uvas en la pantalla, a la hora que queráis. Para que los niños tomen las uvas a las nueve y se vayan a dormir con su Año Nuevo.</p>
+
+      <div class="ajustes">
+        <h2>¿Cuándo?</h2>
+        <div class="opciones-modo" role="radiogroup" aria-label="Cuándo">
+          <label class="modo"><input type="radio" name="cuando" value="hora" checked><span><b>A una hora</b>La primera campanada suena justo a la hora que elijas.</span></label>
+          <label class="modo"><input type="radio" name="cuando" value="ya"><span><b>Ahora mismo</b>Empiezan en 20 segundos: para practicar o si ya es la hora.</span></label>
+        </div>
+        <label class="fila-ajuste" for="hora" id="fila-hora">Hora de la primera campanada
+          <input id="hora" type="time" value="21:00" step="60">
+        </label>
+        <p id="falta-nota" class="aviso" aria-live="polite"></p>
+
+        <h2>¿Qué tomáis?</h2>
+        <div class="comidas" role="radiogroup" aria-label="Qué tomáis">
+          <label class="comida"><input type="radio" name="comida" value="uvas" checked><span aria-hidden="true">🍇</span>Uvas</label>
+          <label class="comida"><input type="radio" name="comida" value="gominolas"><span aria-hidden="true">🍬</span>Gominolas</label>
+          <label class="comida"><input type="radio" name="comida" value="fresas"><span aria-hidden="true">🍓</span>Fresas</label>
+          <label class="comida"><input type="radio" name="comida" value="palomitas"><span aria-hidden="true">🍿</span>Palomitas</label>
+        </div>
+
+        <h2>Ritmo</h2>
+        <div class="opciones-modo" role="radiogroup" aria-label="Ritmo de las campanadas">
+          <label class="modo"><input type="radio" name="ritmo" value="3" checked><span><b>Como en la tele</b>Una campanada cada 3 segundos.</span></label>
+          <label class="modo"><input type="radio" name="ritmo" value="5"><span><b>Más despacio</b>Cada 5 segundos, para los más pequeños.</span></label>
+        </div>
+
+        <div class="cta-row probar"><button id="probar" class="btn small ghost" type="button">🔔 Probar el sonido</button><span class="aviso">Sube el volumen de la tele.</span></div>
+        <button id="empezar" class="btn gold grande" type="button">Preparar las campanadas</button>
+        <p class="aviso nota-pantalla">Deja esta página abierta en la tele o el ordenador: la pantalla no se apagará mientras esperáis (si el navegador lo permite).</p>
+      </div>
+    </section>
+
+    <section id="pantalla-cuenta" class="pantalla" hidden>
+      <div class="marcador"><span id="c-ano" tabindex="-1">Nochevieja</span><span class="marcador-botones"><button id="completa" class="enlace-boton" type="button">Pantalla completa</button><button id="cancelar" class="enlace-boton" type="button">Cancelar</button></span></div>
+      <p id="fase" class="fase" aria-live="polite"></p>
+      <p id="reloj" class="reloj" aria-hidden="true">00:00</p>
+      <p id="numero" class="numero-campanada" hidden></p>
+      <ol id="uvas" class="uvas" aria-label="Las doce uvas"></ol>
+      <p id="objetivo" class="aviso objetivo"></p>
+    </section>
+
+    <section id="pantalla-final" class="pantalla resultado" hidden>
+      <p class="kicker">¡Campanadas!</p>
+      <h1 id="fin-titulo" tabindex="-1" class="feliz">¡Feliz <span>Año Nuevo!</span></h1>
+      <p class="section-lead" id="fin-texto">Ahora sí: ¡a la cama! 😴</p>
+      <div class="cta-row center">
+        <button id="otra" class="btn gold" type="button">Otra vez</button>
+        <a class="btn ghost" href="../">Más juegos</a>
+      </div>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Y cuando se acuesten los peques</p>
+      <h2>El bingo musical de Nochevieja</h2>
+      <p>En vez de números suenan los éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../?edicion=nochevieja">Probar el bingo</a><a class="btn ghost" href="../../navidad/#precios">Ver precios</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Las campanadas se generan en tu navegador: funcionan aunque se corte internet, si la página ya está abierta.</p>
+  </footer>
+</body>
+</html>

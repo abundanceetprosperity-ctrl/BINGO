@@ -36,14 +36,16 @@ La rama `bingo` incluye una versión que funciona en el navegador, sin instalar 
 
 ### Sala de juegos
 
-- **Sala de juegos:** `juegos/` (`https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/`). Reúne cinco juegos gratis para la cena, el bingo y el generador de cartones, con un anuncio de los packs. El bingo la enlaza con «Más juegos» (arriba en el ordenador, abajo en el móvil) y la página de venta, con «Juegos gratis».
+- **Sala de juegos:** `juegos/` (`https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/`). Reúne siete juegos gratis para estas fiestas, el bingo y el generador de cartones, con un anuncio de los packs. El bingo la enlaza con «Más juegos» (arriba en el ordenador, abajo en el móvil) y la página de venta, con «Juegos gratis».
 - **¿Cuánto me conoces?:** `juegos/conoces/`. Gratis, para atraer visitas. Quien crea el test escribe su nombre y contesta 10 preguntas sobre sí (puede cambiar las que no le gusten). Después envía el enlace por WhatsApp o pasa el móvil. Cada amigo pone su nombre, adivina las respuestas, ve su nota y entra en un ranking. El resultado invita a mandar la nota por WhatsApp, a crear un test propio y a ver el bingo de Navidad. No hay servidor: las respuestas viajan dentro del enlace (`#t=…`), un poco disfrazadas, y el ranking se guarda en el dispositivo donde se juega.
 - **Preguntas:** `juegos/conoces/preguntas.js`. Cada pregunta tiene un número, el texto para quien crea el test (`yo`), el texto para sus amigos (`el`, con `{n}` en lugar del nombre) y cuatro respuestas. Los enlaces ya enviados guardan el número de cada pregunta y la posición de su respuesta: no cambies ni el número ni el orden de las respuestas de una pregunta que ya existe. Las nuevas van al final, con un número nuevo.
 - **Bingo de la cena:** `juegos/cena/`. Cada uno abre en su móvil un cartón de 4×4 con frases típicas de la cena («¿Y los novios?», alguien se duerme en el sofá…) y las toca cuando pasan. Avisa de línea (fila, columna o diagonal) y de bingo, y el cartón se guarda en el móvil. Se pueden añadir hasta 12 frases de la familia: viajan en el enlace de invitación (`#f=…`) y cada cartón lleva hasta 5. También imprime cartones distintos, dos por folio A4. Las frases están en `juegos/cena/frases.js`.
 - **¿Quién es más probable que…?:** `juegos/quien/`. Sale una frase y todos señalan a la vez (con cuenta atrás) o votan en secreto pasando el móvil. Ranking y momentos al final. Frases en `juegos/quien/frases.js`.
 - **Verdad o reto:** `juegos/reto/`. Una ruleta con los nombres elige a quién le toca; esa persona elige verdad, reto o que decida la suerte. Nivel familiar o atrevido. Cartas en `juegos/reto/cartas.js`.
 - **Adivina la intro:** `juegos/intro/`. Suena el principio de una canción y los equipos compiten: 3 puntos si la aciertan con 5 segundos, 2 con 10 y 1 con 15. Usa las canciones que el bingo ya guardó en ese navegador (cada edición por separado). Si no hay, se pueden elegir archivos solo para esa partida.
-- **Piezas comunes:** `juegos/comun.js` (guardado, sonidos, confeti, lista de jugadores) y `juegos/juegos.css`. Los jugadores que se escriben en un juego aparecen en los demás.
+- **Sorteo del amigo invisible:** `juegos/amigo/`. Quien organiza escribe de 3 a 40 nombres, marca las parejas que no pueden tocarse entre sí y, si quiere, el presupuesto y el día del intercambio. Después envía a cada persona su enlace por WhatsApp (o lo copia), o pasa el móvil para que cada uno vea el suyo. Nadie ve las parejas, ni siquiera quien organiza: cada enlace lleva solo a quién le regala esa persona, un poco disfrazado (`#a=…`). Quien recibe el enlace abre su sobre y no se guarda nada en su móvil.
+- **Campanadas para los peques:** `juegos/campanadas/`. Para poner en la tele: se elige la hora (o «ahora mismo»), lo que se come (uvas, gominolas, fresas o palomitas) y el ritmo (cada 3 o 5 segundos). Suenan los cuartos y doce campanadas con doce uvas en pantalla, y al final, «¡Feliz año!» con fuegos artificiales. Mantiene la pantalla encendida si el navegador lo permite.
+- **Piezas comunes:** `juegos/comun.js` (guardado, sonidos, confeti, lista de jugadores, copiar y el disfraz de los enlaces) y `juegos/juegos.css`. Los jugadores que se escriben en un juego aparecen en los demás.
 
 Para activarla: en GitHub, **Settings → Pages → Build and deployment → Source: Deploy from a branch**, elige la rama `bingo` y la carpeta `/ (root)`, y pulsa **Save**.
 
@@ -131,6 +133,8 @@ node --check juegos/quien/quien.js
 node --check juegos/reto/reto.js
 node --check juegos/intro/intro.js
 node --check juegos/cena/cena.js
+node --check juegos/amigo/amigo.js
+node --check juegos/campanadas/campanadas.js
 ```
 
 Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.

@@ -6,8 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 # Páginas estáticas que se publican en GitHub Pages.
 PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html',
-         'juegos/quien/index.html', 'juegos/reto/index.html', 'juegos/intro/index.html', 'juegos/cena/index.html']
-GAMES = ['conoces', 'quien', 'reto', 'intro', 'cena']
+         'juegos/quien/index.html', 'juegos/reto/index.html', 'juegos/intro/index.html', 'juegos/cena/index.html',
+         'juegos/amigo/index.html', 'juegos/campanadas/index.html']
+GAMES = ['conoces', 'quien', 'reto', 'intro', 'cena', 'amigo', 'campanadas']
 
 
 class WebVersionTests(unittest.TestCase):

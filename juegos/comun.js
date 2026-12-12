@@ -77,12 +77,12 @@ window.Juegos = (function () {
 
   // ---------- Jugadores (los mismos para todos los juegos de la sala) ----------
   const CLAVE_JUGADORES = 'juegos-jugadores';
-  function jugadores({form, input, lista, error, max = 16, alCambiar}) {
-    let nombres = leer(CLAVE_JUGADORES, []).filter(n => typeof n === 'string' && limpiar(n)).map(limpiar).slice(0, max);
+  function jugadores({form, input, lista, error, max = 16, alCambiar, clave = CLAVE_JUGADORES}) {
+    let nombres = leer(clave, []).filter(n => typeof n === 'string' && limpiar(n)).map(limpiar).slice(0, max);
     function pintar() {
       lista.replaceChildren(...nombres.map((n, i) => {
         const li = el('li', 'chip');
-        li.append(el('span', null, n), boton('chip-x', '×', () => { nombres.splice(i, 1); guardar(CLAVE_JUGADORES, nombres); pintar(); }));
+        li.append(el('span', null, n), boton('chip-x', '×', () => { nombres.splice(i, 1); guardar(clave, nombres); pintar(); }));
         li.lastChild.setAttribute('aria-label', `Quitar a ${n}`);
         return li;
       }));
@@ -95,12 +95,64 @@ window.Juegos = (function () {
       if (!n) { error.textContent = 'Escribe un nombre.'; input.focus(); return; }
       if (nombres.some(x => x.toLowerCase() === n.toLowerCase())) { error.textContent = `${n} ya está en la lista.`; input.select(); return; }
       if (nombres.length >= max) { error.textContent = `Como mucho ${max} jugadores.`; return; }
-      nombres.push(n); guardar(CLAVE_JUGADORES, nombres);
+      nombres.push(n); guardar(clave, nombres);
       input.value = ''; input.focus(); sonar('clic'); pintar();
     });
     pintar();
     return {nombres: () => nombres.slice()};
   }
 
-  return {leer, guardar, barajar, limpiar, reducido, whatsapp, el, boton, sonar, botonSonido, confeti, jugadores};
+  // ---------- Copiar al portapapeles ----------
+  async function copiar(texto) {
+    try { await navigator.clipboard.writeText(texto); return true; }
+    catch (e) {
+      const campo = el('textarea'); campo.value = texto; campo.setAttribute('readonly', '');
+      campo.className = 'sr-only'; document.body.append(campo); campo.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      campo.remove(); return ok;
+    }
+  }
+
+  // ---------- Datos dentro de un enlace ----------
+  // «sellar» convierte bytes en texto para el enlace, disfrazados para que no se lean a simple vista
+  // (no es cifrado: quien tenga el enlace y sepa programar podría leerlo) y con un control que
+  // detecta enlaces cortados. «abrirSello» hace lo contrario y devuelve null si algo no cuadra.
+  function suma(bytes) { let h = 0x811c9dc5; for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193); } return h >>> 0; }
+  function flujo(sal) {
+    let a = (Math.imul(sal + 7, 2246822519) ^ 0x85ebca6b) >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, a | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) & 255; };
+  }
+  function sellar(bytes) {
+    const h = suma(bytes), datos = [...bytes, h & 255, (h >>> 8) & 255];
+    const sal = (Math.random() * 256) | 0, ks = flujo(sal);
+    return btoa(String.fromCharCode(sal, ...datos.map(b => b ^ ks()))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function abrirSello(texto) {
+    try {
+      if (!/^[A-Za-z0-9_-]{4,2000}$/.test(texto)) return null;
+      const bytes = [...atob(texto.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0));
+      if (bytes.length < 4) return null;
+      const ks = flujo(bytes[0]), datos = bytes.slice(1).map(b => b ^ ks());
+      const h2 = datos.pop(), h1 = datos.pop(), h = suma(datos);
+      return (h & 255) === h1 && ((h >>> 8) & 255) === h2 ? Uint8Array.from(datos) : null;
+    } catch (e) { return null; }
+  }
+  // Textos cortos en bytes: cada uno va con su largo delante (máximo 255 bytes).
+  function textosABytes(textos) {
+    const out = [];
+    for (const t of textos) { const b = [...new TextEncoder().encode(t)].slice(0, 255); out.push(b.length, ...b); }
+    return out;
+  }
+  function bytesATextos(bytes, desde = 0) {
+    const textos = [], dec = new TextDecoder('utf-8', {fatal: true});
+    let p = desde;
+    while (p < bytes.length) {
+      const n = bytes[p++];
+      if (p + n > bytes.length) return null;
+      textos.push(dec.decode(bytes.slice(p, p + n))); p += n;
+    }
+    return textos;
+  }
+
+  return {leer, guardar, barajar, limpiar, reducido, whatsapp, el, boton, sonar, botonSonido, confeti, jugadores, copiar, sellar, abrirSello, textosABytes, bytesATextos};
 })();

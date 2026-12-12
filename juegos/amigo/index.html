@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0a1716">
+  <meta name="referrer" content="no-referrer">
+  <title>Sorteo del amigo invisible · Gratis y sin registrarse</title>
+  <meta name="description" content="Haz el sorteo del amigo invisible en un minuto: escribe los nombres y envía a cada uno su enlace por WhatsApp. Las parejas no salen en ninguna pantalla: cada uno solo ve la suya. Gratis y sin registrarse.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Tu amigo invisible 🎁">
+  <meta property="og:description" content="Abre tu sobre: es solo para ti.">
+  <meta property="og:image" content="https://abundanceetprosperity-ctrl.github.io/BINGO/juegos/amigo/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../navidad/landing.css">
+  <link rel="stylesheet" href="../juegos.css">
+  <script src="../comun.js" defer></script>
+  <script src="amigo.js" defer></script>
+</head>
+<body class="juego">
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="../" aria-label="Juegos para la fiesta">BING<span>O</span><i></i></a>
+    <nav aria-label="Más">
+      <a href="../">Más juegos</a>
+      <a href="../../navidad/">Bingo musical de Navidad</a>
+    </nav>
+    <button id="sonido" class="btn small ghost sound-toggle" type="button" aria-pressed="true">Sonido</button>
+  </header>
+
+  <main class="quiz">
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="kicker">Gratis · Sin registrarse</p>
+      <h1 tabindex="-1">Sorteo del <span>amigo invisible</span></h1>
+      <p class="lead">Escribe los nombres y envía a cada persona su enlace por WhatsApp. Cada uno abre su sobre y ve a quién le regala. Las parejas no salen en ninguna pantalla, tampoco en la de quien organiza: cada uno solo ve la suya.</p>
+
+      <div class="ajustes">
+        <label class="campo" for="titulo">Nombre del sorteo
+          <input id="titulo" maxlength="40" autocomplete="off" placeholder="Navidad en casa de la abuela">
+        </label>
+
+        <h2>Participantes</h2>
+        <form id="form-jugador" class="nombre-form compacto" novalidate>
+          <label for="jugador-nombre" class="sr-only">Nombre</label>
+          <div><input id="jugador-nombre" maxlength="20" autocomplete="off" placeholder="Nombre de un participante"><button class="btn ghost" type="submit">Añadir</button></div>
+          <span id="jugador-error" class="field-error" role="alert"></span>
+        </form>
+        <ul id="jugadores-lista" class="chips"></ul>
+        <p id="jugadores-aviso" class="aviso">Añade al menos 3 personas.</p>
+
+        <details id="excluir-caja" class="propias">
+          <summary>Que no se toquen entre sí (parejas, por ejemplo)</summary>
+          <p>Elige dos personas: a ninguna de las dos le tocará regalar a la otra.</p>
+          <div class="fila-excluir">
+            <label for="ex-a" class="sr-only">Primera persona</label><select id="ex-a"></select>
+            <span aria-hidden="true">y</span>
+            <label for="ex-b" class="sr-only">Segunda persona</label><select id="ex-b"></select>
+            <button id="ex-anadir" class="btn small ghost" type="button">Añadir</button>
+          </div>
+          <ul id="ex-lista" class="chips"></ul>
+        </details>
+
+        <div class="dos-campos">
+          <label class="campo" for="presupuesto">Presupuesto <small>(opcional)</small>
+            <input id="presupuesto" maxlength="20" autocomplete="off" placeholder="20 €">
+          </label>
+          <label class="campo" for="fecha">Día del intercambio <small>(opcional)</small>
+            <input id="fecha" type="date">
+          </label>
+        </div>
+
+        <p id="sorteo-error" class="field-error" role="alert"></p>
+        <button id="sortear" class="btn gold grande" type="button" disabled>Hacer el sorteo</button>
+        <button id="ver-sorteo" class="enlace-boton seguir" type="button" hidden>Volver al último sorteo</button>
+      </div>
+    </section>
+
+    <section id="pantalla-enviar" class="pantalla" hidden>
+      <p class="kicker">Sorteo <span id="env-codigo"></span></p>
+      <h2 tabindex="-1" class="q-texto">¡Sorteo hecho!</h2>
+      <p class="section-lead">Nadie sabe todavía a quién le regala, ni tú. Envía a cada persona su enlace: solo lo puede abrir ella, así que no lo mandes a un grupo.</p>
+      <ul id="envios" class="envios"></ul>
+      <p id="env-progreso" class="aviso estado-carton" aria-live="polite"></p>
+      <div class="juntos">
+        <h3>¿Estáis todos juntos?</h3>
+        <p>Pasad el móvil: cada uno toca su nombre y ve en secreto a quién le regala.</p>
+        <button id="ir-papelitos" class="btn gold" type="button">Pasar el móvil</button>
+      </div>
+      <div class="cta-row center">
+        <button id="env-nuevo" class="btn ghost" type="button">Cambiar nombres y repetir</button>
+      </div>
+    </section>
+
+    <section id="pantalla-papelitos" class="pantalla" hidden>
+      <div class="marcador"><span tabindex="-1" id="pap-titulo">Pasad el móvil</span><button id="pap-volver" class="enlace-boton" type="button">Volver</button></div>
+      <h2 class="q-texto">¿Quién eres?</h2>
+      <p class="section-lead">Toca tu nombre cuando tengas el móvil. Que no mire nadie más.</p>
+      <div id="pap-nombres" class="nombres"></div>
+      <p id="pap-progreso" class="aviso estado-carton" aria-live="polite"></p>
+    </section>
+
+    <section id="pantalla-sobre" class="pantalla" hidden>
+      <p class="kicker" id="sob-evento">Amigo invisible</p>
+      <h1 tabindex="-1" id="sob-hola">Hola</h1>
+      <p class="lead" id="sob-texto"></p>
+      <div id="sobre" class="sobre" aria-hidden="true">
+        <div class="sobre-carta"><small>Te toca regalar a</small><b id="sob-quien-dibujo">?</b></div>
+        <div class="sobre-cuerpo"></div>
+        <div class="sobre-solapa"></div>
+        <div class="sobre-sello">🎁</div>
+      </div>
+      <div id="sob-cerrado" class="cta-row center">
+        <button id="sob-abrir" class="btn gold grande" type="button">Abrir mi sobre</button>
+      </div>
+      <div id="sob-abierto" class="revelado" hidden>
+        <p class="kicker">Te toca regalar a</p>
+        <p id="sob-quien" class="ganador grande-nombre" role="status"></p>
+        <ul id="sob-datos" class="datos-sorteo"></ul>
+        <p class="secreto">Shh… que no se entere nadie 🤫</p>
+        <div class="cta-row center">
+          <button id="sob-ocultar" class="btn ghost" type="button" hidden>Ya lo he visto: ocultar</button>
+          <a id="sob-organizar" class="btn ghost" href="./">Organizar otro sorteo</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pantalla-error" class="pantalla" hidden>
+      <h1 tabindex="-1">Este enlace <span>no está completo</span></h1>
+      <p class="lead">Puede que se haya cortado al copiarlo. Pide a quien organizó el sorteo que te lo vuelva a enviar.</p>
+      <div class="cta-row center"><a class="btn gold" href="./">Organizar un sorteo</a></div>
+    </section>
+
+    <aside class="promo">
+      <p class="kicker">Para el día del intercambio</p>
+      <h2>El bingo musical de Navidad</h2>
+      <p>En vez de números suenan villancicos y éxitos de fiesta: quien los reconoce, los tacha. Cartones con vuestro nombre y premios para los ganadores.</p>
+      <div class="cta-row"><a class="btn gold" href="../../navidad/">Ver el bingo</a><a class="btn ghost" href="../">Más juegos</a></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><a href="../">Juegos para la fiesta</a> · <a href="../../navidad/">Bingo musical de Navidad</a></p>
+    <p class="fine">Los nombres no se guardan en ningún servidor: van dentro de cada enlace y en este dispositivo.</p>
+  </footer>
+</body>
+</html>
