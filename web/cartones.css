@@ -77,7 +77,7 @@ body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}
 .c-cell{border:.3mm solid #d5dce7;border-radius:2.2mm;padding:1.8mm 2.2mm;display:flex;flex-direction:column;gap:.5mm;overflow:hidden;background:#f7f9fc;min-height:0}
 .c-cell b{font-size:8pt;color:#4d7a20;font-variant-numeric:tabular-nums}
 .c-cell strong{font-size:12.5pt;line-height:1.15;letter-spacing:-.1pt;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
-.c-cell small{font-size:8pt;color:#6c778a;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-cell small{font-size:8pt;color:#566174;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .size-3 .c-cell{padding:3mm 4mm}.size-3 .c-cell b{font-size:9pt}.size-3 .c-cell strong{font-size:17pt}.size-3 .c-cell small{font-size:9pt}
 .size-5 .c-cell{padding:1.3mm 1.6mm}.size-5 .c-cell b{font-size:6.3pt}.size-5 .c-cell strong{font-size:9.4pt}.size-5 .c-cell small{font-size:6.6pt}
 .c-cell.long strong{font-size:11pt}.c-cell.xlong strong{font-size:9.6pt;letter-spacing:-.2pt}
@@ -85,7 +85,7 @@ body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}
 .size-5 .c-cell.long strong{font-size:8.4pt}.size-5 .c-cell.xlong strong{font-size:7.4pt}
 .c-cell.free{align-items:center;justify-content:center;text-align:center;background:var(--lime);border-color:var(--lime)}
 .c-cell.free span{font-size:18pt;line-height:1}.c-cell.free small{margin-top:1mm;color:#20351b;font-weight:700}
-.c-foot{display:flex;justify-content:space-between;align-items:center;gap:4mm;padding:0 5mm 2.6mm;font-size:7.2pt;color:#6c778a}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:4mm;padding:0 5mm 2.6mm;font-size:7.2pt;color:#566174}
 .c-code{color:#172033;white-space:nowrap}
 .c-code b{font-size:10.5pt;letter-spacing:.6pt;background:#eef1f6;border-radius:1.5mm;padding:.4mm 1.6mm;margin-left:.6mm}
 .c-qr{display:flex;align-items:center;gap:2mm;flex-shrink:0}
@@ -149,7 +149,7 @@ body[data-edicion=navidad] .doc-head .c-head{border:.7mm solid #b98a26}
 .song-list{list-style:none;margin:0;padding:0;columns:2;column-gap:8mm;font-size:9.6pt}
 .song-list li{break-inside:avoid;padding:1.25mm 0;border-bottom:.25mm solid #e3e8ef;display:flex;gap:2mm;align-items:baseline}
 .song-list b{font-variant-numeric:tabular-nums;min-width:6mm}
-.song-list small{color:#7a8597;font-size:8pt;margin-left:auto;padding-left:2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32mm}
+.song-list small{color:#5f6a7d;font-size:8pt;margin-left:auto;padding-left:2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32mm}
 .box{width:3.2mm;height:3.2mm;border:.35mm solid #8b96a8;border-radius:.8mm;flex-shrink:0;align-self:center}
 .doc-steps{margin-top:auto;background:#f3f6fa;border-radius:3mm;padding:4mm 5mm;font-size:9.5pt;line-height:1.5}
 .doc-steps p{margin:0 0 1.5mm}.doc-steps p:last-child{margin:0}
@@ -205,6 +205,7 @@ body[data-edicion=reyes] .diploma h2{color:#4c1d95}
   .ir-cartones{display:block;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;border:0;border-radius:999px;padding:14px 24px;background:var(--gold);color:#172033;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 10px 28px #0006,0 0 0 3px #ffffff40;cursor:pointer}
   .ir-cartones:focus-visible{outline:3px solid #fff;outline-offset:3px}
 }
+@media (max-width:370px){.sheets{zoom:.37}}
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}

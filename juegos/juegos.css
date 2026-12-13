@@ -33,7 +33,7 @@
 .t-cena h2{color:var(--ink)}
 .t-cena p{color:#3b4456}
 .t-cena .tile-meta{color:#6b6250}
-.t-cena .tile-badge{background:var(--red);color:#fff;border-color:var(--red)}
+.t-cena .tile-badge{background:#c8303a;color:#fff;border-color:#c8303a}
 .t-quien{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.14),transparent 40%),linear-gradient(155deg,#8a5a12,#4a2e08 65%,#2a1a06)}
 .t-reto{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.14),transparent 40%),linear-gradient(155deg,#2a5fbf,#173a7a 60%,#0e2049)}
 .t-intro{background:radial-gradient(circle at 85% 10%,rgba(245,200,90,.16),transparent 40%),linear-gradient(155deg,#3a2b55,#1e1631 65%,#120d1e)}
