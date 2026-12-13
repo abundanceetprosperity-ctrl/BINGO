@@ -64,6 +64,16 @@ class WebVersionTests(unittest.TestCase):
             titles = [s['title'].casefold() for s in catalog]
             self.assertEqual(len(titles), len(set(titles)), f'{name}: títulos repetidos')
 
+    def test_no_public_page_links_to_the_card_generator(self):
+        # El generador es la herramienta del vendedor: si una página pública lo enlaza,
+        # cualquiera se hace gratis los cartones personalizados que se venden.
+        for page in PAGES:
+            if page == 'cartones.html':
+                continue
+            html = (ROOT / page).read_text(encoding='utf-8')
+            self.assertNotIn('cartones.html', html, page)
+        self.assertIn('noindex', (ROOT / 'cartones.html').read_text(encoding='utf-8'))
+
     def test_card_generator_loads_qr_library(self):
         html = (ROOT / 'cartones.html').read_text(encoding='utf-8')
         self.assertIn('web/vendor/qrcode.js', html)
