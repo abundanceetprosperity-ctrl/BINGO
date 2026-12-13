@@ -291,3 +291,10 @@ body.tv .tv-hints{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26p
 .games-link:hover{background:rgba(255,255,255,.12);color:var(--lime)}
 .games-bottom{display:none;text-decoration:none}
 @media(max-width:760px){.topbar{flex-wrap:wrap;row-gap:12px}.top-actions{margin-left:auto}.top-actions .games-link{display:none}.games-bottom{display:inline-flex;color:var(--lime)}}
+
+/* Melodías incluidas: interruptor y etiqueta en la biblioteca (fondo claro) */
+.melody-toggle{color:#4d5a70;font-size:14px;line-height:1.5;align-items:flex-start;background:#eef2f8;border:1px solid #dde4ee;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.melody-toggle strong{color:var(--ink)}
+.melody-toggle .switch{margin-top:2px;flex-shrink:0}
+.melody-toggle input:not(:checked)+.switch{background:#c9d1de;border-color:#aab4c4}
+.melody-tag{color:#5a6a86}

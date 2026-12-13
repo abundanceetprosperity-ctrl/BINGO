@@ -1,5 +1,6 @@
 import json
 import re
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -63,6 +64,51 @@ class WebVersionTests(unittest.TestCase):
                 self.assertTrue(song['title'].strip() and song['artist'].strip(), f'{name}: {song}')
             titles = [s['title'].casefold() for s in catalog]
             self.assertEqual(len(titles), len(set(titles)), f'{name}: títulos repetidos')
+
+    def test_built_in_melodies_are_traditional_and_fit_their_bars(self):
+        """Las melodías incluidas (web/melodias.js) solo son canciones tradicionales del catálogo y
+        cada compás dura lo que dice su compás (la anacrusa y el último compás suman uno)."""
+        text = (ROOT / 'web' / 'melodias.js').read_text(encoding='utf-8')
+        melodies = json.loads(re.search(r'window\.bingoMelodias = (\{.*\});', text, re.S).group(1))
+        self.assertTrue(melodies)
+        for script in ('web/melodias.js', 'web/sintetizador.js'):
+            self.assertLess(self.html.index(script), self.html.index('web/navegador.js'), script)
+        def norm(title):  # igual que norm() en web/navegador.js
+            plain = ''.join(c for c in unicodedata.normalize('NFD', title) if unicodedata.category(c) != 'Mn')
+            return re.sub(r'[^a-z0-9]', '', plain.lower())
+        traditional = {}
+        for name in ['catalog.json', 'catalogos/navidad.json', 'catalogos/nochevieja.json', 'catalogos/reyes.json']:
+            for song in json.loads((ROOT / name).read_text(encoding='utf-8')):
+                traditional.setdefault(norm(song['title']), set()).add(song['artist'])
+        note = re.compile(r'^(?:R|[A-G][#b]?[0-8])/(\d*\.?\d+)$')
+        chord = re.compile(r'^[A-G][#b]?(?:m7|m|7|dim)?(?:/(\d*\.?\d+))?$')
+        for key, mel in melodies.items():
+            self.assertEqual(traditional.get(key), {'Tradicional'}, f'{key}: debe ser una canción tradicional del catálogo')
+            self.assertIn(mel['estilo'], {'marcha', 'vals', 'seisocho', 'nana', 'himno'}, key)
+            self.assertTrue(60 <= mel['tempo'] <= 200 and 1 <= mel.get('repetir', 1) <= 4, key)
+            bars = [b.split() for b in mel['notas'].split('|')]
+            lengths = []
+            for bar in bars:
+                self.assertTrue(bar, key)
+                for token in bar:
+                    self.assertRegex(token, note, key)
+                lengths.append(sum(float(note.match(t).group(1)) for t in bar))
+            beats = mel['compas']
+            for i, length in enumerate(lengths[1:-1], start=2):
+                self.assertAlmostEqual(length, beats, msg=f'{key}: compás {i}')
+            self.assertAlmostEqual(lengths[0] + lengths[-1] if lengths[0] < beats else lengths[-1], beats, msg=f'{key}: anacrusa y final')
+            chords = mel['acordes'].split()
+            self.assertEqual(len(chords), len(bars), f'{key}: un acorde (o «-») por compás')
+            for i, group in enumerate(chords, start=1):
+                if group == '-':
+                    continue
+                parts = group.split(',')
+                for part in parts:
+                    self.assertRegex(part, chord, f'{key}: compás {i}')
+                fixed = sum(float(chord.match(p).group(1) or 0) for p in parts)
+                free = sum(1 for p in parts if not chord.match(p).group(1))
+                self.assertTrue(fixed <= beats + 1e-9 and (free or abs(fixed - beats) < 1e-9), f'{key}: compás {i}')
+        self.assertIn('sonidoDe(track.number)', self.js)
 
     def test_no_public_page_links_to_the_card_generator(self):
         # El generador es la herramienta del vendedor: si una página pública lo enlaza,

@@ -18,6 +18,7 @@ Los audios y las partidas se guardan en el ordenador. Este repositorio contiene 
 La rama `bingo` incluye una versión que funciona en el navegador, sin instalar nada: `index.html` en la raíz del repositorio. Se publica en `https://abundanceetprosperity-ctrl.github.io/BINGO/` cuando GitHub Pages usa esa rama.
 
 - Pulsa **Añadir canciones** y elige tus audios, o **Añadir una carpeta** para añadirlos todos a la vez. Los archivos que empiezan por su número del PDF (`05 - Uptown Funk.mp3`) se asignan solos; para los demás, el reproductor pregunta qué canción es.
+- **Melodías incluidas:** en las ediciones de Navidad y Reyes, las canciones tradicionales de dominio público (Noche de paz, Adeste fideles, Jingle Bells, We Wish You a Merry Christmas, Estrellita, En la granja de mi tío y Witzi witzi araña) suenan como caja de música sin añadir audios, para probar el bingo nada más abrirlo. Las notas están en `web/melodias.js` y `web/sintetizador.js` las convierte en audio en el propio navegador. Si se añade el audio de una de ellas, suena ese. Se pueden desactivar en la biblioteca.
 - Las canciones se guardan solo en ese navegador y en ese dispositivo (IndexedDB). No se suben a internet ni al repositorio. En otro navegador u otro dispositivo hay que añadirlas de nuevo, y también si se borran los datos del sitio. Si Chrome pregunta si quieres «subir» los archivos de una carpeta, acepta: solo los lee el navegador.
 - Safari borra los datos de un sitio si pasan unas semanas sin abrirlo. En iPhone o iPad, usa **Compartir → Añadir a pantalla de inicio** para conservarlos, y ten los audios a mano por si hay que añadirlos otra vez.
 - Abrir la página necesita internet. Una vez abierta, el sorteo y la música funcionan con las canciones guardadas.
@@ -124,6 +125,8 @@ python3 -m unittest -v
 node --check web/app.js
 node --check web/navegador.js
 node --check web/espectaculo.js
+node --check web/melodias.js
+node --check web/sintetizador.js
 node --check web/ediciones.js
 node --check web/cartones-core.js
 node --check web/cartones.js
@@ -140,4 +143,4 @@ node --check juegos/campanadas/campanadas.js
 
 Node solo se utiliza en la comprobación opcional de sintaxis JavaScript. Las pruebas utilizan archivos temporales y verifican el sorteo sin repetición, el registro al reproducir, la recuperación, el archivo de partidas, la importación y la lectura parcial de audio.
 
-Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js`, `web/espectaculo.js` (efectos), `web/ediciones.js` (ediciones), `web/cartones-core.js` (códigos de cartón) y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio. El generador de cartones es `cartones.html` con `web/cartones.js` y `web/cartones.css`; la página de venta está en `navidad/`, y la sala de juegos, con un juego por carpeta, en `juegos/`.
+Archivos principales: `server.py` (servidor y guardado), `web/` (interfaz), `catalog.json` (catálogo), `launch.py` (inicio) e `install_macos.py` (acceso para macOS). La versión web usa `index.html`, `web/navegador.js`, `web/espectaculo.js` (efectos), `web/melodias.js` y `web/sintetizador.js` (melodías incluidas), `web/ediciones.js` (ediciones), `web/cartones-core.js` (códigos de cartón) y `web/navegador.css`, y comparte `web/style.css`, `web/icon.svg` y `catalog.json` con la de escritorio. El generador de cartones es `cartones.html` con `web/cartones.js` y `web/cartones.css`; la página de venta está en `navidad/`, y la sala de juegos, con un juego por carpeta, en `juegos/`.

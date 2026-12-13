@@ -29,7 +29,48 @@ const visibleHistory = () => (state?.history || []).filter(x => !reveal || x.num
 const remaining = () => tracks.filter(x => x.available && !heard().has(x.number));
 const currentTrack = () => tracks.find(x => x.number === state?.current);
 const availableCount = () => tracks.filter(x => x.available).length;
+const melodiaCount = () => tracks.filter(x => x.melodia).length;
 const extOf = name => (name.match(/\.[^./\\]+$/) || [''])[0].toLowerCase();
+
+// ---- Melodías incluidas (web/melodias.js): canciones tradicionales que suenan sin audios ----
+// Sirven para probar el bingo nada más abrirlo. Si se añade el audio propio, suena el propio.
+const MELODIAS_KEY = `${EDICION.almacen}:melodias`, MELODIA = 'Melodía incluida';
+const sintetizadas = new Map(); // número → {name, addedAt, blob}, creadas una sola vez por sesión
+let sinteWorker = null;
+function melodiasActivas() { try { return localStorage.getItem(MELODIAS_KEY) !== 'no'; } catch { return true; } }
+function partituraDe(number) {
+  const song = songs.get(number);
+  return song && window.bingoSinte && window.bingoMelodias?.[norm(song.title)] || null;
+}
+const melodiaDe = number => melodiasActivas() ? partituraDe(number) : null;
+const conSonido = number => files.has(number) || !!melodiaDe(number);
+// El audio de una canción: el del usuario o, si no hay, su melodía incluida. Si la melodía aún no
+// está preparada se crea aquí mismo, sin esperar, para que Safari acepte el play() del clic.
+function sonidoDe(number) {
+  const own = files.get(number);
+  if (own) return own;
+  const mel = melodiaDe(number);
+  if (!mel) return null;
+  if (!sintetizadas.get(number)) sintetizadas.set(number, {name: MELODIA, addedAt: 'melodia', blob: window.bingoSinte.wav(mel)});
+  return sintetizadas.get(number);
+}
+// Prepara en segundo plano las melodías que pueden salir, para que el sorteo no espere.
+function prepararMelodias() {
+  if (!window.Worker) return;
+  const faltan = catalog.filter(s => !files.has(s.number) && !sintetizadas.has(s.number) && melodiaDe(s.number));
+  if (!faltan.length) return;
+  if (!sinteWorker) {
+    try { sinteWorker = new Worker('web/sintetizador.js'); } catch { return; }
+    sinteWorker.onmessage = e => {
+      const {clave, wav} = e.data || {};
+      if (wav && songs.has(clave) && !sintetizadas.get(clave)) sintetizadas.set(clave, {name: MELODIA, addedAt: 'melodia', blob: new Blob([wav], {type: 'audio/wav'})});
+    };
+    sinteWorker.onerror = () => { sinteWorker = null; };
+  }
+  for (const s of faltan) sinteWorker.postMessage({clave: s.number, melodia: melodiaDe(s.number)});
+  // Cada melodía se pide una vez; si el worker falla, se crea al sortearla.
+  faltan.forEach(s => sintetizadas.has(s.number) || sintetizadas.set(s.number, null));
+}
 
 function toast(message) {
   clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false;
@@ -150,19 +191,23 @@ function accept(game) {
   if (reveal && (differentGame || game.current !== reveal.number)) cancelReveal();
   if (differentGame) { stopAudio(); selected.clear(); }
   state = game;
-  tracks = catalog.map(s => ({...s, available: files.has(s.number), filename: files.get(s.number)?.name || null}));
+  tracks = catalog.map(s => {
+    const own = files.get(s.number), melodia = !own && !!melodiaDe(s.number);
+    return {...s, propia: !!own, melodia, available: !!own || melodia, filename: own?.name || null};
+  });
   render();
 }
 async function refresh() {
   await loadFiles();
   accept(readGame());
+  prepararMelodias();
 }
 function command(action, fields = {}) {
   let game = readGame();
   if (game.id !== state.id) { accept(game); throw new Error('La partida ha cambiado en otra pestaña. Revisa el registro y vuelve a intentarlo.'); }
   if (action === 'next') {
     const played = new Set(game.history.map(x => x.number));
-    const left = [...files.keys()].filter(n => !played.has(n));
+    const left = catalog.map(s => s.number).filter(n => conSonido(n) && !played.has(n));
     if (!left.length) throw new Error('Ya han sonado todas las canciones disponibles.');
     game.current = randomItem(left);
   } else if (action === 'heard') {
@@ -184,7 +229,8 @@ function renderControls() {
   const left = remaining().length, noSongs = availableCount() === 0;
   $('draw').disabled = busy || recording || (!noSongs && left === 0);
   $('draw-label').textContent = busy ? 'Preparando…' : noSongs ? 'Añadir canciones' : left === 0 ? 'Todas han sonado' : state.history.length || state.current ? 'Siguiente al azar' : 'Empezar bingo';
-  $('draw-note').textContent = noSongs ? 'Elige tus audios. Se quedan en este navegador.' : left === 0 ? 'Puedes añadir más canciones o empezar una nueva partida.' : 'Una canción al azar. Ninguna repetida.';
+  const demo = !files.size && melodiaCount() > 0;
+  $('draw-note').textContent = noSongs ? 'Elige tus audios. Se quedan en este navegador.' : left === 0 ? 'Puedes añadir más canciones o empezar una nueva partida.' : demo ? `Demo con ${melodiaCount()} melodías incluidas. Añade tus audios para jugar con las 50.` : 'Una canción al azar. Ninguna repetida.';
   $('play-toggle').disabled = busy || !currentTrack()?.available;
   $('export').disabled = !state.history.length;
   $('confirm-new').disabled = busy || recording;
@@ -200,7 +246,10 @@ function render() {
   setStat('stat-left', pad(remaining().length + hiddenNow));
   setStat('stat-available', pad(available));
   $('history-count').textContent = visible;
-  $('library-summary').textContent = `${available} disponibles · ${50 - available} por añadir. El orden corresponde a tu PDF.`;
+  const melodias = melodiaCount();
+  $('library-summary').textContent = melodias
+    ? `${available - melodias} con tu audio · ${melodias} con melodía incluida · ${50 - available} por añadir. El orden corresponde a tu PDF.`
+    : `${available} disponibles · ${50 - available} por añadir. El orden corresponde a tu PDF.`;
   const track = currentTrack();
   if (reveal) {
     // Durante el sorteo, el disco y el título los controla la animación.
@@ -256,7 +305,7 @@ function renderBoard() {
     const c = boardCells[i], on = lit.has(s.number);
     c.classList.toggle('on', on);
     c.classList.toggle('now', s.number === now);
-    c.classList.toggle('off', !on && !files.has(s.number));
+    c.classList.toggle('off', !on && !conSonido(s.number));
     if (boardLit && on && !boardLit.has(s.number)) { c.classList.remove('land'); void c.offsetWidth; c.classList.add('land'); }
   });
   boardLit = lit;
@@ -298,7 +347,7 @@ function showSong(track, animate) {
   h1.classList.remove('teaser'); artist.classList.remove('teaser', 'arrive');
   h1.dataset.number = String(track.number);
   $('disc-caption').textContent = 'CANCIÓN'; $('disc-number').textContent = pad(track.number);
-  artist.textContent = track.artist;
+  artist.textContent = track.melodia ? `${track.artist} · ${MELODIA.toLowerCase()}` : track.artist;
   if (!animate) { h1.removeAttribute('aria-label'); h1.textContent = track.title; return; }
   h1.textContent = ''; h1.setAttribute('aria-label', track.title);
   let i = 0;
@@ -373,7 +422,10 @@ function stopAudio() {
   $('time-current').textContent = '0:00'; $('time-total').textContent = '0:00'; $('seek').value = 0; $('seek').disabled = true;
 }
 async function playCurrent({fade = false} = {}) {
-  const track = currentTrack(), file = track && files.get(track.number);
+  const track = currentTrack();
+  let file = null;
+  try { file = track && sonidoDe(track.number); }
+  catch { error('No se ha podido preparar la melodía incluida. Añade tu audio de esta canción desde «Añadir canciones».'); return; }
   if (!file) { error('El archivo de esta canción no está en este navegador. Añádelo desde «Añadir canciones».'); return; }
   // Todo hasta audio.play() es síncrono para que Safari lo acepte como respuesta al clic.
   if (!activePlayback || activePlayback.number !== track.number || activePlayback.gameId !== state.id || activePlayback.addedAt !== file.addedAt) {
@@ -534,7 +586,11 @@ $('check-card').addEventListener('click', checkCard);
 
 // ---- Biblioteca: los audios se copian a este navegador, nunca a internet ----
 function renderLibrary() {
-  $('library-list').innerHTML = tracks.map(t => `<div class="library-row"><span class="track-n">${pad(t.number)}</span><div class="track-info"><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.language)}${t.filename ? ` · ${esc(t.filename)}` : ''}</small></div>${t.available ? `<span class="ready-tag">${icon('check')}Lista</span><button class="text-button remove-one" data-remove="${t.number}" aria-label="Quitar ${esc(t.title)}"${importing ? ' disabled' : ''}>Quitar</button>` : `<button class="button subtle add-one" data-add="${t.number}" aria-label="Añadir ${esc(t.title)}"${importing ? ' disabled' : ''}>Añadir</button>`}</div>`).join('');
+  $('library-list').innerHTML = tracks.map(t => `<div class="library-row"><span class="track-n">${pad(t.number)}</span><div class="track-info"><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.language)}${t.filename ? ` · ${esc(t.filename)}` : ''}</small></div>${t.propia ? `<span class="ready-tag">${icon('check')}Lista</span><button class="text-button remove-one" data-remove="${t.number}" aria-label="Quitar ${esc(t.title)}"${importing ? ' disabled' : ''}>Quitar</button>` : `${t.melodia ? `<span class="ready-tag melody-tag">${icon('note')}${MELODIA}</span>` : ''}<button class="button subtle add-one" data-add="${t.number}" aria-label="Añadir ${t.melodia ? 'tu audio de ' : ''}${esc(t.title)}"${importing ? ' disabled' : ''}>Añadir</button>`}</div>`).join('');
+  const conPartitura = catalog.filter(t => partituraDe(t.number)).length;
+  $('melodias-opcion').hidden = !conPartitura;
+  $('melodias').checked = melodiasActivas();
+  $('melodias-texto').textContent = `${conPartitura} canciones tradicionales suenan como caja de música, sin añadir audios. Si añades tu audio de una de ellas, suena el tuyo.`;
   $('import-many').disabled = importing; $('import-folder').disabled = importing;
   renderStorageInfo();
 }
@@ -559,6 +615,13 @@ async function openLibrary() {
   renderLibrary(); if (!$('library-dialog').open) $('library-dialog').showModal();
 }
 $('library-open').addEventListener('click', openLibrary);
+$('melodias').addEventListener('change', () => {
+  try { if ($('melodias').checked) localStorage.removeItem(MELODIAS_KEY); else localStorage.setItem(MELODIAS_KEY, 'no'); } catch {}
+  if (!$('melodias').checked && activePlayback?.addedAt === 'melodia') stopAudio();
+  if (state) accept(state);
+  prepararMelodias();
+  toast($('melodias').checked ? 'Melodías incluidas activadas' : 'Melodías incluidas desactivadas');
+});
 $('import-many').addEventListener('click', () => { forcedImportNumber = null; $('file-input').multiple = true; $('file-input').value = ''; $('file-input').click(); });
 $('import-folder').addEventListener('click', () => { $('folder-input').value = ''; $('folder-input').click(); });
 $('file-input').addEventListener('change', () => {
@@ -653,15 +716,15 @@ async function importFiles(list) {
   const parts = [];
   if (added) parts.push(`${added} canci${added === 1 ? 'ón añadida' : 'ones añadidas'}`);
   if (skipped) parts.push(`${skipped} ya estaba${skipped === 1 ? '' : 'n'}`);
-  if (ask.length && !tracks.some(t => !t.available)) parts.push('Las 50 canciones ya están preparadas');
+  if (ask.length && !tracks.some(t => !t.propia)) parts.push('Las 50 canciones ya están preparadas');
   if (parts.length) toast(parts.join(' · '));
-  importQueue = tracks.some(t => !t.available) ? ask : [];
+  importQueue = tracks.some(t => !t.propia) ? ask : [];
   showNextImport();
 }
 function showNextImport() {
   if (!importQueue.length) { if ($('assign-dialog').open) $('assign-dialog').close(); return; }
   const file = importQueue[0], guess = guessTrack(file);
-  const missing = tracks.filter(t => !t.available);
+  const missing = tracks.filter(t => !t.propia);
   if (!missing.length) { importQueue = []; if ($('assign-dialog').open) $('assign-dialog').close(); toast('Las 50 canciones ya están preparadas'); return; }
   $('import-filename').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB${importQueue.length > 1 ? ` · ${importQueue.length} archivos por revisar` : ''}`;
   $('assign-track').innerHTML = '<option value="">Elige la canción que contiene el archivo</option>' + missing.map(t => `<option value="${t.number}">${pad(t.number)} · ${esc(t.title)} — ${esc(t.artist)}</option>`).join('');
