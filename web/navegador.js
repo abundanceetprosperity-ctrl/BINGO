@@ -592,6 +592,7 @@ function renderLibrary() {
   $('melodias').checked = melodiasActivas();
   $('melodias-texto').textContent = `${conPartitura} canciones tradicionales suenan como caja de música, sin añadir audios. Si añades tu audio de una de ellas, suena el tuyo.`;
   $('import-many').disabled = importing; $('import-folder').disabled = importing;
+  $('remove-all').hidden = !files.size; $('remove-all').disabled = importing;
   renderStorageInfo();
 }
 async function renderStorageInfo() {
@@ -640,6 +641,17 @@ $('library-list').addEventListener('click', async e => {
   try {
     await dbRun('readwrite', tx => { tx.objectStore(STORE).delete(number); return tx.objectStore(INFO).delete(number); });
     await refresh(); focusLibraryButton(`[data-add="${number}"]`); toast(`${pad(number)} · ${song.title} quitada`);
+  } catch (e) { error(storageError(e).message); }
+});
+$('remove-all').addEventListener('click', async () => {
+  if (importing || !files.size) return;
+  const count = files.size;
+  if (!confirm(`¿Quitar tus ${count} canci${count === 1 ? 'ón' : 'ones'} de este navegador? Podrás añadirlas de nuevo. El registro de la partida no cambia.`)) return;
+  if (activePlayback && activePlayback.addedAt !== 'melodia') stopAudio();
+  try {
+    await dbRun('readwrite', tx => { tx.objectStore(STORE).clear(); return tx.objectStore(INFO).clear(); });
+    await refresh(); focusLibraryButton('#import-many');
+    toast(`${count} canci${count === 1 ? 'ón quitada' : 'ones quitadas'}`);
   } catch (e) { error(storageError(e).message); }
 });
 async function addForTrack(number, file) {

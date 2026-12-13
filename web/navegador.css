@@ -298,3 +298,5 @@ body.tv .tv-hints{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26p
 .melody-toggle .switch{margin-top:2px;flex-shrink:0}
 .melody-toggle input:not(:checked)+.switch{background:#c9d1de;border-color:#aab4c4}
 .melody-tag{color:#5a6a86}
+.library-toolbar .remove-all{color:#5f6b7f;font-size:13px;margin-left:auto}
+.library-toolbar .remove-all:hover{color:#ad483d}
