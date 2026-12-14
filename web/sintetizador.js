@@ -17,18 +17,28 @@
   }
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
-  // «G4/1.5 A4/.5 | E4/3» → compases de [nota midi o null (silencio), duración en pulsos]
+  // «G4/1.5 A4/.5 | E4/3» → compases de [nota midi o null (silencio), duración en pulsos].
+  // Un compás que empieza por «[3]» mide 3 pulsos aunque la canción tenga otro compás
+  // (cambios de compás); queda en su propiedad «pulsos».
   function compases(texto) {
-    return texto.split('|').map(c => c.trim().split(/\s+/).filter(Boolean).map(t => {
-      const [n, d] = t.split('/'), dur = Number(d);
-      if (!(dur > 0)) throw new Error(`Duración no válida: ${t}`);
-      return [n === 'R' ? null : midi(n), dur];
-    }));
+    return texto.split('|').map(c => {
+      const fichas = c.trim().split(/\s+/).filter(Boolean), medida = /^\[(\d*\.?\d+)\]$/.exec(fichas[0] || '');
+      if (medida) fichas.shift();
+      const notas = fichas.map(t => {
+        const [n, d] = t.split('/'), dur = Number(d);
+        if (!(dur > 0)) throw new Error(`Duración no válida: ${t}`);
+        return [n === 'R' ? null : midi(n), dur];
+      });
+      if (medida) notas.pulsos = Number(medida[1]);
+      return notas;
+    });
   }
   // «C G7,C D/2,A7 -» → por compás, sus acordes con el tramo que ocupan [desde, hasta) en pulsos.
   // «D/2» dura dos pulsos; los acordes sin duración se reparten a partes iguales lo que queda.
+  // «compas» es los pulsos de cada compás: un número, o una lista si la canción cambia de compás.
   function acordes(texto, compas) {
-    return texto.trim().split(/\s+/).map(c => {
+    return texto.trim().split(/\s+/).map((c, i) => {
+      const pulsos = Array.isArray(compas) ? compas[i] : compas;
       if (c === '-') return [];
       const lista = c.split(',').map(a => {
         const m = /^([A-G])(#|b)?(m7|m|7|dim)?(?:\/(\d*\.?\d+))?$/.exec(a);
@@ -37,9 +47,9 @@
         return {raiz, tonos: ACORDE[m[3] || ''], dur: m[4] ? Number(m[4]) : null};
       });
       const fijos = lista.reduce((s, a) => s + (a.dur || 0), 0), libres = lista.filter(a => !a.dur).length;
-      if (fijos > compas + 1e-9 || (!libres && Math.abs(fijos - compas) > 1e-9)) throw new Error(`Los acordes «${c}» no llenan el compás.`);
+      if (fijos > pulsos + 1e-9 || (!libres && Math.abs(fijos - pulsos) > 1e-9)) throw new Error(`Los acordes «${c}» no llenan el compás.`);
       let pos = 0;
-      return lista.map(a => { const d = a.dur || (compas - fijos) / libres; const r = {raiz: a.raiz, tonos: a.tonos, desde: pos, hasta: pos + d}; pos += d; return r; });
+      return lista.map(a => { const d = a.dur || (pulsos - fijos) / libres; const r = {raiz: a.raiz, tonos: a.tonos, desde: pos, hasta: pos + d}; pos += d; return r; });
     });
   }
 
@@ -112,9 +122,10 @@
 
   // Devuelve las muestras (Float32Array, mono, 22 050 Hz) de una melodía de web/melodias.js.
   function sintetizar(mel) {
-    const melodia = compases(mel.notas), armonia = acordes(mel.acordes, mel.compas);
+    const melodia = compases(mel.notas), medidas = melodia.map(c => c.pulsos || mel.compas);
+    const armonia = acordes(mel.acordes, medidas);
     if (melodia.length !== armonia.length) throw new Error('Cada compás necesita su acorde (o «-»).');
-    const pulso = 60 / mel.tempo, veces = mel.repetir || 1, compas = mel.compas;
+    const pulso = 60 / mel.tempo, veces = mel.repetir || 1;
     const largoCompas = c => c.reduce((s, [, d]) => s + d, 0);
     const vuelta = melodia.reduce((s, c) => s + largoCompas(c), 0) * pulso;
     const total = vuelta * veces + 2.2, buf = new Float32Array(Math.ceil(total * SR));
@@ -130,7 +141,7 @@
         }
         // Acompañamiento. Las posiciones cuentan desde el principio del compás completo: en la
         // anacrusa (primer compás, más corto) las notas ocupan solo su final.
-        const lista = armonia[i], desfase = i === 0 ? compas - dur : 0;
+        const compas = medidas[i], lista = armonia[i], desfase = i === 0 ? compas - dur : 0;
         const momento = p => inicioCompas + (p - desfase) * pulso;
         lista.forEach((ac, j) => {
           const desde = Math.max(ac.desde, desfase), hasta = Math.min(ac.hasta, desfase + dur);

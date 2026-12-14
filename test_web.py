@@ -87,19 +87,24 @@ class WebVersionTests(unittest.TestCase):
             self.assertIn(mel['estilo'], {'marcha', 'vals', 'seisocho', 'nana', 'himno'}, key)
             self.assertTrue(60 <= mel['tempo'] <= 200 and 1 <= mel.get('repetir', 1) <= 4, key)
             bars = [b.split() for b in mel['notas'].split('|')]
-            lengths = []
+            beats = mel['compas']
+            lengths, measures = [], []  # lo que suman las notas y lo que mide cada compás
             for bar in bars:
+                measure = re.fullmatch(r'\[(\d*\.?\d+)\]', bar[0]) if bar else None
+                if measure:  # cambio de compás: «[3] D5/1 C5/1 B4/1»
+                    bar = bar[1:]
+                measures.append(float(measure.group(1)) if measure else beats)
                 self.assertTrue(bar, key)
                 for token in bar:
                     self.assertRegex(token, note, key)
                 lengths.append(sum(float(note.match(t).group(1)) for t in bar))
-            beats = mel['compas']
             for i, length in enumerate(lengths[1:-1], start=2):
-                self.assertAlmostEqual(length, beats, msg=f'{key}: compás {i}')
-            self.assertAlmostEqual(lengths[0] + lengths[-1] if lengths[0] < beats else lengths[-1], beats, msg=f'{key}: anacrusa y final')
+                self.assertAlmostEqual(length, measures[i - 1], msg=f'{key}: compás {i}')
+            first, last = lengths[0], lengths[-1]
+            self.assertAlmostEqual(first + last if first < measures[0] else last, measures[0] if first < measures[0] else measures[-1], msg=f'{key}: anacrusa y final')
             chords = mel['acordes'].split()
             self.assertEqual(len(chords), len(bars), f'{key}: un acorde (o «-») por compás')
-            for i, group in enumerate(chords, start=1):
+            for i, (group, measure) in enumerate(zip(chords, measures), start=1):
                 if group == '-':
                     continue
                 parts = group.split(',')
@@ -107,7 +112,7 @@ class WebVersionTests(unittest.TestCase):
                     self.assertRegex(part, chord, f'{key}: compás {i}')
                 fixed = sum(float(chord.match(p).group(1) or 0) for p in parts)
                 free = sum(1 for p in parts if not chord.match(p).group(1))
-                self.assertTrue(fixed <= beats + 1e-9 and (free or abs(fixed - beats) < 1e-9), f'{key}: compás {i}')
+                self.assertTrue(fixed <= measure + 1e-9 and (free or abs(fixed - measure) < 1e-9), f'{key}: compás {i}')
         self.assertIn('sonidoDe(track.number)', self.js)
 
     def test_no_public_page_links_to_the_card_generator(self):
