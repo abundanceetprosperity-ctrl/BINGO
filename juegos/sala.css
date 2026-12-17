@@ -1,0 +1,159 @@
+/* Sala de juegos (juegos/index.html). Usa la base de navidad/landing.css: colores, botones, cabecera y pie. */
+
+/* ---------- Guirnalda de luces ---------- */
+.guirnalda{position:relative;z-index:2;height:46px;margin-bottom:-14px;pointer-events:none}
+.guirnalda svg{position:absolute;inset:0 0 auto;width:100%;height:46px}
+.guirnalda path{fill:none;stroke:#2b3b33;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.bombillas{position:absolute;inset:0;display:flex;justify-content:space-around}
+.bombillas i{--c:var(--gold);position:relative;top:17px;width:11px;height:16px;border-radius:50% 50% 50% 50%/42% 42% 58% 58%;background:radial-gradient(circle at 40% 35%,#fff 0 18%,var(--c) 55%);box-shadow:0 0 10px 3px color-mix(in srgb,var(--c) 70%,transparent),0 0 26px 6px color-mix(in srgb,var(--c) 30%,transparent);animation:brillo 2.6s ease-in-out infinite alternate}
+.bombillas i:before{content:'';position:absolute;left:2.5px;top:-5px;width:6px;height:6px;border-radius:2px;background:#4a5a52}
+.bombillas i:nth-child(4n+1){--c:#ff5a5f;animation-delay:-.4s}
+.bombillas i:nth-child(4n+2){--c:#f5c85a;animation-delay:-1.3s}
+.bombillas i:nth-child(4n+3){--c:#5fd38d;animation-delay:-2.1s}
+.bombillas i:nth-child(4n){--c:#8fb8ff;animation-delay:-.9s}
+.bombillas i:nth-child(3n){animation-duration:1.9s}
+@keyframes brillo{0%{opacity:.45;filter:saturate(.7)}100%{opacity:1}}
+
+/* ---------- Portada ---------- */
+.sala-hero{max-width:1200px;margin:0 auto;padding:30px 28px 50px;display:grid;grid-template-columns:1.02fr 1fr;gap:44px;align-items:center}
+.sala-hero h1{font-size:clamp(44px,5.6vw,76px)}
+.sala-hero .lead{max-width:560px}
+.collage{position:relative;aspect-ratio:1/.9;margin-right:-20px}
+.collage-luz{position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(circle,rgba(245,200,90,.28),rgba(229,72,77,.12) 45%,transparent 70%);filter:blur(20px)}
+.collage .c{position:absolute;margin:0;border-radius:18px;overflow:hidden;border:2px solid rgba(245,200,90,.6);background:#0f2321;box-shadow:0 34px 60px -24px rgba(0,0,0,.85),0 0 0 6px rgba(255,255,255,.03);animation:flota 7s ease-in-out infinite alternate}
+.collage .c img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.collage .c1{width:60%;left:0;top:24%;rotate:-6deg;z-index:3}
+.collage .c2{width:50%;right:2%;top:3%;rotate:7deg;z-index:2;animation-delay:-2.5s;animation-duration:8s}
+.collage .c3{width:52%;right:0;bottom:6%;rotate:-3deg;z-index:4;animation-delay:-4s;animation-duration:9s}
+.collage .c4{width:42%;left:9%;bottom:0;rotate:8deg;z-index:1;animation-delay:-1s;animation-duration:7.5s;opacity:.92}
+@keyframes flota{from{translate:0 -7px}to{translate:0 9px}}
+.sello{position:absolute;left:-1%;top:1%;z-index:5;width:112px;height:112px;margin:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a6,#f5c85a 55%,#d9a93a);color:#3a2306;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1;rotate:-12deg;box-shadow:0 16px 30px -8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(255,255,255,.4),inset 0 0 0 7px rgba(58,35,6,.15);animation:late 3.2s ease-in-out infinite}
+.sello strong{font-size:44px;font-weight:900;letter-spacing:-2px}
+.sello span{font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+@keyframes late{0%,100%{scale:1}50%{scale:1.06}}
+.chispa{position:absolute;z-index:6;color:var(--gold);font-size:26px;line-height:1;text-shadow:0 0 14px rgba(245,200,90,.8);animation:chispa 2.4s ease-in-out infinite}
+.ch1{right:6%;top:47%}.ch2{left:42%;top:0;font-size:20px;animation-delay:-.8s}.ch3{left:2%;bottom:30%;font-size:22px;color:#fff;animation-delay:-1.6s}
+@keyframes chispa{0%,100%{opacity:.3;scale:.7}50%{opacity:1;scale:1.15}}
+
+/* ---------- Juegos ---------- */
+.sala-juegos{max-width:1200px;margin:0 auto;padding:40px 28px 30px;scroll-margin-top:10px}
+.sala-cabecera{text-align:center;margin-bottom:30px}
+.sala-cabecera h2,.bingo-texto h2{font-size:clamp(34px,4.4vw,56px);line-height:1.04;letter-spacing:-1.8px;margin:0;font-weight:900;text-wrap:balance}
+.sala-cabecera h2 span,.bingo-texto h2 span{color:var(--gold)}
+.planes{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:24px}
+.planes button{font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:30px;padding:10px 17px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.planes button:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.planes button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#3a2306;box-shadow:0 10px 24px -10px rgba(245,200,90,.8)}
+.planes-aviso{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:14px}
+
+.juegos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.juego{--acento:var(--gold);position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 60px -36px rgba(0,0,0,.9);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s,opacity .7s ease calc(var(--i,0)*70ms),translate .7s ease calc(var(--i,0)*70ms)}
+.juego:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--acento) 75%,transparent);box-shadow:0 34px 60px -26px color-mix(in srgb,var(--acento) 55%,transparent),0 0 0 1px color-mix(in srgb,var(--acento) 40%,transparent)}
+.juego:has(h3 a:focus-visible){outline:3px solid #8fb2ff;outline-offset:4px}
+.juego h3 a:focus-visible{outline:none}
+.juego:nth-child(2){--i:1}.juego:nth-child(3){--i:2}.juego:nth-child(4){--i:3}.juego:nth-child(5){--i:4}.juego:nth-child(6){--i:5}.juego:nth-child(7){--i:6}
+.j-amigo{--acento:#3fbf80}.j-cena{--acento:#ff5a5f}.j-quien{--acento:#f5a524}.j-reto{--acento:#4d8dff}.j-intro{--acento:#b18cff}.j-conoces{--acento:#ff6b8b}.j-campanadas{--acento:#8f8cff}
+.juego-arte{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0f2321}
+.juego-arte img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.juego:hover .juego-arte img{transform:scale(1.07)}
+.juego-arte:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(10,23,22,.55));pointer-events:none}
+.juego-cuerpo{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.etiquetas span{font-size:12px;font-weight:800;letter-spacing:.2px;padding:4px 10px;border-radius:20px;color:color-mix(in srgb,var(--acento) 30%,#fff);background:color-mix(in srgb,var(--acento) 20%,transparent);border:1px solid color-mix(in srgb,var(--acento) 45%,transparent)}
+.juego h3{font-size:24px;line-height:1.15;letter-spacing:-.6px;margin:2px 0 0}
+.juego h3 a{color:#fff;text-decoration:none}
+.juego h3 a:after{content:'';position:absolute;inset:0;z-index:2}
+.juego-cuerpo>p:not(.etiquetas){margin:0;color:var(--text);font-size:15.5px;line-height:1.55}
+.juego-cta{margin-top:auto;padding-top:6px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--gold)}
+.juego-cta:after{content:'→';transition:translate .25s}
+.juego:hover .juego-cta:after{translate:5px 0}
+.cinta{display:none}
+
+/* El juego destacado ocupa toda la fila. */
+.juego.destacado{grid-column:1/-1;order:-1;flex-direction:row;border-color:rgba(245,200,90,.55);background:radial-gradient(circle at 100% 0,rgba(245,200,90,.12),transparent 45%),linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03))}
+.destacado .juego-arte{flex:1.2;aspect-ratio:auto;min-height:360px}
+.destacado .juego-arte:after{background:linear-gradient(90deg,transparent 70%,rgba(10,23,22,.5))}
+.destacado .juego-cuerpo{flex:1;justify-content:center;padding:38px 40px;gap:14px}
+.destacado h3{font-size:clamp(30px,3.2vw,40px);letter-spacing:-1.2px}
+.destacado .juego-cuerpo>p:not(.etiquetas){font-size:17px}
+.destacado .juego-cta{margin-top:8px;background:var(--gold);color:#3a2306;padding:14px 22px;border-radius:14px;box-shadow:0 10px 30px -10px rgba(245,200,90,.7)}
+.destacado .cinta{display:inline-flex;position:absolute;left:18px;top:18px;z-index:1;background:var(--gold);color:#3a2306;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:7px 13px;border-radius:20px;box-shadow:0 8px 20px -6px rgba(0,0,0,.6)}
+
+/* ---------- Bingo musical ---------- */
+.bingo-show{max-width:1144px;margin:50px auto 0;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;border-radius:30px;overflow:hidden;border:1px solid rgba(245,200,90,.4);background:radial-gradient(circle at 80% 0,rgba(229,72,77,.22),transparent 50%),linear-gradient(140deg,#123a2f,#0b231d 55%,#0a1716);box-shadow:0 40px 90px -40px rgba(0,0,0,.9);scroll-margin-top:10px}
+.bingo-foto{position:relative;align-self:stretch;min-height:420px}
+.bingo-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.bingo-texto{padding:44px 44px 44px 20px}
+.bingo-texto>p:not(.kicker):not(.bingo-meta){color:var(--text);margin:18px 0 0;font-size:17px}
+.ediciones{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.ed{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;font-size:14px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);transition:transform .2s}
+.ed:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ed:hover{transform:translateY(-2px)}
+.ed-navidad{--c:#e5484d;background:rgba(229,72,77,.16)}
+.ed-nochevieja{--c:#f3d38a;background:rgba(243,211,138,.12)}
+.ed-reyes{--c:#a78bfa;background:rgba(139,92,246,.18)}
+.ed-clasica{--c:#cbf36b;background:rgba(203,243,107,.1)}
+.bingo-meta{color:var(--muted);font-size:14px;margin:16px 0 22px}
+
+/* ---------- Cartones personalizados ---------- */
+.cartones-banner{max-width:1144px;margin:40px auto 80px;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:20px;border-radius:30px;padding:34px 44px;background:radial-gradient(circle at 0 100%,rgba(245,200,90,.22),transparent 45%),linear-gradient(135deg,#8a1a24,#5a0f18 55%,#2e0a12);border:1px solid rgba(245,200,90,.4);box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+.abanico{position:relative;height:300px}
+.abanico img{position:absolute;left:50%;top:50%;width:170px;border-radius:10px;box-shadow:0 24px 40px -14px rgba(0,0,0,.75);transition:rotate .4s,translate .4s}
+.abanico .ca{translate:-110% -50%;rotate:-13deg}
+.abanico .cb{translate:-50% -55%;rotate:0deg;z-index:2}
+.abanico .cc{translate:10% -50%;rotate:12deg}
+.cartones-banner:hover .ca{translate:-125% -52%;rotate:-17deg}
+.cartones-banner:hover .cc{translate:25% -52%;rotate:16deg}
+.cartones-texto h2{font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-1px;margin:0}
+.cartones-texto>p:not(.kicker){color:#f3dede;margin:14px 0 0}
+.cartones-texto .precio{font-size:16px;color:#ffe2b0;margin:14px 0 22px}
+.cartones-texto .precio strong{font-size:30px;color:var(--gold);letter-spacing:-.5px}
+
+/* ---------- Aparecer al bajar ---------- */
+.revela.oculto{opacity:0;translate:0 28px}
+.bingo-show,.cartones-banner{transition:opacity .8s ease,translate .8s ease}
+
+/* ---------- Tamaños ---------- */
+@media (max-width:980px){
+  .sala-hero{grid-template-columns:1fr;gap:24px;padding-top:20px}
+  .collage{max-width:560px;width:100%;margin:0 auto}
+  .juegos{grid-template-columns:1fr 1fr;gap:18px}
+  .juego.destacado{flex-direction:column}
+  .destacado .juego-arte{aspect-ratio:16/9;min-height:0}
+  .destacado .juego-arte:after{background:linear-gradient(180deg,transparent 60%,rgba(10,23,22,.55))}
+  .destacado .juego-cuerpo{padding:26px 26px 28px}
+  .bingo-show{grid-template-columns:1fr;margin:40px 28px 0}
+  .bingo-foto{min-height:0;aspect-ratio:7/5}
+  .bingo-foto img{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+  .bingo-texto{padding:6px 30px 34px}
+  .cartones-banner{grid-template-columns:1fr;margin:30px 28px 60px;padding:30px}
+  .abanico{height:250px}
+  .abanico img{width:140px}
+}
+@media (max-width:700px){
+  .guirnalda,.guirnalda svg{height:38px}
+  .bombillas i{top:13px;width:8px;height:12px}
+  .bombillas i:before{left:1.5px;width:5px;height:5px;top:-4px}
+  .bombillas i:nth-child(even){visibility:hidden}
+  .sala-hero{padding:14px 18px 30px}
+  .sello{width:88px;height:88px}
+  .sello strong{font-size:34px}
+  .sello span{font-size:10px}
+  .sala-juegos{padding:30px 16px 20px}
+  .juegos{grid-template-columns:1fr}
+  .planes{gap:7px}
+  .planes button{font-size:14px;padding:9px 13px}
+  .juego h3{font-size:22px}
+  .bingo-show{margin:30px 16px 0;border-radius:24px}
+  .bingo-texto{padding:4px 22px 28px}
+  .cartones-banner{margin:24px 16px 50px;padding:24px 22px;border-radius:24px}
+  .abanico{height:210px}
+  .abanico img{width:118px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bombillas i,.collage .c,.sello,.chispa{animation:none}
+  .juego,.juego-arte img,.abanico img,.bingo-show,.cartones-banner{transition:none}
+  .juego:hover{transform:none}
+  .juego:hover .juego-arte img{transform:none}
+  .revela.oculto{opacity:1;translate:none}
+}

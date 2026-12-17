@@ -8,44 +8,6 @@
 .sound-toggle{background:transparent}
 .sound-toggle[aria-pressed="false"]{opacity:.65}
 
-/* ---------- Sala de juegos ---------- */
-.hub-hero{max-width:900px;margin:0 auto;padding:50px 28px 30px;text-align:center}
-.hub-hero .lead{margin:0 auto}
-.hub-grupo{max-width:1200px;margin:0 auto;padding:20px 28px 10px}
-.hub-titulo{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.6px;margin:10px 0 18px}
-.hub-juegos{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;padding-bottom:30px}
-.hub-juegos .tile{grid-column:span 2}
-.hub-juegos .tile.ancho{grid-column:span 3}
-.hub-juegos .tile.mas-ancho{grid-column:span 4}
-.tile{position:relative;border-radius:24px;padding:30px 28px 28px;display:flex;flex-direction:column;gap:12px;border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:0 30px 60px -36px rgba(0,0,0,.9)}
-.tile h2{font-size:28px;letter-spacing:-.8px;margin:0}
-.tile p{margin:0;color:#e3e9f1;font-size:16px}
-.tile .tile-meta{font-size:14px;color:#c3cddb;flex:1}
-.tile-badge{align-self:flex-start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:20px}
-.tile-icon{width:62px;height:62px}
-.tile .btn{align-self:flex-start;margin-top:4px}
-.tile-actions{display:flex;gap:10px;flex-wrap:wrap}
-.t-conoces{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(155deg,#b4202a,#6b111a 60%,#3a0c18);box-shadow:0 0 0 2px var(--gold),0 30px 70px -30px rgba(229,72,77,.65)}
-.t-conoces .tile-badge{background:var(--gold);color:#3a2306;border-color:var(--gold)}
-.t-bingo{background:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1.6px) 0 0/22px 22px,linear-gradient(155deg,#1f4d3e,#0f2a24 70%)}
-.t-cartones{background:linear-gradient(155deg,#26304a,#141a2b)}
-.t-cena{background:radial-gradient(circle,rgba(163,22,31,.1) 1.2px,transparent 1.8px) 0 0/20px 20px,linear-gradient(160deg,#fffaf0,#f3e4c4);box-shadow:0 0 0 2px var(--gold),0 30px 70px -30px rgba(245,200,90,.5)}
-.t-cena h2{color:var(--ink)}
-.t-cena p{color:#3b4456}
-.t-cena .tile-meta{color:#6b6250}
-.t-cena .tile-badge{background:#c8303a;color:#fff;border-color:#c8303a}
-.t-quien{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.14),transparent 40%),linear-gradient(155deg,#8a5a12,#4a2e08 65%,#2a1a06)}
-.t-reto{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.14),transparent 40%),linear-gradient(155deg,#2a5fbf,#173a7a 60%,#0e2049)}
-.t-intro{background:radial-gradient(circle at 85% 10%,rgba(245,200,90,.16),transparent 40%),linear-gradient(155deg,#3a2b55,#1e1631 65%,#120d1e)}
-.t-amigo{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.16),transparent 40%),linear-gradient(155deg,#1f6b4a,#0f3d2b 60%,#082419);box-shadow:0 0 0 2px var(--gold),0 30px 70px -30px rgba(47,158,107,.55)}
-.t-amigo .tile-badge,.t-campanadas .tile-badge{background:var(--gold);color:#3a2306;border-color:var(--gold)}
-.t-campanadas{background:radial-gradient(circle at 20% 18%,rgba(255,255,255,.8) 0 1px,transparent 1.6px),radial-gradient(circle at 72% 30%,rgba(255,255,255,.7) 0 1px,transparent 1.6px),radial-gradient(circle at 48% 12%,rgba(255,255,255,.6) 0 1px,transparent 1.6px),radial-gradient(circle at 88% 70%,rgba(245,200,90,.22),transparent 45%),linear-gradient(160deg,#1b2a5c,#0e1638 60%,#070b1f);box-shadow:0 0 0 2px var(--gold),0 30px 70px -30px rgba(70,100,200,.55)}
-.hub-venta{max-width:1144px;margin:20px auto 80px;padding:34px 38px;border-radius:24px;border:1px solid rgba(245,200,90,.45);background:rgba(245,200,90,.07);display:flex;align-items:center;justify-content:space-between;gap:30px}
-.hub-venta h2{font-size:clamp(26px,3vw,36px);margin:0 0 8px}
-.hub-venta p{margin:0;color:var(--text)}
-.hub-venta .kicker{margin-bottom:8px}
-.hub-venta .btn{flex:none}
-
 /* ---------- ¿Cuánto me conoces? ---------- */
 .quiz{max-width:820px;margin:0 auto;padding:30px 24px 60px}
 .pantalla{text-align:center}
@@ -140,18 +102,8 @@
 .promo .kicker{margin:0 0 6px}
 body:is([data-pantalla="pregunta"],[data-pantalla="frase"],[data-pantalla="voto"],[data-pantalla="revelar"],[data-pantalla="ruleta"],[data-pantalla="carta"],[data-pantalla="ronda"],[data-pantalla="papelitos"],[data-pantalla="sobre"],[data-pantalla="cuenta"]) .promo{display:none}
 
-@media (max-width:980px){
-  .hub-juegos{grid-template-columns:1fr 1fr}
-  .hub-juegos .tile,.hub-juegos .tile.ancho,.hub-juegos .tile.mas-ancho{grid-column:span 1}
-  .hub-juegos .tile:last-child:nth-child(odd){grid-column:span 2}
-  .hub-venta{flex-direction:column;align-items:flex-start;margin:20px 20px 60px}
-}
 @media (max-width:700px){
   .quiz{padding:16px 16px 40px}
-  .hub-hero{padding:30px 18px 10px}
-  .hub-grupo{padding:14px 16px 4px}
-  .hub-juegos{grid-template-columns:1fr;gap:18px}
-  .hub-juegos .tile,.hub-juegos .tile.ancho,.hub-juegos .tile.mas-ancho,.hub-juegos .tile:last-child:nth-child(odd){grid-column:auto}
   .pasos{grid-template-columns:1fr}
   .opciones{grid-template-columns:1fr}
   .opcion{font-size:17px;min-height:64px;padding:12px 14px}
