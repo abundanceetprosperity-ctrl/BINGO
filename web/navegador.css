@@ -23,6 +23,10 @@ body.is-playing .stage{border-color:#3e5540;box-shadow:0 0 80px -30px rgba(203,2
 .vinyl{z-index:2}
 .disc-label{animation:label-spin 1.8s linear infinite;animation-play-state:paused}
 .disc-label strong{animation:label-spin 1.8s linear infinite reverse;animation-play-state:paused}
+/* El número tiene que quedar justo en el centro de la etiqueta: si no, al girar al revés da vueltitas y parece que tiembla. */
+.disc-label span,.disc-label small{flex:1 1 0;min-height:0;display:flex;justify-content:center}
+.disc-label span{align-items:flex-end}
+.disc-label small{align-items:flex-start}
 body.is-playing .disc-label,body.is-playing .disc-label strong,body.revealing .disc-label,body.revealing .disc-label strong{animation-play-state:running}
 body.is-playing .vinyl:before{animation:none}
 @keyframes label-spin{to{transform:rotate(360deg)}}
