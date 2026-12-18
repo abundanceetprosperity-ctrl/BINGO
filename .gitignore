@@ -23,3 +23,6 @@ __pycache__/
 
 # Dependencias para compilar la escena 3D
 node_modules/
+
+# Compilado del estudio de fotos de los juegos (no es parte de la web)
+fuentes/estudio-juegos.bundle.js

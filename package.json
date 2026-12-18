@@ -1,8 +1,10 @@
 {
   "private": true,
-  "description": "Solo para compilar la escena 3D de la página de venta (navidad/escena.js). La web no necesita Node.",
+  "description": "Solo para compilar la escena 3D de la página de venta (navidad/escena.js) y el estudio de fotos de los juegos. La web no necesita Node.",
   "scripts": {
-    "escena": "esbuild fuentes/escena-navidad.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=navidad/escena.js"
+    "escena": "esbuild fuentes/escena-navidad.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=navidad/escena.js",
+    "estudio": "esbuild fuentes/estudio-juegos.js --bundle --format=esm --target=es2020 --outfile=fuentes/estudio-juegos.bundle.js",
+    "fotos-juegos": "node fuentes/fotos-juegos.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
