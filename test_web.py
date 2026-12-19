@@ -177,6 +177,17 @@ class WebVersionTests(unittest.TestCase):
             self.assertRegex(shop, rf'\b{plan}:', plan)
             self.assertRegex(landing, rf'\b{plan}:', plan)
 
+    def test_sales_page_lists_the_nochevieja_songs_of_the_catalog(self):
+        # Su demo no suena (las canciones tienen derechos): la página de venta enseña la lista.
+        # Si cambia el catálogo, hay que cambiar también la lista de la tarjeta de Nochevieja.
+        import html as html_lib
+        page = (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')
+        block = re.search(r'<details class="lista-canciones">.*?</details>', page, re.S)
+        self.assertIsNotNone(block)
+        listed = [html_lib.unescape(t).strip() for t in re.findall(r'<li>([^<]*)<span>', block.group(0))]
+        catalog = json.loads((ROOT / 'catalogos' / 'nochevieja.json').read_text(encoding='utf-8'))
+        self.assertEqual(listed, [s['title'] for s in catalog])
+
     def test_quiz_uses_existing_elements(self):
         html = (ROOT / 'juegos' / 'conoces' / 'index.html').read_text(encoding='utf-8')
         js = (ROOT / 'juegos' / 'conoces' / 'conoces.js').read_text(encoding='utf-8')

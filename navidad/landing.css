@@ -179,3 +179,13 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
 .perdido{max-width:720px;margin:0 auto;padding:60px 28px 100px;text-align:center}
 .perdido .lead{margin:0 auto 30px}
 .perdido .cta-row{justify-content:center}
+
+/* Lista de canciones de Nochevieja (su demo no suena: las canciones tienen derechos) */
+.lista-canciones{align-self:stretch;margin-top:6px}
+.lista-canciones summary{list-style:none;cursor:pointer}
+.lista-canciones summary::-webkit-details-marker{display:none}
+.lista-canciones summary:after{content:'▾';margin-left:2px}
+.lista-canciones[open] summary:after{content:'▴'}
+.lista-canciones ol{margin:12px 0 0;padding:12px 14px 12px 40px;max-height:300px;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:12px;font-size:14px;line-height:1.5;color:#e7ecf3}
+.lista-canciones li span{color:#c8d0dc}
+.edition .lista-canciones .nota{font-size:13px;color:#c8d0dc;margin:8px 0 0}
