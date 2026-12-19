@@ -26,7 +26,25 @@
   }
 
   // El código va en ?c=… (el QR y los enlaces); también vale #… por si alguna aplicación quita lo de después de «?»
-  const pedido = new URLSearchParams(location.search).get('c') || decodeURIComponent(location.hash.slice(1));
+  const parametros = new URLSearchParams(location.search);
+  let pedido = parametros.get('c') || decodeURIComponent(location.hash.slice(1));
+  // QR de la sala (carton/?sala=N4K7Q): a cada móvil le toca su propio cartón. Se queda guardado en
+  // ese móvil, así que al volver a escanear sale el mismo; la dirección pasa a ser la del cartón (?c=…)
+  // para que también salga el mismo al recargar, aunque el navegador no guarde nada.
+  const deSala = parametros.has('sala');
+  if (deSala) {
+    const s = C.leerSala(parametros.get('sala'));
+    if (!s || !window.bingoEdicionPorLetra(s.letra)) { pedirCodigo('Este QR no lleva a ningún bingo. Escribe el código de tu cartón o pide al organizador el QR de la fiesta.'); return; }
+    const claveSala = 'bingo-sala:' + C.sala(s.letra, s.tamano, s.serie);
+    let n = null;
+    try { n = Number(localStorage.getItem(claveSala)); } catch { /* sin almacenamiento */ }
+    if (!C.leerCodigo(C.codigo(s.letra, s.tamano, s.serie, n))) {
+      n = C.numeroMovil();
+      try { localStorage.setItem(claveSala, n); } catch { /* navegación privada: vale la dirección */ }
+    }
+    pedido = C.codigo(s.letra, s.tamano, s.serie, n);
+    history.replaceState(null, '', '?c=' + encodeURIComponent(pedido));
+  }
   if (!pedido) { pedirCodigo(); return; }
   const p = C.leerCodigo(pedido);
   const ed = p && window.bingoEdicionPorLetra(p.letra);
@@ -173,6 +191,7 @@
       tachadas.clear(); desa(); actualiza(false);
     });
 
+    $('bienvenida').hidden = !deSala;
     $('cargando').hidden = true;
     $('juego').hidden = false;
     mantenerPantalla();

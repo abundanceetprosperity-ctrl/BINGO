@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 # Páginas estáticas que se publican en GitHub Pages.
 PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html',
          'juegos/quien/index.html', 'juegos/reto/index.html', 'juegos/intro/index.html', 'juegos/cena/index.html',
-         'juegos/amigo/index.html', 'juegos/campanadas/index.html', 'carton/index.html']
+         'juegos/amigo/index.html', 'juegos/campanadas/index.html', 'carton/index.html', 'tu-bingo/index.html']
 GAMES = ['conoces', 'quien', 'reto', 'intro', 'cena', 'amigo', 'campanadas']
 
 
@@ -134,13 +134,34 @@ class WebVersionTests(unittest.TestCase):
 
     def test_no_public_page_links_to_the_card_generator(self):
         # El generador es la herramienta del vendedor: si una página pública lo enlaza,
-        # cualquiera se hace gratis los cartones personalizados que se venden.
+        # cualquiera se hace gratis los cartones personalizados que se venden. «Tu bingo»
+        # (adonde lleva el pago) sí lo abre, en modo cliente, y ninguna página pública la enlaza.
         for page in PAGES:
-            if page == 'cartones.html':
+            if page in ('cartones.html', 'tu-bingo/index.html'):
                 continue
             html = (ROOT / page).read_text(encoding='utf-8')
             self.assertNotIn('cartones.html', html, page)
-        self.assertIn('noindex', (ROOT / 'cartones.html').read_text(encoding='utf-8'))
+            self.assertNotIn('tu-bingo', html, page)
+        for page in ('cartones.html', 'tu-bingo/index.html'):
+            self.assertIn('noindex', (ROOT / page).read_text(encoding='utf-8'), page)
+
+    def test_customer_page_uses_existing_elements_and_known_plans(self):
+        html = (ROOT / 'tu-bingo' / 'index.html').read_text(encoding='utf-8')
+        js = (ROOT / 'web' / 'tu-bingo.js').read_text(encoding='utf-8')
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        used = set(re.findall(r"\$\('([^']+)'\)", js))
+        self.assertTrue(used)
+        self.assertEqual(sorted(used - ids), [])
+        # Cada plan que se compra en la página de venta tiene su enlace de pago y su contenido en «Tu bingo»
+        planes = set(re.findall(r'^  (\w+): \{nombre:', (ROOT / 'web' / 'planes.js').read_text(encoding='utf-8'), re.M))
+        pagos = set(re.findall(r'^    (\w+): \'\'', (ROOT / 'navidad' / 'tienda.js').read_text(encoding='utf-8'), re.M))
+        venta = set(re.findall(r'data-plan="(\w+)"', (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')))
+        self.assertEqual(planes, {'familia', 'packfiestas', 'fiesta', 'empresa'})
+        self.assertEqual(pagos, venta)
+        self.assertEqual(venta - planes, {'medida'})
+        for script in ('../web/planes.js', '../web/cartones-core.js', '../web/qr.js', '../web/vendor/qrcode.js'):
+            self.assertIn(script, html)
+        self.assertIn('web/planes.js', (ROOT / 'cartones.html').read_text(encoding='utf-8'))
 
     def test_card_generator_loads_qr_library(self):
         html = (ROOT / 'cartones.html').read_text(encoding='utf-8')

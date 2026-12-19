@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101725"><title>Tu bingo · BINGO musical</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../web/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../web/tu-bingo.css">
+  <script src="../web/ediciones.js"></script>
+  <script src="../web/planes.js"></script>
+  <script src="../navidad/tienda.js"></script>
+  <script src="../web/cartones-core.js" defer></script>
+  <script src="../web/vendor/qrcode.js" defer></script>
+  <script src="../web/qr.js" defer></script>
+  <script src="../web/tu-bingo.js" defer></script>
+</head>
+<body>
+  <header class="cabeza">
+    <div class="marca"><span class="palabra">BING<span>O</span></span><small>Bingo musical</small></div>
+    <span class="plan" id="plan-nombre" hidden></span>
+  </header>
+
+  <main>
+    <noscript><p class="aviso">Para ver tu bingo hay que activar el JavaScript del navegador.</p></noscript>
+
+    <section id="sin-bingo" class="aviso" hidden>
+      <h1>Aquí aparece tu bingo al comprarlo</h1>
+      <p>Esta página se abre sola nada más pagar. Si ya lo compraste, abre el enlace que guardaste entonces.</p>
+      <a class="boton" href="../navidad/#precios">Ver los planes</a>
+    </section>
+
+    <div id="mio" hidden>
+      <section class="hola">
+        <h1>¡Ya tienes tu bingo!</h1>
+        <p id="hola-texto"></p>
+      </section>
+
+      <section class="tarjeta guardar">
+        <h2>Guarda este enlace</h2>
+        <p>Es la llave de tu bingo: ábrelo desde cualquier móvil u ordenador y lo tendrás todo. Guárdalo antes de cerrar esta página.</p>
+        <div class="fila-enlace"><input id="enlace" readonly aria-label="Enlace de tu bingo"><button type="button" id="copiar" class="boton">Copiar</button></div>
+        <p class="enviar"><a id="por-whatsapp" target="_blank" rel="noopener">Enviármelo por WhatsApp</a><a id="por-email">Enviármelo por email</a><span id="copiado" class="copiado" role="status"></span></p>
+      </section>
+
+      <section id="elegir" class="tarjeta elegir" hidden>
+        <h2 id="elegir-titulo"></h2>
+        <p id="elegir-texto"></p>
+        <div id="opciones" class="opciones"></div>
+        <button type="button" id="confirmar" class="boton" disabled>Confirmar</button>
+      </section>
+
+      <section id="tamano" class="tarjeta tamano" hidden>
+        <h2>Tamaño del cartón en el móvil</h2>
+        <div id="tamanos" class="segmentos" role="group" aria-label="Tamaño del cartón en el móvil"></div>
+        <p class="nota" id="tamano-nota"></p>
+      </section>
+
+      <div id="ediciones"></div>
+
+      <section class="tarjeta ayuda">
+        <h2>¿Alguien canta línea o bingo?</h2>
+        <p>Pídele el código que hay abajo de su cartón, en el móvil o en el papel. Escríbelo en el bingo, en «¡Bingo! Comprobar cartón», y sabrás al momento si es verdad.</p>
+        <p id="contacto" hidden>¿Te has equivocado al elegir o necesitas ayuda? <a id="contacto-enlace" target="_blank" rel="noopener"></a></p>
+      </section>
+    </div>
+  </main>
+
+  <div id="pantalla" class="pantalla" role="dialog" aria-modal="true" aria-labelledby="pantalla-titulo" hidden>
+    <button type="button" id="cerrar-pantalla" class="cerrar" aria-label="Cerrar">×</button>
+    <h2 id="pantalla-titulo">Escanea y juega</h2>
+    <div id="pantalla-qr" class="pantalla-qr"></div>
+    <p id="pantalla-texto"></p>
+  </div>
+
+  <section id="cartel" class="cartel" aria-hidden="true"></section>
+</body>
+</html>

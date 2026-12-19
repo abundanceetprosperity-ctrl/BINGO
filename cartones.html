@@ -10,25 +10,27 @@
   <link rel="stylesheet" href="web/cartones.css">
   <script src="web/ediciones.js"></script>
   <script src="web/cartones-core.js" defer></script>
+  <script src="web/planes.js"></script>
   <script src="web/vendor/qrcode.js" defer></script>
+  <script src="web/qr.js" defer></script>
   <script src="web/cartones.js" defer></script>
 </head>
 <body>
   <aside class="panel" aria-label="Ajustes de los cartones">
     <div class="panel-head">
       <div class="logo-word">BING<span>O</span><i></i></div>
-      <h1>Generador de cartones</h1>
-      <p>Cada cartón lleva un código. En la partida, escríbelo en «¡Bingo! Comprobar cartón» y el bingo dice al momento si tiene línea o bingo.</p>
+      <h1 id="titulo">Generador de cartones</h1>
+      <p id="intro">Cada cartón lleva un código. En la partida, escríbelo en «¡Bingo! Comprobar cartón» y el bingo dice al momento si tiene línea o bingo.</p>
     </div>
 
     <form id="form" autocomplete="off">
-      <label class="field"><span>Edición</span>
+      <label class="field" id="campo-edicion"><span>Edición</span>
         <select id="edicion"></select>
       </label>
       <label class="field"><span>Nombre del evento <em>(opcional)</em></span>
         <input id="evento" maxlength="48" placeholder="Cena de Navidad · Familia García">
       </label>
-      <div class="field">
+      <div class="field" id="campo-logo">
         <span>Logo o foto <em>(opcional)</em></span>
         <div class="logo-row">
           <label class="ghost-button" for="logo-file">Elegir imagen</label>
@@ -54,7 +56,7 @@
           <input id="inicio" type="number" min="1" max="300" value="1" inputmode="numeric">
         </label>
       </div>
-      <div class="field">
+      <div class="field" id="campo-serie">
         <span>Serie</span>
         <div class="series-row">
           <input id="serie" maxlength="3" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Serie" aria-describedby="serie-ayuda">
@@ -66,24 +68,24 @@
         <label><input type="checkbox" id="letra-grande"> Letra grande: un cartón por hoja (para quien no ve bien de cerca)</label>
         <label><input type="checkbox" id="presentador" checked> Añadir la hoja del presentador</label>
         <label><input type="checkbox" id="instrucciones" checked> Añadir la hoja «Cómo se juega»</label>
-        <label><input type="checkbox" id="muestra"> Marca de agua «MUESTRA» (para fotos y anuncios)</label>
+        <label id="campo-muestra"><input type="checkbox" id="muestra"> Marca de agua «MUESTRA» (para fotos y anuncios)</label>
       </fieldset>
       <fieldset class="checks extras">
         <legend>Código QR en cada cartón</legend>
         <label><input type="radio" name="qr-tipo" value="movil"> Para tachar en el móvil: abre ese mismo cartón</label>
-        <label><input type="radio" name="qr-tipo" value="venta"> A tu página de venta</label>
+        <label id="qr-venta"><input type="radio" name="qr-tipo" value="venta"> A tu página de venta</label>
         <label><input type="radio" name="qr-tipo" value="no"> Sin QR</label>
       </fieldset>
       <fieldset class="checks extras">
-        <legend>Para vender más</legend>
+        <legend id="leyenda-extras">Para vender más</legend>
         <label class="field sub sin-sangria" id="qr-campo"><span>Enlace de tu página de venta</span>
           <input id="qr-url" type="url" inputmode="url" spellcheck="false" maxlength="200">
         </label>
-        <label><input type="checkbox" id="cupon" checked> Cupón para el próximo bingo (hoja del presentador y diplomas)</label>
+        <label id="campo-cupon"><input type="checkbox" id="cupon" checked> Cupón para el próximo bingo (hoja del presentador y diplomas)</label>
         <label class="field sub" id="cupon-campo"><span>Texto del cupón</span>
           <input id="cupon-texto" maxlength="90">
         </label>
-        <label><input type="checkbox" id="diplomas"> Diplomas para los ganadores (2 hojas, 4 diplomas)</label>
+        <label id="campo-diplomas"><input type="checkbox" id="diplomas"> Diplomas para los ganadores (2 hojas, 4 diplomas)</label>
       </fieldset>
       <small id="form-error" class="error" role="alert"></small>
     </form>

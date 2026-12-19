@@ -3,7 +3,18 @@
 // cada cartón (ver cartones-core.js), así que el bingo puede comprobarlos sin guardar nada.
 const $ = id => document.getElementById(id);
 const C = window.bingoCartones;
-const AJUSTES = 'bingo-cartones:ajustes', LOGO = 'bingo-cartones:logo';
+// Modo cliente (cartones.html?plan=familia&edicion=navidad&serie=K7Q): lo abre «Tu bingo» (tu-bingo/)
+// para que quien ha comprado imprima sus cartones. Deja solo lo que incluye su plan (web/planes.js) y
+// guarda sus ajustes aparte, para no tocar los del vendedor si lo abre en el mismo navegador.
+const CLIENTE = (() => {
+  const q = new URLSearchParams(location.search);
+  const plan = (window.BINGO_PLANES || {})[q.get('plan')];
+  const serie = (q.get('serie') || '').toUpperCase(), edicion = q.get('edicion');
+  if (!plan || !/^[A-Z2-9]{3}$/.test(serie) || !(window.BINGO_EDICIONES_VENTA || []).includes(edicion)) return null;
+  return {plan, serie, edicion};
+})();
+const AJUSTES = CLIENTE ? 'bingo-cartones:cliente:' + CLIENTE.serie : 'bingo-cartones:ajustes';
+const LOGO = CLIENTE ? 'bingo-cartones:cliente-logo' : 'bingo-cartones:logo';
 const MAX_LOGO = 700 * 1024;
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -24,7 +35,7 @@ function guardarAjustes() {
   try { localStorage.setItem(AJUSTES, JSON.stringify({...a, serie})); } catch {}
 }
 function ajustes() {
-  return {
+  const a = {
     edicion: $('edicion').value,
     evento: $('evento').value.trim(),
     tamano: Number(document.querySelector('input[name="tamano"]:checked').value),
@@ -40,6 +51,14 @@ function ajustes() {
     cuponTexto: $('cupon-texto').value.trim(),
     diplomas: $('diplomas').checked
   };
+  if (CLIENTE) {
+    const p = CLIENTE.plan;
+    Object.assign(a, {edicion: CLIENTE.edicion, muestra: false, cupon: false});
+    if (a.qrTipo === 'venta') a.qrTipo = 'movil';
+    if (!p.diplomas) a.diplomas = false;
+    if (!p.tamanos.includes(a.tamano)) a.tamano = p.tamanos.includes(4) ? 4 : p.tamanos[0];
+  }
+  return a;
 }
 const enlaceValido = url => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url);
 // Enlace del cartón en el móvil: la misma web, carpeta carton/, con el código del cartón.
@@ -51,7 +70,7 @@ const enlaceCarton = codigo => new URL('carton/?c=' + codigo, BASE_CARTON).href;
 (function restaurar() {
   const a = leerAjustes();
   const pedida = new URLSearchParams(location.search).get('edicion');
-  $('edicion').value = window.BINGO_EDICIONES[pedida] ? pedida : window.BINGO_EDICIONES[a.edicion] ? a.edicion : 'navidad';
+  $('edicion').value = CLIENTE ? CLIENTE.edicion : window.BINGO_EDICIONES[pedida] ? pedida : window.BINGO_EDICIONES[a.edicion] ? a.edicion : 'navidad';
   if (typeof a.evento === 'string') $('evento').value = a.evento;
   if ([3, 4, 5].includes(a.tamano)) document.querySelector(`input[name="tamano"][value="${a.tamano}"]`).checked = true;
   if (a.cantidad) $('cantidad').value = a.cantidad;
@@ -63,10 +82,28 @@ const enlaceCarton = codigo => new URL('carton/?c=' + codigo, BASE_CARTON).href;
   document.querySelector(`input[name="qr-tipo"][value="${tipo}"]`).checked = true;
   $('qr-url').value = typeof a.qrUrl === 'string' && a.qrUrl ? a.qrUrl : QR_POR_DEFECTO;
   $('cupon-texto').value = typeof a.cuponTexto === 'string' && a.cuponTexto ? a.cuponTexto : CUPON_POR_DEFECTO;
-  serie = /^[A-Z2-9]{3}$/.test(a.serie || '') ? a.serie : C.nuevaSerie();
+  serie = CLIENTE ? CLIENTE.serie : /^[A-Z2-9]{3}$/.test(a.serie || '') ? a.serie : C.nuevaSerie();
   try { logo = localStorage.getItem(LOGO) || ''; } catch {}
+  if (CLIENTE) modoCliente();
   mostrarLogo();
 })();
+
+function modoCliente() {
+  const p = CLIENTE.plan;
+  document.body.classList.add('modo-cliente');
+  $('titulo').textContent = 'Tus cartones para imprimir';
+  $('intro').textContent = `Plan ${p.nombre}: hasta ${p.cartones} cartones. Escribe el nombre de tu fiesta, elige el tamaño y pulsa «Imprimir o guardar en PDF». Cuando alguien cante línea o bingo, escribe en el bingo el código de su cartón y sabrás al momento si es verdad.`;
+  for (const id of ['campo-edicion', 'campo-serie', 'campo-muestra', 'qr-venta', 'campo-cupon']) $(id).hidden = true;
+  $('leyenda-extras').textContent = 'Extras';
+  if (!p.logo) { $('campo-logo').hidden = true; logo = ''; }
+  if (!p.diplomas) $('campo-diplomas').hidden = true;
+  for (const r of document.querySelectorAll('input[name="tamano"]')) if (!p.tamanos.includes(Number(r.value))) r.closest('label').hidden = true;
+  const elegido = document.querySelector('input[name="tamano"]:checked');
+  if (!p.tamanos.includes(Number(elegido.value))) document.querySelector(`input[name="tamano"][value="${p.tamanos.includes(4) ? 4 : p.tamanos[0]}"]`).checked = true;
+  if (document.querySelector('input[name="qr-tipo"]:checked').value === 'venta') document.querySelector('input[name="qr-tipo"][value="movil"]').checked = true;
+  $('cantidad').max = $('inicio').max = p.cartones;
+  if (Number($('cantidad').value) > p.cartones) $('cantidad').value = p.cartones;
+}
 
 function mostrarLogo() {
   $('logo-preview').hidden = $('logo-clear').hidden = !logo;
@@ -82,30 +119,12 @@ async function catalogo(ed) {
   return catalogos.get(ed.id);
 }
 
-// Código QR en SVG (cada fila de módulos oscuros, un trazo). Si algo falla, el cartón sale sin QR.
+// Código QR en SVG (web/qr.js). Si algo falla, el cartón sale sin QR.
 // El del móvil va con corrección L: el enlace es largo y así el código sale con módulos más grandes.
 function qrSvg(texto, nivel = 'M') {
-  if (!texto || !window.qrcode) return '';
+  if (!texto) return '';
   const clave = nivel + texto;
-  if (!qrs.has(clave)) {
-    try {
-      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-      const q = qrcode(0, nivel);
-      q.addData(texto); q.make();
-      const n = q.getModuleCount();
-      let d = '';
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n;) {
-          if (!q.isDark(r, c)) { c++; continue; }
-          let k = c;
-          while (k < n && q.isDark(r, k)) k++;
-          d += `M${c} ${r}h${k - c}v1h${c - k}z`;
-          c = k;
-        }
-      }
-      qrs.set(clave, `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="Código QR: ${esc(texto)}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#101725" shape-rendering="crispEdges"/></svg>`);
-    } catch { qrs.set(clave, ''); }
-  }
+  if (!qrs.has(clave)) qrs.set(clave, window.bingoQR ? window.bingoQR.svg(texto, nivel) : '');
   return qrs.get(clave);
 }
 
@@ -232,6 +251,10 @@ async function pintar() {
     return;
   }
   const hasta = a.inicio + a.cantidad - 1;
+  if (CLIENTE && hasta > CLIENTE.plan.cartones) {
+    $('form-error').textContent = `Tu plan incluye ${CLIENTE.plan.cartones} cartones: del 1 al ${CLIENTE.plan.cartones}.`;
+    return;
+  }
   if (hasta > C.MAX_CARTONES) {
     $('form-error').textContent = `Una serie llega hasta el cartón ${C.MAX_CARTONES}. Para más, crea una serie nueva.`;
     return;

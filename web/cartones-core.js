@@ -2,10 +2,14 @@
 // Cartones con código. Cada cartón se calcula a partir de su código (edición, tamaño, serie y
 // número), así que el bingo puede comprobarlo sin haber guardado nada: basta con escribir el
 // código impreso en el cartón. Formato: N4K7Q-12 → edición N, 4×4, serie K7Q, cartón 12.
+// Los cartones impresos van del 1 al 300. Los que cada invitado saca en su móvil con el QR de la
+// sala (carton/?sala=N4K7Q) llevan un número de 5 cifras al azar: no coinciden con los impresos y es
+// muy raro que dos invitados saquen el mismo (con 30 invitados, 1 vez de cada 200 fiestas).
 (function () {
   const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin I, O, 0 ni 1 para no confundirlos
   const TAMANOS = {3: 9, 4: 16, 5: 24}; // 5×5 lleva una casilla libre en el centro
   const MAX_CARTONES = 300;
+  const MOVIL = {desde: 10000, hasta: 99999};
 
   function hash(texto) { // FNV-1a de 32 bits
     let h = 0x811c9dc5;
@@ -39,11 +43,21 @@
   const codigo = (letra, tamano, serie, indice) => `${letra}${tamano}${serie}-${indice}`;
   function leerCodigo(texto) {
     const limpio = String(texto || '').toUpperCase().replace(/[\s_.·]/g, '');
-    const m = limpio.match(/^([A-Z])([345])([A-Z2-9]{3})-?(\d{1,3})$/);
+    const m = limpio.match(/^([A-Z])([345])([A-Z2-9]{3})-?(\d{1,5})$/);
     if (!m) return null;
     const indice = Number(m[4]);
-    if (indice < 1 || indice > MAX_CARTONES) return null;
+    if (!(indice >= 1 && indice <= MAX_CARTONES || indice >= MOVIL.desde && indice <= MOVIL.hasta)) return null;
     return {letra: m[1], tamano: Number(m[2]), serie: m[3], indice};
+  }
+  // El QR de la sala lleva la edición, el tamaño y la serie, sin número de cartón: N4K7Q
+  const sala = (letra, tamano, serie) => `${letra}${tamano}${serie}`;
+  function leerSala(texto) {
+    const m = String(texto || '').toUpperCase().replace(/[\s_.·-]/g, '').match(/^([A-Z])([345])([A-Z2-9]{3})$/);
+    return m ? {letra: m[1], tamano: Number(m[2]), serie: m[3]} : null;
+  }
+  function numeroMovil() {
+    const x = crypto.getRandomValues(new Uint32Array(1))[0];
+    return MOVIL.desde + x % (MOVIL.hasta - MOVIL.desde + 1);
   }
   function nuevaSerie() {
     const b = crypto.getRandomValues(new Uint8Array(3));
@@ -59,5 +73,5 @@
     todas.push({nombre: 'diagonal', celdas: Array.from({length: tamano}, (_, i) => i * tamano + tamano - 1 - i)});
     return todas.filter(l => l.celdas.every(ok));
   }
-  window.bingoCartones = {numeros, codigo, leerCodigo, nuevaSerie, lineas, TAMANOS, MAX_CARTONES};
+  window.bingoCartones = {numeros, codigo, leerCodigo, nuevaSerie, lineas, sala, leerSala, numeroMovil, TAMANOS, MAX_CARTONES, MOVIL};
 })();
