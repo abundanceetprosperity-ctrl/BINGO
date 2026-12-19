@@ -21,7 +21,7 @@ La web de `cantalinea.es` es la rama `bingo` de este repositorio, copiada en la 
 
 0. Si el dominio sale como «aparcado» (Parked Domain), primero crea el sitio: en hPanel, **Sitios web → Añadir sitio web → Sitio web con PHP/HTML personalizado** (vacío, sin WordPress ni creador de webs, que no admiten Git) y elige `cantalinea.es`.
 1. En hPanel, entra en **Sitios web → cantalinea.es → Administrador de archivos** y deja vacía la carpeta `public_html` (Hostinger pone ahí una página de bienvenida, `default.php`). Git solo instala en una carpeta vacía.
-2. En **Avanzado → Git**, según lo que muestre el panel:
+2. En **Avanzado → Git** (o buscando «Git» con la lupa del menú), según lo que muestre el panel. Así se hizo la primera vez: **Conéctate con GitHub**, con acceso solo al repositorio `BINGO`, rama `bingo`, destino `public_html`.
    - **Conectar con GitHub:** autoriza solo el repositorio `BINGO`, elige la rama `bingo` y deja la carpeta en `public_html`. La implementación automática viene activada: cada vez que se sube algo a la rama `bingo`, Hostinger lo publica.
    - **Formulario «Crear un nuevo repositorio»:** dirección `https://github.com/abundanceetprosperity-ctrl/BINGO.git`, rama `bingo` y la carpeta de instalación vacía (así va a `public_html`). Pulsa **Crear** y después **Implementar** (Deploy).
 3. Solo con el formulario: para que cada cambio se publique solo, pulsa **Implementación automática** y copia la dirección del webhook. En GitHub, en el repositorio, entra en **Settings → Webhooks → Add webhook**, pega esa dirección en «Payload URL» y guarda.
