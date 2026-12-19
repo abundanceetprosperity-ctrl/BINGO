@@ -5,8 +5,8 @@
 window.BINGO_EDICIONES = {
   clasica: {
     id: 'clasica', letra: 'C', nombre: 'Edición clásica', catalogo: 'catalog.json', tema: '',
-    almacen: 'bingo-musical', lema: 'QUE SUENE LA SUERTE', disco: 'EDICIÓN MUSICAL',
-    portada: ['Que empiece', 'la música.'], titulo: 'Cantalínea · Que suene la suerte'
+    almacen: 'bingo-musical', lema: 'QUE SUENE LA FIESTA', disco: 'EDICIÓN MUSICAL',
+    portada: ['Que empiece', 'la música.'], titulo: 'Cantalínea · Que suene la fiesta'
   },
   navidad: {
     id: 'navidad', letra: 'N', nombre: 'Edición Navidad', catalogo: 'catalogos/navidad.json', tema: 'tema-navidad',
