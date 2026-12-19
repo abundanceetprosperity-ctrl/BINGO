@@ -22,10 +22,32 @@ button{font:inherit;cursor:pointer}
 main{max-width:600px;margin:0 auto;padding:0 0 18px}
 .aviso{margin:18px 14px;padding:16px;border-radius:14px;background:var(--panel);color:var(--suau)}
 
-.barra{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;padding:10px 14px;background:rgba(16,23,37,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--vora)}
-#contador{font-weight:900;white-space:nowrap}
+.barra{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(16,23,37,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--vora)}
+#contador{flex:1;min-width:0;font-weight:900;line-height:1.2}
 .con-linea #contador{color:var(--acento)}
-.pista-toque{font-size:.8rem;color:var(--suau)}
+.pista-toque{margin:10px 14px 0;font-size:.85rem;color:var(--suau)}
+.vistas{flex:none;display:flex;padding:3px;border-radius:12px;background:var(--panel);border:1px solid var(--vora)}
+.vistas button{border:0;border-radius:9px;padding:8px 11px;min-height:38px;background:none;color:var(--suau);font-weight:800;font-size:.86rem}
+.vistas button[aria-pressed=true]{background:var(--acento);color:var(--acento-tinta)}
+.mapa{flex:none;display:grid;grid-template-columns:repeat(var(--n),9px);gap:2px}
+.mapa i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.2)}
+.mapa i.on{background:var(--marca)}
+.mapa i.libre{background:var(--libre);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.mapa i.linea{box-shadow:0 0 0 1.5px var(--acento)}
+
+/* Vista en lista: letra grande, una canción por fila */
+.lista{display:grid;gap:7px;padding:4px 12px 8px}
+.fila-titulo{margin:12px 2px 0;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--suau)}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px 10px 12px;border:1px solid var(--celda-vora);border-radius:14px;background:var(--celda);color:#172033;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.item-texto{flex:1;min-width:0;display:grid;gap:1px}
+.item strong{font-size:1.18rem;line-height:1.2;overflow-wrap:break-word}
+.item small{font-size:.86rem;color:#566174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circulo{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--celda-vora);display:grid;place-items:center;font-weight:900;color:#fff}
+.item.tachada{border-color:var(--marca);background:color-mix(in srgb,var(--marca) 16%,var(--celda))}
+.item.tachada .circulo{background:var(--marca);border-color:var(--marca);animation:sello .18s ease-out}
+.item.tachada .circulo::after{content:'✓'}
+.item.en-linea{box-shadow:0 0 0 3px var(--acento)}
+.item.libre{justify-content:center;min-height:44px;background:var(--libre);border-color:var(--libre);color:var(--libre-tinta);font-weight:800}
 
 .rejilla{display:grid;grid-auto-rows:1fr;gap:6px;padding:12px 10px 8px}
 .t3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -49,6 +71,8 @@ main{max-width:600px;margin:0 auto;padding:0 0 18px}
 .celda.tachada::after{content:'';position:absolute;left:50%;top:52%;width:84%;aspect-ratio:1;border-radius:50%;background:var(--marca);opacity:.4;mix-blend-mode:multiply;transform:translate(-50%,-50%) rotate(-8deg);animation:sello .18s ease-out;pointer-events:none}
 .celda.tachada::before{content:'✓';position:absolute;top:3px;right:5px;font-weight:900;font-size:.85rem;color:var(--marca)}
 @keyframes sello{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.item.tachada .circulo{animation-name:aparece}
+@keyframes aparece{from{transform:scale(.4)}}
 .celda.en-linea{box-shadow:0 0 0 3px var(--acento)}
 .celda.libre{align-items:center;justify-content:center;text-align:center;background:var(--libre);border-color:var(--libre);color:var(--libre-tinta);cursor:default}
 .celda.libre span{font-size:1.6rem;line-height:1}
@@ -81,4 +105,4 @@ main{max-width:600px;margin:0 auto;padding:0 0 18px}
 
 .pie{text-align:center;padding:18px 16px calc(26px + env(safe-area-inset-bottom))}
 .pie a{color:var(--suau);font-size:.85rem;font-weight:700}
-@media (prefers-reduced-motion:reduce){.celda.tachada::after,.cantar{animation:none}.celda{transition:none}}
+@media (prefers-reduced-motion:reduce){.celda.tachada::after,.cantar,.item.tachada .circulo{animation:none}.celda{transition:none}}

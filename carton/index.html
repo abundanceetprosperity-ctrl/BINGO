@@ -22,8 +22,17 @@
     <p id="cargando" class="aviso">Preparando tu cartón…</p>
 
     <section id="juego" hidden>
-      <div class="barra" aria-live="polite"><span id="contador">Tachadas: 0</span><span class="pista-toque">Toca una canción para tacharla</span></div>
+      <div class="barra">
+        <div class="mapa" id="mapa" aria-hidden="true" hidden></div>
+        <span id="contador" aria-live="polite">Tachadas: 0</span>
+        <div class="vistas" role="group" aria-label="Cómo ver el cartón">
+          <button type="button" id="ver-carton" aria-pressed="false">Cartón</button>
+          <button type="button" id="ver-lista" aria-pressed="false">Lista</button>
+        </div>
+      </div>
+      <p class="pista-toque">Toca cada canción cuando suene para tacharla.</p>
       <div id="rejilla" class="rejilla"></div>
+      <div id="lista" class="lista" hidden></div>
       <div id="cantar" class="cantar" hidden role="status"><b id="cantar-titulo"></b><span id="cantar-texto"></span></div>
       <div class="codigo"><span>Código del cartón</span><b id="codigo"></b><small>Si cantas línea o bingo, enseña este código al presentador.</small></div>
       <p class="acciones"><button type="button" id="borrar" class="boton-suave">Borrar lo tachado</button></p>

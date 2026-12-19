@@ -7,6 +7,9 @@
   const $ = id => document.getElementById(id);
   const C = window.bingoCartones;
   const pad = n => String(n).padStart(2, '0');
+  // Las listas de canciones se buscan junto a este script, esté donde esté la página
+  const RAIZ = new URL('../', document.currentScript ? document.currentScript.src : location.href);
+  const VISTA = 'bingo-carton:vista';
 
   function pedirCodigo(texto) {
     $('cargando').hidden = true;
@@ -21,7 +24,8 @@
     });
   }
 
-  const pedido = new URLSearchParams(location.search).get('c');
+  // El código va en ?c=… (el QR y los enlaces); también vale #… por si alguna aplicación quita lo de después de «?»
+  const pedido = new URLSearchParams(location.search).get('c') || decodeURIComponent(location.hash.slice(1));
   if (!pedido) { pedirCodigo(); return; }
   const p = C.leerCodigo(pedido);
   const ed = p && window.bingoEdicionPorLetra(p.letra);
@@ -36,7 +40,7 @@
   $('numero').hidden = false;
   $('codigo').textContent = codigo;
 
-  fetch('../' + ed.catalogo, {cache: 'no-cache'})
+  fetch(new URL(ed.catalogo, RAIZ), {cache: 'no-cache'})
     .then(r => { if (!r.ok) throw new Error(); return r.json(); })
     .then(pintar)
     .catch(() => { $('cargando').textContent = 'No se ha podido cargar tu cartón. Comprueba la conexión a internet y vuelve a abrir el enlace.'; });
@@ -79,6 +83,48 @@
     });
     rejilla.append(...botones);
 
+    // Vista en lista: las mismas canciones, una debajo de otra y con letra grande, por filas del cartón
+    const lista = $('lista'), items = [];
+    for (let f = 0; f < p.tamano; f++) {
+      const h = document.createElement('h2'); h.className = 'fila-titulo'; h.textContent = 'Fila ' + (f + 1);
+      lista.appendChild(h);
+      for (let c = 0; c < p.tamano; c++) {
+        const i = f * p.tamano + c, n = nums[i];
+        if (n === 0) {
+          const d = document.createElement('div'); d.className = 'item libre'; d.textContent = '★ Casilla libre';
+          lista.appendChild(d); items[i] = d; continue;
+        }
+        const s = canciones[n - 1];
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
+        const marca = document.createElement('span'); marca.className = 'circulo'; marca.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span'); txt.className = 'item-texto';
+        const tit = document.createElement('strong'); tit.textContent = s.title;
+        const det = document.createElement('small'); det.textContent = `${pad(n)} · ${s.artist}`;
+        txt.append(tit, det); b.append(marca, txt);
+        b.setAttribute('aria-label', `${pad(n)}, ${s.title}, de ${s.artist}`);
+        b.addEventListener('click', () => botones[i].click());
+        lista.appendChild(b); items[i] = b;
+      }
+    }
+    // Mini cartón de la barra: qué está tachado y dónde hay línea, cuando se ve la lista
+    const mapa = $('mapa');
+    mapa.style.setProperty('--n', p.tamano);
+    const puntos = nums.map(n => { const e = document.createElement('i'); if (n === 0) e.className = 'libre'; mapa.appendChild(e); return e; });
+
+    let preferencias = {};
+    try { preferencias = JSON.parse(localStorage.getItem(VISTA)) || {}; } catch { /* sin preferencias guardadas */ }
+    function ver(vista, guardar) {
+      const enLista = vista === 'lista';
+      rejilla.hidden = enLista; lista.hidden = !enLista; mapa.hidden = !enLista;
+      $('ver-carton').setAttribute('aria-pressed', !enLista);
+      $('ver-lista').setAttribute('aria-pressed', enLista);
+      if (guardar) { preferencias[p.tamano] = vista; try { localStorage.setItem(VISTA, JSON.stringify(preferencias)); } catch { /* no se guarda */ } }
+    }
+    $('ver-carton').addEventListener('click', () => ver('carton', true));
+    $('ver-lista').addEventListener('click', () => ver('lista', true));
+    // En el móvil, los cartones de 4×4 y 5×5 se leen mejor en lista; el 3×3 cabe bien como cartón
+    ver(['carton', 'lista'].includes(preferencias[p.tamano]) ? preferencias[p.tamano] : p.tamano > 3 && innerWidth < 600 ? 'lista' : 'carton', false);
+
     let lineasAntes = -1, completoAntes = false, espera;
     function actualiza(avisar) {
       const marcados = new Set([...tachadas].map(i => nums[i]));
@@ -86,10 +132,11 @@
       const enLinea = new Set(lineas.flatMap(l => l.celdas));
       const completo = tachadas.size === total;
       botones.forEach((b, i) => {
-        if (nums[i] === 0) { b.classList.toggle('en-linea', enLinea.has(i)); return; }
-        b.classList.toggle('tachada', tachadas.has(i));
-        b.classList.toggle('en-linea', enLinea.has(i));
-        b.setAttribute('aria-pressed', tachadas.has(i));
+        for (const e of [b, items[i]]) e.classList.toggle('en-linea', enLinea.has(i));
+        puntos[i].classList.toggle('linea', enLinea.has(i));
+        if (nums[i] === 0) return;
+        for (const e of [b, items[i]]) { e.classList.toggle('tachada', tachadas.has(i)); e.setAttribute('aria-pressed', tachadas.has(i)); }
+        puntos[i].classList.toggle('on', tachadas.has(i));
       });
       $('contador').textContent = `Tachadas: ${tachadas.size} de ${total}` + (completo ? ' · ¡Bingo!' : lineas.length ? ` · ${lineas.length === 1 ? '¡Línea!' : lineas.length + ' líneas'}` : '');
       document.body.classList.toggle('con-linea', lineas.length > 0);
@@ -117,7 +164,8 @@
 
   // Que el móvil no se apague mientras se juega (si el navegador lo permite)
   function mantenerPantalla() {
-    if (!('wakeLock' in navigator)) return;
+    const politica = document.permissionsPolicy || document.featurePolicy;
+    if (!('wakeLock' in navigator) || politica && !politica.allowsFeature('screen-wake-lock')) return;
     const pide = () => { if (document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); };
     pide();
     document.addEventListener('visibilitychange', pide);
