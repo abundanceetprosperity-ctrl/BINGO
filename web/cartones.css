@@ -106,6 +106,30 @@ body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}
 .c-qr .qr{width:14mm;height:14mm;display:block}
 .size-5 .c-qr .qr{width:13mm;height:13mm}
 .carton.muestra:after{content:'MUESTRA';position:absolute;inset:0;display:grid;place-items:center;font-size:62pt;font-weight:900;letter-spacing:4pt;color:rgba(190,30,40,.14);transform:rotate(-16deg);pointer-events:none}
+/* Letra grande: un cartón por hoja A4. Cada título empieza con esta letra y cartones.js la reduce
+   solo si no cabe (ajustarLetraGrande) */
+.carton.grande{border-width:.9mm;border-radius:5mm}
+.carton.grande .c-head{min-height:26mm;padding:5mm 8mm;gap:6mm}
+.carton.grande .c-word{font-size:34pt;letter-spacing:-2pt}
+.carton.grande .c-brand small{font-size:8.5pt;margin-top:2mm}
+.carton.grande .c-event{font-size:19pt}
+.carton.grande .c-lema{font-size:13pt}
+.carton.grande .c-logo{height:17mm;max-width:44mm}
+.carton.grande .c-grid{gap:2.2mm;padding:4.5mm 5mm 3mm}
+.carton.grande .c-cell{padding:2.6mm 3mm;gap:1mm;border-width:.4mm;border-radius:3mm}
+.carton.grande .c-cell b{font-size:12pt}
+.carton.grande .c-cell strong{display:block;-webkit-line-clamp:none;font-size:22pt;line-height:1.12;letter-spacing:-.2pt}
+.carton.grande .c-cell small{font-size:11pt}
+.carton.grande.size-3 .c-cell{padding:4mm 5mm}.carton.grande.size-3 .c-cell b{font-size:14pt}.carton.grande.size-3 .c-cell strong{font-size:32pt}.carton.grande.size-3 .c-cell small{font-size:13pt}
+.carton.grande.size-5 .c-cell{padding:2mm 2.2mm}.carton.grande.size-5 .c-cell b{font-size:10pt}.carton.grande.size-5 .c-cell strong{font-size:16pt}.carton.grande.size-5 .c-cell small{font-size:9.5pt}
+.carton.grande .c-cell.free span{font-size:30pt}.carton.grande .c-cell.free small{font-size:11pt}
+.carton.grande .c-foot{padding:0 7mm 4mm;font-size:10pt;gap:5mm}
+.carton.grande .c-code b{font-size:15pt}
+.carton.grande .c-qr small{font-size:8pt}
+.carton.grande .c-qr .qr{width:20mm;height:20mm}
+.carton.grande.muestra:after{font-size:96pt}
+.carton.grande .c-cell strong.sin-partir{overflow-wrap:normal}
+.sheets.midiendo{zoom:1}
 
 /* Edición Navidad: rojo, dorado y verde abeto */
 body[data-edicion=navidad] .carton{border-color:#b98a26}

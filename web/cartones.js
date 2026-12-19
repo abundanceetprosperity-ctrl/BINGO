@@ -33,6 +33,7 @@ function ajustes() {
     presentador: $('presentador').checked,
     instrucciones: $('instrucciones').checked,
     muestra: $('muestra').checked,
+    letraGrande: $('letra-grande').checked,
     qrTipo: document.querySelector('input[name="qr-tipo"]:checked')?.value || 'movil',
     qrUrl: $('qr-url').value.trim(),
     cupon: $('cupon').checked,
@@ -56,6 +57,7 @@ const enlaceCarton = codigo => new URL('carton/?c=' + codigo, BASE_CARTON).href;
   if (a.cantidad) $('cantidad').value = a.cantidad;
   if (a.inicio) $('inicio').value = a.inicio;
   for (const k of ['presentador', 'instrucciones', 'muestra', 'cupon', 'diplomas']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  $('letra-grande').checked = a.letraGrande === true;
   // Antes solo había «QR a tu página de venta» (sí o no); ahora el QR puede abrir el cartón en el móvil
   const tipo = ['movil', 'venta', 'no'].includes(a.qrTipo) ? a.qrTipo : a.qr === false ? 'no' : 'movil';
   document.querySelector(`input[name="qr-tipo"][value="${tipo}"]`).checked = true;
@@ -124,7 +126,7 @@ function carton(ed, a, canciones, indice) {
     const largo = s.title.length > 34 ? ' xlong' : s.title.length > 22 ? ' long' : '';
     return `<div class="c-cell${largo}"><b>${pad(n)}</b><strong>${esc(s.title)}</strong><small>${esc(s.artist)}</small></div>`;
   }).join('');
-  return `<article class="carton size-${a.tamano}${a.muestra ? ' muestra' : ''}" data-codigo="${codigo}">
+  return `<article class="carton size-${a.tamano}${a.letraGrande ? ' grande' : ''}${a.muestra ? ' muestra' : ''}" data-codigo="${codigo}">
     ${cabecera(ed, a)}
     <div class="c-grid">${celdas}</div>
     <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span>${qrCarton(a, codigo)}</footer>
@@ -240,18 +242,52 @@ async function pintar() {
   if (turno !== pintando) return;
   const partes = [];
   if (a.instrucciones) partes.push(hojaInstrucciones(ed, a));
-  for (let i = a.inicio; i <= hasta; i += 2) {
-    partes.push(`<section class="sheet cards">${carton(ed, a, canciones, i)}${i + 1 <= hasta ? '<div class="cut" aria-hidden="true"></div>' + carton(ed, a, canciones, i + 1) : ''}</section>`);
+  // Dos cartones por hoja A4; con letra grande, uno por hoja
+  for (let i = a.inicio; i <= hasta; i += a.letraGrande ? 1 : 2) {
+    const segundo = !a.letraGrande && i + 1 <= hasta ? '<div class="cut" aria-hidden="true"></div>' + carton(ed, a, canciones, i + 1) : '';
+    partes.push(`<section class="sheet cards">${carton(ed, a, canciones, i)}${segundo}</section>`);
   }
   if (a.presentador) partes.push(hojaPresentador(ed, a, canciones, a.inicio, hasta));
   if (a.diplomas) partes.push(...hojasDiplomas(ed, a));
   $('hojas').innerHTML = partes.join('');
+  if (a.letraGrande) ajustarLetraGrande();
   $('estado').hidden = true;
   const hojas = partes.length;
   $('resumen').textContent = `${a.cantidad} ${a.cantidad === 1 ? 'cartón' : 'cartones'} (n.º ${a.inicio}–${hasta}) · ${hojas} hoja${hojas === 1 ? '' : 's'} A4 · códigos ${C.codigo(ed.letra, a.tamano, serie, a.inicio)} a ${C.codigo(ed.letra, a.tamano, serie, hasta)}`;
   document.title = `Cartones ${ed.letra}${a.tamano}${serie} ${a.inicio}-${hasta} · BINGO musical`;
   ultimo = {ed, a, desde: a.inicio, hasta};
   if (!$('enlaces').hidden) pintarEnlaces();
+}
+
+// Letra grande: el título de cada casilla empieza con la letra más grande (cartones.css) y solo se
+// reduce si alguna palabra no cabe a lo ancho o el título no cabe a lo alto. Todas las casillas de
+// una tirada miden lo mismo, así que cada canción se mide una vez, a tamaño real (sin el zoom de la
+// vista previa) y con un 6 % menos de ancho: al imprimir, la letra sale un poco más ancha que en pantalla.
+function ajustarLetraGrande() {
+  const hojas = $('hojas'), medidas = new Map();
+  hojas.classList.add('midiendo');
+  for (const celda of hojas.querySelectorAll('.carton.grande .c-cell:not(.free)')) {
+    const titulo = celda.querySelector('strong'), clave = celda.querySelector('b').textContent;
+    if (medidas.has(clave)) { titulo.style.fontSize = medidas.get(clave); continue; }
+    const inicial = parseFloat(getComputedStyle(titulo).fontSize), minimo = inicial * .5;
+    titulo.style.width = '94%';
+    const cabe = enteras => {
+      titulo.classList.toggle('sin-partir', enteras);
+      return celda.scrollHeight <= celda.clientHeight + 1 && (!enteras || titulo.scrollWidth <= titulo.clientWidth + 1);
+    };
+    const busca = enteras => {
+      let tam = inicial;
+      titulo.style.fontSize = tam + 'px';
+      while (tam > minimo && !cabe(enteras)) { tam = Math.max(minimo, tam - 1); titulo.style.fontSize = tam + 'px'; }
+      return cabe(enteras);
+    };
+    // Una palabra que no cabe ni con la letra más pequeña (p. ej. «Supercalifragilisticoespialidoso») se parte
+    if (!busca(true)) busca(false);
+    titulo.classList.remove('sin-partir');
+    titulo.style.removeProperty('width');
+    medidas.set(clave, titulo.style.fontSize);
+  }
+  hojas.classList.remove('midiendo');
 }
 
 // ---- Enviar los cartones al móvil: un enlace por cartón, para WhatsApp o para copiar ----
