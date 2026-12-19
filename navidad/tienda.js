@@ -3,7 +3,7 @@
 // Mientras estén vacíos, los botones de compra llevan a la demo gratuita.
 window.TIENDA = {
   whatsapp: '', // tu número con el prefijo del país, sin «+» ni espacios. Ejemplo: '34600111222'
-  email: '',    // ejemplo: 'hola@tubingo.es'
+  email: 'info@cantalinea.es', // ejemplo: 'hola@tubingo.es'
   // Enlaces de pago (Stripe Payment Links). Vacío: se pide por WhatsApp o email.
   // Para que todo vaya solo: al crear cada enlace en Stripe, en «Después del pago», elige
   // «No mostrar la página de confirmación» y redirige a tu web, a «Tu bingo» con el plan:
