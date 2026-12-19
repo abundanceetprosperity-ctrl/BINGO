@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 # Páginas estáticas que se publican en GitHub Pages.
 PAGES = ['index.html', 'cartones.html', 'navidad/index.html', 'juegos/index.html', 'juegos/conoces/index.html',
          'juegos/quien/index.html', 'juegos/reto/index.html', 'juegos/intro/index.html', 'juegos/cena/index.html',
-         'juegos/amigo/index.html', 'juegos/campanadas/index.html']
+         'juegos/amigo/index.html', 'juegos/campanadas/index.html', 'carton/index.html']
 GAMES = ['conoces', 'quien', 'reto', 'intro', 'cena', 'amigo', 'campanadas']
 
 
@@ -46,6 +46,23 @@ class WebVersionTests(unittest.TestCase):
         used = set(re.findall(r"\$\('([^']+)'\)", js))
         self.assertTrue(used)
         self.assertEqual(sorted(used - ids), [])
+
+    def test_mobile_card_uses_existing_elements(self):
+        html = (ROOT / 'carton' / 'index.html').read_text(encoding='utf-8')
+        js = (ROOT / 'web' / 'carton.js').read_text(encoding='utf-8')
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        used = set(re.findall(r"\$\('([^']+)'\)", js))
+        self.assertTrue(used)
+        self.assertEqual(sorted(used - ids), [])
+        # El cartón del móvil se calcula igual que el impreso: mismo núcleo y mismas ediciones
+        self.assertIn('../web/cartones-core.js', html)
+        self.assertIn('../web/ediciones.js', html)
+        self.assertIn('noindex', html)
+
+    def test_card_generator_qr_opens_the_mobile_card(self):
+        js = (ROOT / 'web' / 'cartones.js').read_text(encoding='utf-8')
+        self.assertIn("'carton/?c='", js)
+        self.assertIn('https://abundanceetprosperity-ctrl.github.io/BINGO/', js)
 
     def test_every_edition_has_a_full_catalog(self):
         self.assertIn('fetch(EDICION.catalogo', self.js)

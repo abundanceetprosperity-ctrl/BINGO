@@ -42,8 +42,21 @@ body[data-edicion=navidad] .segmented label:has(input:checked){border-color:var(
 body[data-edicion=navidad] .checks input{accent-color:var(--gold)}
 .checks legend{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8794aa;padding:0;margin-bottom:8px}
 .extras{border-top:1px solid #ffffff14;padding-top:14px}
-.checks .field.sub{margin:-2px 0 4px 26px;gap:4px;font-size:12px;font-weight:600;color:#aab5c8;cursor:default}
-.checks .field.sub input{padding:8px 10px;font-size:13px}
+.checks .field.sub{margin:-2px 0 4px 26px;gap:4px;align-items:stretch;font-size:12px;font-weight:600;color:#aab5c8;cursor:default}
+.checks .field.sub input{width:100%;height:auto;padding:8px 10px;font-size:13px;accent-color:auto}
+.checks .field.sub.sin-sangria{margin-left:0}
+.enlaces{display:flex;flex-direction:column;gap:8px}
+.copiado{font-size:12px;color:var(--lime);font-weight:700;min-height:0}
+.copiado:empty{display:none}
+.lista-enlaces{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.lista-enlaces li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#192335;border:1px solid #2a3650;font-size:12.5px}
+.lista-enlaces li span{flex:1;min-width:0}
+.lista-enlaces li b{display:block;font-size:13px}
+.lista-enlaces li small{color:#8794aa;letter-spacing:.4px}
+.lista-enlaces button,.lista-enlaces a{flex:none;border:1px solid #46536a;background:transparent;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+.lista-enlaces a{background:#1f7a4a;border-color:#1f7a4a}
+.c-qr.movil .qr{width:17mm;height:17mm}
+.size-5 .c-qr.movil .qr{width:16mm;height:16mm}
 .panel-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px;border-top:1px solid #ffffff14;padding-top:18px}
 .print-button{border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;background:var(--lime);color:#142016;cursor:pointer}
 body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}

@@ -33,13 +33,20 @@ function ajustes() {
     presentador: $('presentador').checked,
     instrucciones: $('instrucciones').checked,
     muestra: $('muestra').checked,
-    qr: $('qr').checked,
+    qrTipo: document.querySelector('input[name="qr-tipo"]:checked')?.value || 'movil',
     qrUrl: $('qr-url').value.trim(),
     cupon: $('cupon').checked,
     cuponTexto: $('cupon-texto').value.trim(),
     diplomas: $('diplomas').checked
   };
 }
+const enlaceValido = url => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url);
+// Enlace del cartón en el móvil: la misma web, carpeta carton/, con el código del cartón.
+// Si el generador se abre desde el propio ordenador, los enlaces van a la web publicada: un QR
+// con «localhost» no funcionaría en el móvil de los jugadores. Cambia WEB_PUBLICA si cambias de dominio.
+const WEB_PUBLICA = 'https://abundanceetprosperity-ctrl.github.io/BINGO/';
+const BASE_CARTON = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? WEB_PUBLICA : location.href;
+const enlaceCarton = codigo => new URL('carton/?c=' + codigo, BASE_CARTON).href;
 (function restaurar() {
   const a = leerAjustes();
   const pedida = new URLSearchParams(location.search).get('edicion');
@@ -48,7 +55,10 @@ function ajustes() {
   if ([3, 4, 5].includes(a.tamano)) document.querySelector(`input[name="tamano"][value="${a.tamano}"]`).checked = true;
   if (a.cantidad) $('cantidad').value = a.cantidad;
   if (a.inicio) $('inicio').value = a.inicio;
-  for (const k of ['presentador', 'instrucciones', 'muestra', 'qr', 'cupon', 'diplomas']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  for (const k of ['presentador', 'instrucciones', 'muestra', 'cupon', 'diplomas']) if (typeof a[k] === 'boolean') $(k).checked = a[k];
+  // Antes solo había «QR a tu página de venta» (sí o no); ahora el QR puede abrir el cartón en el móvil
+  const tipo = ['movil', 'venta', 'no'].includes(a.qrTipo) ? a.qrTipo : a.qr === false ? 'no' : 'movil';
+  document.querySelector(`input[name="qr-tipo"][value="${tipo}"]`).checked = true;
   $('qr-url').value = typeof a.qrUrl === 'string' && a.qrUrl ? a.qrUrl : QR_POR_DEFECTO;
   $('cupon-texto').value = typeof a.cuponTexto === 'string' && a.cuponTexto ? a.cuponTexto : CUPON_POR_DEFECTO;
   serie = /^[A-Z2-9]{3}$/.test(a.serie || '') ? a.serie : C.nuevaSerie();
@@ -71,12 +81,14 @@ async function catalogo(ed) {
 }
 
 // Código QR en SVG (cada fila de módulos oscuros, un trazo). Si algo falla, el cartón sale sin QR.
-function qrSvg(texto) {
+// El del móvil va con corrección L: el enlace es largo y así el código sale con módulos más grandes.
+function qrSvg(texto, nivel = 'M') {
   if (!texto || !window.qrcode) return '';
-  if (!qrs.has(texto)) {
+  const clave = nivel + texto;
+  if (!qrs.has(clave)) {
     try {
       qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-      const q = qrcode(0, 'M');
+      const q = qrcode(0, nivel);
       q.addData(texto); q.make();
       const n = q.getModuleCount();
       let d = '';
@@ -89,10 +101,10 @@ function qrSvg(texto) {
           c = k;
         }
       }
-      qrs.set(texto, `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="Código QR: ${esc(texto)}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#101725" shape-rendering="crispEdges"/></svg>`);
-    } catch { qrs.set(texto, ''); }
+      qrs.set(clave, `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="Código QR: ${esc(texto)}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><path d="${d}" fill="#101725" shape-rendering="crispEdges"/></svg>`);
+    } catch { qrs.set(clave, ''); }
   }
-  return qrs.get(texto);
+  return qrs.get(clave);
 }
 
 function cabecera(ed, a) {
@@ -115,8 +127,14 @@ function carton(ed, a, canciones, indice) {
   return `<article class="carton size-${a.tamano}${a.muestra ? ' muestra' : ''}" data-codigo="${codigo}">
     ${cabecera(ed, a)}
     <div class="c-grid">${celdas}</div>
-    <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span>${a.qr ? `<span class="c-qr"><small>¿Quieres este bingo<br>para tu fiesta?</small>${qrSvg(a.qrUrl)}</span>` : ''}</footer>
+    <footer class="c-foot"><span>Tacha cada canción cuando suene. ¿Línea o bingo? ¡Grítalo!</span><span class="c-code">Cartón n.º ${indice} · Código <b>${codigo}</b></span>${qrCarton(a, codigo)}</footer>
   </article>`;
+}
+
+function qrCarton(a, codigo) {
+  if (a.qrTipo === 'movil') return `<span class="c-qr movil"><small>Escanéame y tacha<br>en el móvil</small>${qrSvg(enlaceCarton(codigo), 'L')}</span>`;
+  if (a.qrTipo === 'venta') return `<span class="c-qr"><small>¿Quieres este bingo<br>para tu fiesta?</small>${qrSvg(a.qrUrl)}</span>`;
+  return '';
 }
 
 function hojaPresentador(ed, a, canciones, desde, hasta) {
@@ -129,6 +147,7 @@ function hojaPresentador(ed, a, canciones, desde, hasta) {
     <div class="doc-steps">
       <p><b>Antes de empezar:</b> abre <span class="url">${esc(app)}</span> en el ordenador conectado a los altavoces y añade las canciones (archivos de audio con el número delante: «07 - ${esc(canciones[6]?.title || 'Canción')}.mp3»).</p>
       <p><b>Durante la partida:</b> pulsa «Siguiente al azar». Cuando alguien cante línea o bingo, pulsa «¡Bingo! Comprobar cartón» y escribe el código de abajo del cartón.</p>
+      ${a.qrTipo === 'movil' ? '<p><b>Papel o móvil:</b> cada jugador puede tachar en el papel o escanear el QR de su cartón y tachar tocando las canciones en el móvil. Para comprobar, lo mismo: el código del cartón, que también sale en el móvil.</p>' : ''}
     </div>
     ${cupon(a, '¿Os ha gustado? Para la próxima fiesta')}
   </section>`;
@@ -136,7 +155,8 @@ function hojaPresentador(ed, a, canciones, desde, hasta) {
 
 function cupon(a, titulo) {
   if (!a.cupon || !a.cuponTexto) return '';
-  return `<div class="coupon"><div><b>${esc(titulo)}</b><span>${esc(a.cuponTexto)}</span>${a.qr ? `<span class="url">${esc(a.qrUrl)}</span>` : ''}</div>${a.qr ? qrSvg(a.qrUrl) : ''}</div>`;
+  const venta = enlaceValido(a.qrUrl);
+  return `<div class="coupon"><div><b>${esc(titulo)}</b><span>${esc(a.cuponTexto)}</span>${venta ? `<span class="url">${esc(a.qrUrl)}</span>` : ''}</div>${venta ? qrSvg(a.qrUrl) : ''}</div>`;
 }
 
 const DIPLOMAS = [
@@ -172,7 +192,7 @@ function hojaInstrucciones(ed, a) {
     <h2>Cómo se juega</h2>
     <ol class="steps">
       <li><div><b>Cada jugador recibe un cartón.</b> Tiene canciones en vez de números.</div></li>
-      <li><div><b>Suena una canción al azar.</b> Si está en tu cartón, táchala. ¡Atento, que a veces solo suena un trocito!</div></li>
+      <li><div><b>Suena una canción al azar.</b> Si está en tu cartón, táchala. ¡Atento, que a veces solo suena un trocito!${a.qrTipo === 'movil' ? ' ¿Prefieres el móvil? Escanea el QR de tu cartón y tacha tocando la canción.' : ''}</div></li>
       <li><div><b>¿Fila, columna o diagonal completa?</b> Grita <em>«¡LÍNEA!»</em>.</div></li>
       <li><div><b>¿Todo el cartón tachado?</b> Grita <em>«¡BINGO!»</em> y enseña el código de abajo del cartón: el presentador lo comprueba en un segundo.</div></li>
     </ol>
@@ -199,10 +219,10 @@ async function pintar() {
     return;
   }
   guardarAjustes();
-  $('qr-campo').hidden = !a.qr;
+  $('qr-campo').hidden = !(a.qrTipo === 'venta' || a.cupon);
   $('cupon-campo').hidden = !a.cupon;
-  if (a.qr && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(a.qrUrl)) {
-    $('form-error').textContent = 'El enlace del QR tiene que ser una dirección completa, que empiece por https://';
+  if ((a.qrTipo === 'venta' || a.cupon && a.qrUrl) && !enlaceValido(a.qrUrl)) {
+    $('form-error').textContent = 'El enlace de tu página de venta tiene que ser una dirección completa, que empiece por https://';
     return;
   }
   if (!(a.cantidad >= 1 && a.cantidad <= C.MAX_CARTONES) || !(a.inicio >= 1)) {
@@ -230,7 +250,51 @@ async function pintar() {
   const hojas = partes.length;
   $('resumen').textContent = `${a.cantidad} ${a.cantidad === 1 ? 'cartón' : 'cartones'} (n.º ${a.inicio}–${hasta}) · ${hojas} hoja${hojas === 1 ? '' : 's'} A4 · códigos ${C.codigo(ed.letra, a.tamano, serie, a.inicio)} a ${C.codigo(ed.letra, a.tamano, serie, hasta)}`;
   document.title = `Cartones ${ed.letra}${a.tamano}${serie} ${a.inicio}-${hasta} · BINGO musical`;
+  ultimo = {ed, a, desde: a.inicio, hasta};
+  if (!$('enlaces').hidden) pintarEnlaces();
 }
+
+// ---- Enviar los cartones al móvil: un enlace por cartón, para WhatsApp o para copiar ----
+let ultimo = null;
+function mensaje(a, i, url) {
+  return `Tu cartón${a.evento ? ` para «${a.evento}»` : ''} del bingo musical (n.º ${i}): ${url}\nToca cada canción cuando suene para tacharla.`;
+}
+function pintarEnlaces() {
+  if (!ultimo) return;
+  const {ed, a, desde, hasta} = ultimo, filas = [];
+  for (let i = desde; i <= hasta; i++) {
+    const codigo = C.codigo(ed.letra, a.tamano, serie, i), url = enlaceCarton(codigo);
+    filas.push(`<li><span><b>Cartón ${i}</b><small>${codigo}</small></span><button type="button" data-copiar="${esc(url)}">Copiar</button><a href="https://wa.me/?text=${encodeURIComponent(mensaje(a, i, url))}" target="_blank" rel="noopener">WhatsApp</a></li>`);
+  }
+  $('lista-enlaces').innerHTML = filas.join('');
+}
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch {
+    const t = document.createElement('textarea');
+    t.value = texto; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } finally { t.remove(); }
+  }
+  $('copiado').textContent = 'Copiado';
+  clearTimeout(copiar.espera);
+  copiar.espera = setTimeout(() => { $('copiado').textContent = ''; }, 2000);
+}
+$('ver-enlaces').addEventListener('click', () => {
+  const abrir = $('enlaces').hidden;
+  $('enlaces').hidden = !abrir;
+  $('ver-enlaces').setAttribute('aria-expanded', abrir);
+  if (abrir) pintarEnlaces();
+});
+$('lista-enlaces').addEventListener('click', e => {
+  const b = e.target.closest('[data-copiar]');
+  if (b) copiar(b.dataset.copiar);
+});
+$('copiar-todos').addEventListener('click', () => {
+  if (!ultimo) return;
+  const {ed, a, desde, hasta} = ultimo, lineas = [];
+  for (let i = desde; i <= hasta; i++) { const codigo = C.codigo(ed.letra, a.tamano, serie, i); lineas.push(`Cartón ${i} (${codigo}): ${enlaceCarton(codigo)}`); }
+  copiar(lineas.join('\n'));
+});
 
 let espera;
 const pintarPronto = () => { clearTimeout(espera); espera = setTimeout(pintar, 180); };

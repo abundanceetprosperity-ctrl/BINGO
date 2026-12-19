@@ -68,9 +68,14 @@
         <label><input type="checkbox" id="muestra"> Marca de agua «MUESTRA» (para fotos y anuncios)</label>
       </fieldset>
       <fieldset class="checks extras">
+        <legend>Código QR en cada cartón</legend>
+        <label><input type="radio" name="qr-tipo" value="movil"> Para tachar en el móvil: abre ese mismo cartón</label>
+        <label><input type="radio" name="qr-tipo" value="venta"> A tu página de venta</label>
+        <label><input type="radio" name="qr-tipo" value="no"> Sin QR</label>
+      </fieldset>
+      <fieldset class="checks extras">
         <legend>Para vender más</legend>
-        <label><input type="checkbox" id="qr" checked> Código QR a tu página de venta en cada cartón</label>
-        <label class="field sub" id="qr-campo"><span>Enlace del QR</span>
+        <label class="field sub sin-sangria" id="qr-campo"><span>Enlace de tu página de venta</span>
           <input id="qr-url" type="url" inputmode="url" spellcheck="false" maxlength="200">
         </label>
         <label><input type="checkbox" id="cupon" checked> Cupón para el próximo bingo (hoja del presentador y diplomas)</label>
@@ -85,6 +90,13 @@
     <div class="panel-actions">
       <button type="button" id="imprimir" class="print-button">Imprimir o guardar en PDF</button>
       <p id="resumen" class="summary"></p>
+      <button type="button" id="ver-enlaces" class="ghost-button" aria-expanded="false" aria-controls="enlaces">Enviar los cartones al móvil</button>
+      <div id="enlaces" class="enlaces" hidden>
+        <p class="hint">Cada jugador abre su enlace y tacha las canciones tocándolas en el móvil. Sirve también para jugar sin imprimir o por videollamada.</p>
+        <button type="button" id="copiar-todos" class="ghost-button">Copiar todos los enlaces</button>
+        <span id="copiado" class="copiado" role="status"></span>
+        <ol id="lista-enlaces" class="lista-enlaces"></ol>
+      </div>
       <p class="hint">En la ventana de imprimir: destino «Guardar como PDF», papel A4, márgenes «Ninguno» y, si aparece, activa «Gráficos de fondo».</p>
     </div>
   </aside>
