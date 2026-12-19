@@ -184,7 +184,7 @@ export async function iniciar(caja, opciones = {}) {
   // Cargar las fotos del producto
   const cargador = new TextureLoader();
   const cargar = nombre => cargador.loadAsync(base + nombre).then(t => { t.colorSpace = SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; });
-  const [pantalla, ca, cb, cc] = await Promise.all(['bingo-pantalla.jpg', 'carton-a.jpg', 'carton-b.jpg', 'carton-c.jpg'].map(cargar));
+  const [pantalla, ca, cb, cc] = await Promise.all(['bingo-pantalla.jpg?v=2', 'carton-a.jpg?v=2', 'carton-b.jpg?v=2', 'carton-c.jpg?v=2'].map(cargar));
 
   // Mantel de terciopelo verde
   const alturaTela = ruido(256, 3, 1);

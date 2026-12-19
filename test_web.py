@@ -248,7 +248,8 @@ class WebVersionTests(unittest.TestCase):
         html = (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')
         landing = (ROOT / 'navidad' / 'landing.js').read_text(encoding='utf-8')
         self.assertIn('data-escena', html)
-        self.assertIn('src="img/escena.jpg"', html)
+        # La foto puede llevar una marca de versión (?v=2) para que el navegador no use una copia vieja
+        self.assertRegex(html, r'src="img/escena\.jpg(\?v=\d+)?"')
         self.assertIn("import('./escena.js')", landing)
         self.assertIn('webgl2', landing)
         for name in ['escena.jpg', 'bingo-pantalla.jpg', 'carton-a.jpg', 'carton-b.jpg', 'carton-c.jpg']:
