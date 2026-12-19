@@ -1,8 +1,8 @@
-# BINGO · Que suene la suerte
+# Cantalínea · El bingo musical
 
 Reproductor de bingo musical en español. Sortea canciones sin repetir, registra las que empiezan a reproducirse y comprueba las canciones de un cartón ganador.
 
-**Marca de la web: «Juegos de Fiesta».** Es el nombre de toda la web (el bingo musical y los juegos para la cena); el bingo sigue llamándose BINGO dentro de ella. Sale en el logo de la página de venta (`navidad/`) y de los juegos (`juegos/`), en su pie y en `og:site_name`. El dominio previsto es `juegosdefiesta.es` (todavía sin comprar). Cuando la web se mude allí, cambia `WEB_PUBLICA` en `web/cartones.js` y las direcciones de `og:image` y de `navidad/tienda.js`, y deja la dirección de github.io redirigiendo a la nueva para que los QR ya impresos sigan funcionando.
+**Marca: «Cantalínea», el bingo musical.** Es el nombre del bingo y de toda la web; los juegos gratis van dentro, como regalo. Sale en el logo de la página de venta (`navidad/`) y de los juegos (`juegos/`), con «BINGO MUSICAL» debajo, en la pantalla del bingo, en el cartón del móvil, en «Tu bingo», en el cartel del QR, en los cartones impresos y en el generador, además de en los títulos de las pestañas y en `og:site_name`. Los gritos del juego («¡LÍNEA!», «¡BINGO!») no cambian. El dominio previsto es `cantalinea.es` (todavía sin comprar). Cuando la web se mude allí, cambia `WEB_PUBLICA` en `web/cartones.js`, las direcciones de `og:image` y la de `navidad/tienda.js`, y deja la dirección de github.io redirigiendo a la nueva para que los QR ya impresos sigan funcionando.
 
 ## Qué incluye
 

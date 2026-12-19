@@ -181,7 +181,7 @@
   // Cartel A4 para la mesa o la puerta: solo se ve al imprimir
   function cartel(ed, sala) {
     $('cartel').className = 'cartel ' + ed.tema;
-    $('cartel').innerHTML = `<header><span class="palabra">BING<span>O</span></span><small>${esc(ed.disco)}</small></header>
+    $('cartel').innerHTML = `<header><span class="palabra">Canta<span>línea</span></span><small>${esc(ed.disco)}</small></header>
       <h1>Escanea y juega</h1>
       <div class="cartel-qr">${window.bingoQR.svg(sala, 'M')}</div>
       <ol>

@@ -6,22 +6,22 @@ window.BINGO_EDICIONES = {
   clasica: {
     id: 'clasica', letra: 'C', nombre: 'Edición clásica', catalogo: 'catalog.json', tema: '',
     almacen: 'bingo-musical', lema: 'QUE SUENE LA SUERTE', disco: 'EDICIÓN MUSICAL',
-    portada: ['Que empiece', 'la música.'], titulo: 'BINGO · Que suene la suerte'
+    portada: ['Que empiece', 'la música.'], titulo: 'Cantalínea · Que suene la suerte'
   },
   navidad: {
     id: 'navidad', letra: 'N', nombre: 'Edición Navidad', catalogo: 'catalogos/navidad.json', tema: 'tema-navidad',
     almacen: 'bingo-musical-navidad', lema: 'QUE SUENE LA NAVIDAD', disco: 'EDICIÓN NAVIDAD',
-    portada: ['Que empiece', 'la Navidad.'], titulo: 'BINGO · Edición Navidad'
+    portada: ['Que empiece', 'la Navidad.'], titulo: 'Cantalínea · Edición Navidad'
   },
   nochevieja: {
     id: 'nochevieja', letra: 'V', nombre: 'Edición Nochevieja', catalogo: 'catalogos/nochevieja.json', tema: 'tema-nochevieja',
     almacen: 'bingo-musical-nochevieja', lema: 'QUE SUENE EL AÑO NUEVO', disco: 'EDICIÓN NOCHEVIEJA',
-    portada: ['Que empiece', 'el año nuevo.'], titulo: 'BINGO · Edición Nochevieja'
+    portada: ['Que empiece', 'el año nuevo.'], titulo: 'Cantalínea · Edición Nochevieja'
   },
   reyes: {
     id: 'reyes', letra: 'R', nombre: 'Edición Reyes', catalogo: 'catalogos/reyes.json', tema: 'tema-reyes',
     almacen: 'bingo-musical-reyes', lema: 'QUE SUENE LA MAGIA', disco: 'EDICIÓN REYES',
-    portada: ['Que empiece', 'la magia.'], titulo: 'BINGO · Edición Reyes'
+    portada: ['Que empiece', 'la magia.'], titulo: 'Cantalínea · Edición Reyes'
   }
 };
 window.bingoEdicion = function (id) {

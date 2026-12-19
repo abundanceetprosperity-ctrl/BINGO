@@ -53,7 +53,7 @@
   const codigo = C.codigo(p.letra, p.tamano, p.serie, p.indice);
   const clave = 'bingo-carton:' + codigo;
   if (ed.tema) document.documentElement.classList.add(ed.tema);
-  document.title = `Cartón ${p.indice} · ${ed.nombre} · BINGO musical`;
+  document.title = `Cartón ${p.indice} · ${ed.nombre} · Cantalínea`;
   $('disco').textContent = ed.disco;
   $('num-carton').textContent = p.indice;
   $('numero').hidden = false;

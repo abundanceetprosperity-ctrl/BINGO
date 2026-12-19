@@ -130,7 +130,7 @@ function qrSvg(texto, nivel = 'M') {
 
 function cabecera(ed, a) {
   return `<header class="c-head">
-    <div class="c-brand"><span class="c-word">BING<span>O</span></span><small>${esc(ed.disco)}</small></div>
+    <div class="c-brand"><span class="c-word">Canta<span>línea</span></span><small>${esc(ed.disco)}</small></div>
     ${a.evento ? `<div class="c-event">${esc(a.evento)}</div>` : '<div class="c-event c-lema">' + esc(ed.lema.charAt(0) + ed.lema.slice(1).toLowerCase()) + '</div>'}
     ${logo ? `<img class="c-logo" src="${esc(logo)}" alt="">` : ''}
   </header>`;
@@ -277,7 +277,7 @@ async function pintar() {
   $('estado').hidden = true;
   const hojas = partes.length;
   $('resumen').textContent = `${a.cantidad} ${a.cantidad === 1 ? 'cartón' : 'cartones'} (n.º ${a.inicio}–${hasta}) · ${hojas} hoja${hojas === 1 ? '' : 's'} A4 · códigos ${C.codigo(ed.letra, a.tamano, serie, a.inicio)} a ${C.codigo(ed.letra, a.tamano, serie, hasta)}`;
-  document.title = `Cartones ${ed.letra}${a.tamano}${serie} ${a.inicio}-${hasta} · BINGO musical`;
+  document.title = `Cartones ${ed.letra}${a.tamano}${serie} ${a.inicio}-${hasta} · Cantalínea`;
   ultimo = {ed, a, desde: a.inicio, hasta};
   if (!$('enlaces').hidden) pintarEnlaces();
 }

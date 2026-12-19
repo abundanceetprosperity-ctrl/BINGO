@@ -102,7 +102,7 @@ function openDb() {
         }
       };
       req.onsuccess = () => { const db = req.result; db.onversionchange = () => db.close(); resolve(db); };
-      req.onerror = () => reject(new Error('No se puede abrir el almacenamiento del navegador. Si es una ventana privada, abre BINGO en una ventana normal.'));
+      req.onerror = () => reject(new Error('No se puede abrir el almacenamiento del navegador. Si es una ventana privada, abre Cantalínea en una ventana normal.'));
     });
     dbPromise.catch(() => { dbPromise = null; });
   }
@@ -596,7 +596,7 @@ function renderLibrary() {
   renderStorageInfo();
 }
 async function renderStorageInfo() {
-  let text = 'Las canciones se guardan solo en este navegador y en este dispositivo; no se suben a internet. En otro navegador u otro dispositivo tendrás que añadirlas de nuevo. Safari puede borrarlas si pasan varias semanas sin abrir BINGO.';
+  let text = 'Las canciones se guardan solo en este navegador y en este dispositivo; no se suben a internet. En otro navegador u otro dispositivo tendrás que añadirlas de nuevo. Safari puede borrarlas si pasan varias semanas sin abrir Cantalínea.';
   try {
     const {usage} = await navigator.storage.estimate();
     if (usage) text += ` Espacio usado: ${Math.max(1, Math.round(usage / 1048576))} MB.`;

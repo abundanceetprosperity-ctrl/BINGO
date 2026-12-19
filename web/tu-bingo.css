@@ -12,7 +12,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 .cabeza{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:var(--banda)}
 .marca{display:grid;line-height:1}
-.palabra{font-weight:900;font-size:30px;letter-spacing:-1.5px}
+.palabra{font-weight:900;font-size:26px;letter-spacing:-.8px}
 .palabra span{color:var(--acento)}
 .marca small{margin-top:4px;text-transform:uppercase;font-size:.68rem;font-weight:800;letter-spacing:.16em;color:rgba(255,255,255,.85)}
 .plan{font-weight:800;font-size:.85rem;padding:6px 11px;border-radius:999px;background:rgba(0,0,0,.28);text-align:right}
@@ -79,7 +79,7 @@ main{max-width:760px;margin:0 auto;padding:6px 14px 44px}
   body>*:not(.cartel){display:none!important}
   .cartel{display:flex!important;flex-direction:column;align-items:center;width:210mm;height:296mm;overflow:hidden;color:#101725;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cartel header{width:100%;display:grid;justify-items:center;padding:13mm 0 10mm;background:var(--banda);color:#fff;line-height:1}
-  .cartel .palabra{font-size:46pt;letter-spacing:-2pt}
+  .cartel .palabra{font-size:40pt;letter-spacing:-1pt}
   .cartel header small{margin-top:3mm;font-size:11pt;font-weight:800;letter-spacing:3pt}
   .cartel h1{margin:13mm 0 9mm;font-size:48pt;line-height:1;letter-spacing:-1pt}
   .cartel-qr{width:128mm;height:128mm}

@@ -12,7 +12,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 .cabeza{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--cabeza)}
 .marca{display:grid;line-height:1}
-.palabra{font-weight:900;font-size:30px;letter-spacing:-1.5px}
+.palabra{font-weight:900;font-size:26px;letter-spacing:-.8px}
 .palabra span{color:var(--acento)}
 .marca small{margin-top:4px;text-transform:uppercase;font-size:.68rem;font-weight:800;letter-spacing:.16em;color:rgba(255,255,255,.82)}
 .numero{text-align:right;line-height:1}
