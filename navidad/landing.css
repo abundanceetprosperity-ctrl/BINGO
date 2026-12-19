@@ -152,6 +152,9 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
   .strip{grid-template-columns:1fr;margin:0 20px 20px}
   .strip div+div{border-left:0;border-top:1px solid rgba(255,255,255,.1)}
 }
+/* Tableta: el menú de secciones no cabe junto al botón; se esconde como en el móvil */
+@media (max-width:1060px){.nav{gap:20px}.nav nav{gap:16px}}
+@media (max-width:880px){.nav nav{display:none}.nav .btn{margin-left:auto}}
 @media (max-width:700px){
   body{font-size:16px}
   .nav{padding:16px 18px;gap:14px}
@@ -171,3 +174,8 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
 @media (max-width:700px){.free-game{flex-direction:column;align-items:flex-start;padding:22px}}
 .edition .extra-gratis{font-size:14px;margin-top:-4px}
 .extra-gratis a{color:var(--gold);font-weight:700}
+
+/* Página de error (error404.html) */
+.perdido{max-width:720px;margin:0 auto;padding:60px 28px 100px;text-align:center}
+.perdido .lead{margin:0 auto 30px}
+.perdido .cta-row{justify-content:center}

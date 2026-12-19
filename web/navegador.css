@@ -299,6 +299,8 @@ body.tv .tv-hints{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26p
 .games-link svg{width:17px;height:17px}
 .games-link:hover{background:rgba(255,255,255,.12);color:var(--lime)}
 .games-bottom{display:none;text-decoration:none}
+/* Tableta en vertical: si los botones de arriba no caben junto a la marca, bajan a otra fila */
+@media(max-width:960px){.topbar{flex-wrap:wrap;row-gap:12px}.top-actions{margin-left:auto}}
 @media(max-width:760px){.topbar{flex-wrap:wrap;row-gap:12px}.top-actions{margin-left:auto}.top-actions .games-link{display:none}.games-bottom{display:inline-flex;color:var(--lime)}}
 
 /* Melodías incluidas: interruptor y etiqueta en la biblioteca (fondo claro) */
