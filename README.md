@@ -2,6 +2,8 @@
 
 Reproductor de bingo musical en español. Sortea canciones sin repetir, registra las que empiezan a reproducirse y comprueba las canciones de un cartón ganador.
 
+**Marca de la web: «Juegos de Fiesta».** Es el nombre de toda la web (el bingo musical y los juegos para la cena); el bingo sigue llamándose BINGO dentro de ella. Sale en el logo de la página de venta (`navidad/`) y de los juegos (`juegos/`), en su pie y en `og:site_name`. El dominio previsto es `juegosdefiesta.es` (todavía sin comprar). Cuando la web se mude allí, cambia `WEB_PUBLICA` en `web/cartones.js` y las direcciones de `og:image` y de `navidad/tienda.js`, y deja la dirección de github.io redirigiendo a la nueva para que los QR ya impresos sigan funcionando.
+
 ## Qué incluye
 
 - Catálogo de 50 canciones, con los números y el orden de la lista del presentador.
