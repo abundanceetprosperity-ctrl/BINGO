@@ -62,7 +62,7 @@ class WebVersionTests(unittest.TestCase):
     def test_card_generator_qr_opens_the_mobile_card(self):
         js = (ROOT / 'web' / 'cartones.js').read_text(encoding='utf-8')
         self.assertIn("'carton/?c='", js)
-        self.assertIn('https://abundanceetprosperity-ctrl.github.io/BINGO/', js)
+        self.assertIn('https://cantalinea.es/', js)
 
     def test_every_edition_has_a_full_catalog(self):
         self.assertIn('fetch(EDICION.catalogo', self.js)

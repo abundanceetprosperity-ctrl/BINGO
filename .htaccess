@@ -1,0 +1,18 @@
+# Cantalínea en Hostinger (cantalinea.es). GitHub Pages no lee este archivo.
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# La portada (cantalinea.es, sin nada detrás) abre la página de venta.
+# El bingo sigue en cantalinea.es/?edicion=navidad (y las demás ediciones, también ?edicion=clasica).
+RewriteCond %{QUERY_STRING} ^$
+RewriteRule ^$ /navidad/ [R=302,L]
+
+# No se sirven el historial de git, el programa de escritorio, las pruebas ni los archivos de trabajo:
+# están en el repositorio pero no son parte de la web.
+RewriteRule ^(\.git|\.github|assets|fuentes|__pycache__|node_modules)(/|$) - [F,L]
+RewriteRule ^(\.gitignore|\.nojekyll|package\.json|package-lock\.json)$ - [F,L]
+RewriteRule \.(py|pyc|md|txt|yml|icns)$ - [F,L]
+</IfModule>

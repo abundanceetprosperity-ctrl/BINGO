@@ -64,7 +64,7 @@ const enlaceValido = url => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url);
 // Enlace del cartón en el móvil: la misma web, carpeta carton/, con el código del cartón.
 // Si el generador se abre desde el propio ordenador, los enlaces van a la web publicada: un QR
 // con «localhost» no funcionaría en el móvil de los jugadores. Cambia WEB_PUBLICA si cambias de dominio.
-const WEB_PUBLICA = 'https://abundanceetprosperity-ctrl.github.io/BINGO/';
+const WEB_PUBLICA = 'https://cantalinea.es/';
 const BASE_CARTON = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? WEB_PUBLICA : location.href;
 const enlaceCarton = codigo => new URL('carton/?c=' + codigo, BASE_CARTON).href;
 (function restaurar() {
