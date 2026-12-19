@@ -19,6 +19,7 @@ Los audios y las partidas se guardan en el ordenador. Este repositorio contiene 
 
 La web de `cantalinea.es` es la rama `bingo` de este repositorio, copiada en la carpeta `public_html` del alojamiento con la herramienta **Git** de Hostinger. No hace falta dar contraseñas a nadie: el repositorio es público y Hostinger lo descarga solo.
 
+0. Si el dominio sale como «aparcado» (Parked Domain), primero crea el sitio: en hPanel, **Sitios web → Añadir sitio web → Sitio web con PHP/HTML personalizado** (vacío, sin WordPress ni creador de webs, que no admiten Git) y elige `cantalinea.es`.
 1. En hPanel, entra en **Sitios web → cantalinea.es → Administrador de archivos** y deja vacía la carpeta `public_html` (Hostinger pone ahí una página de bienvenida, `default.php`). Git solo instala en una carpeta vacía.
 2. En **Avanzado → Git**, según lo que muestre el panel:
    - **Conectar con GitHub:** autoriza solo el repositorio `BINGO`, elige la rama `bingo` y deja la carpeta en `public_html`. La implementación automática viene activada: cada vez que se sube algo a la rama `bingo`, Hostinger lo publica.
