@@ -38,6 +38,7 @@ main{max-width:760px;margin:0 auto;padding:6px 14px 44px}
 .enviar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 0!important}
 .enviar a{color:var(--acento);font-weight:700}
 .copiado{color:var(--acento);font-weight:800}
+.guardar .canciones{margin:14px 0 0}
 
 .opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}
 .opcion{display:grid;gap:3px;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--vora);background:#0d1421;color:var(--tinta)}
