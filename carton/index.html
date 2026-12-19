@@ -31,6 +31,13 @@
         </div>
       </div>
       <p class="pista-toque">Toca cada canción cuando suene para tacharla.</p>
+      <div class="letra" id="letra" role="group" aria-label="Tamaño de la letra" hidden>
+        <span>Tamaño de la letra</span>
+        <button type="button" data-letra="1" aria-label="Letra normal" aria-pressed="false">A</button>
+        <button type="button" data-letra="2" aria-label="Letra grande" aria-pressed="false">A</button>
+        <button type="button" data-letra="3" aria-label="Letra muy grande" aria-pressed="false">A</button>
+      </div>
+      <button type="button" id="a-lista" class="a-lista" hidden>Ver las canciones con letra grande</button>
       <div id="rejilla" class="rejilla"></div>
       <div id="lista" class="lista" hidden></div>
       <div id="cantar" class="cantar" hidden role="status"><b id="cantar-titulo"></b><span id="cantar-texto"></span></div>

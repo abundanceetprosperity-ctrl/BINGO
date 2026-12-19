@@ -10,6 +10,7 @@
   // Las listas de canciones se buscan junto a este script, esté donde esté la página
   const RAIZ = new URL('../', document.currentScript ? document.currentScript.src : location.href);
   const VISTA = 'bingo-carton:vista';
+  const LETRA = 'bingo-carton:letra';
 
   function pedirCodigo(texto) {
     $('cargando').hidden = true;
@@ -116,14 +117,29 @@
     function ver(vista, guardar) {
       const enLista = vista === 'lista';
       rejilla.hidden = enLista; lista.hidden = !enLista; mapa.hidden = !enLista;
+      $('letra').hidden = !enLista;
+      $('a-lista').hidden = enLista || p.tamano === 3;
       $('ver-carton').setAttribute('aria-pressed', !enLista);
       $('ver-lista').setAttribute('aria-pressed', enLista);
       if (guardar) { preferencias[p.tamano] = vista; try { localStorage.setItem(VISTA, JSON.stringify(preferencias)); } catch { /* no se guarda */ } }
     }
     $('ver-carton').addEventListener('click', () => ver('carton', true));
     $('ver-lista').addEventListener('click', () => ver('lista', true));
+    $('a-lista').addEventListener('click', () => ver('lista', true));
     // En el móvil, los cartones de 4×4 y 5×5 se leen mejor en lista; el 3×3 cabe bien como cartón
     ver(['carton', 'lista'].includes(preferencias[p.tamano]) ? preferencias[p.tamano] : p.tamano > 3 && innerWidth < 600 ? 'lista' : 'carton', false);
+
+    // Tamaño de la letra de la lista (normal, grande o muy grande), el mismo para todos los cartones
+    const tamanos = [...document.querySelectorAll('#letra button')];
+    function letra(n, guardar) {
+      for (const t of [2, 3]) $('juego').classList.toggle('letra-' + t, n === t);
+      tamanos.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.letra) === n));
+      if (guardar) try { localStorage.setItem(LETRA, n); } catch { /* no se guarda */ }
+    }
+    tamanos.forEach(b => b.addEventListener('click', () => letra(Number(b.dataset.letra), true)));
+    let letraGuardada = 1;
+    try { letraGuardada = Number(localStorage.getItem(LETRA)) || 1; } catch { /* sin preferencia guardada */ }
+    letra([1, 2, 3].includes(letraGuardada) ? letraGuardada : 1, false);
 
     let lineasAntes = -1, completoAntes = false, espera;
     function actualiza(avisar) {
