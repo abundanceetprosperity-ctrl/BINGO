@@ -135,7 +135,7 @@
       a.innerHTML = `<h2>${esc(ed.nombre)}</h2>
         <ol class="pasos">
           <li><h3>Pon el bingo en la pantalla</h3>
-            <p>En el portátil conectado a la tele o a los altavoces. Añade tus canciones (se quedan guardadas en ese portátil) y pulsa «Empezar».</p>
+            <p>En el portátil conectado a la tele o a los altavoces. Añade tus MP3 de las 50 canciones de la lista (se quedan guardadas en ese portátil) y pulsa «Empezar». Solo salen las que añadas, así que conviene tenerlas todas.</p>
             <a class="boton" href="../?edicion=${esc(id)}">Abrir el bingo</a></li>
           <li><h3>Tus invitados sacan su cartón en el móvil</h3>
             <p>Cada uno escanea este código con la cámara del móvil y le sale su propio cartón de ${tamano}×${tamano}, distinto al de los demás. Lo tacha tocando cada canción cuando suena.</p>
