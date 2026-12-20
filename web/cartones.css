@@ -70,6 +70,7 @@ body[data-edicion=navidad] .print-button{background:var(--gold);color:#3a2306}
 .sheet{width:210mm;height:297mm;padding:10mm;margin:0 auto 22px;background:#fff;box-shadow:0 8px 30px rgba(16,23,37,.18);overflow:hidden;position:relative}
 .sheet.cards{display:flex;flex-direction:column}
 .cut{height:7mm;flex-shrink:0;position:relative}
+.hueco{flex:1}
 .cut:before{content:'';position:absolute;left:-6mm;right:-6mm;top:50%;border-top:.35mm dashed #b6bfcc}
 .cut:after{content:'✂';position:absolute;left:-7mm;top:50%;transform:translateY(-52%);font-size:11pt;color:#8994a6;background:#fff;padding:0 1mm}
 

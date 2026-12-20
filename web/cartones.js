@@ -267,7 +267,9 @@ async function pintar() {
   if (a.instrucciones) partes.push(hojaInstrucciones(ed, a));
   // Dos cartones por hoja A4; con letra grande, uno por hoja
   for (let i = a.inicio; i <= hasta; i += a.letraGrande ? 1 : 2) {
-    const segundo = !a.letraGrande && i + 1 <= hasta ? '<div class="cut" aria-hidden="true"></div>' + carton(ed, a, canciones, i + 1) : '';
+    // Un cartón suelto ocupa media hoja, como al imprimir dos: debajo queda el hueco tras la línea de corte
+    const corte = '<div class="cut" aria-hidden="true"></div>';
+    const segundo = a.letraGrande ? '' : corte + (i + 1 <= hasta ? carton(ed, a, canciones, i + 1) : '<div class="hueco" aria-hidden="true"></div>');
     partes.push(`<section class="sheet cards">${carton(ed, a, canciones, i)}${segundo}</section>`);
   }
   if (a.presentador) partes.push(hojaPresentador(ed, a, canciones, a.inicio, hasta));

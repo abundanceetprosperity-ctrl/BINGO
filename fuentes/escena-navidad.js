@@ -125,9 +125,9 @@ function entorno(renderer) {
 }
 
 // ---------- Objetos ----------
-function carton(tex, papel, ancho = 0.148) {
+function carton(tex, papel, ancho = 0.22) { // apaisado, como sale impreso: dos por A4
   const alto = ancho * tex.image.height / tex.image.width;
-  const geo = new PlaneGeometry(ancho, alto, 24, 34), p = geo.attributes.position;
+  const geo = new PlaneGeometry(ancho, alto, 34, 24), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) { // el papel nunca queda del todo plano
     const x = p.getX(i) / (ancho / 2), y = p.getY(i) / (alto / 2);
     const esquina = Math.max(0, x - 0.55) * Math.max(0, -y - 0.5);
@@ -184,7 +184,7 @@ export async function iniciar(caja, opciones = {}) {
   // Cargar las fotos del producto
   const cargador = new TextureLoader();
   const cargar = nombre => cargador.loadAsync(base + nombre).then(t => { t.colorSpace = SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; });
-  const [pantalla, ca, cb, cc] = await Promise.all(['bingo-pantalla.jpg?v=2', 'carton-a.jpg?v=2', 'carton-b.jpg?v=2', 'carton-c.jpg?v=2'].map(cargar));
+  const [pantalla, ca, cb, cc] = await Promise.all(['bingo-pantalla.jpg?v=2', 'carton-a.jpg?v=3', 'carton-b.jpg?v=3', 'carton-c.jpg?v=3'].map(cargar));
 
   // Mantel de terciopelo verde
   const alturaTela = ruido(256, 3, 1);
@@ -212,15 +212,15 @@ export async function iniciar(caja, opciones = {}) {
   // Cartones, uno encima de otro
   const papel = texturaGris(ruido(256, 9, 1).map(v => 0.78 + v * 0.16), 256); papel.repeat.set(3, 3);
   const cartones = [];
-  [[cc, -0.07, 0.47, -0.3, 0.0004], [cb, 0.17, 0.45, 0.34, 0.0008], [ca, 0.05, 0.54, 0.06, 0.0012]].forEach(([t, x, z, rot, y]) => {
+  [[cc, -0.13, 0.42, -0.24, 0.0004], [cb, 0.21, 0.41, 0.26, 0.0008], [ca, 0.04, 0.52, 0.07, 0.0012]].forEach(([t, x, z, rot, y]) => {
     const c = carton(t, papel); c.malla.position.set(x, y, z); c.malla.rotation.z = rot; scene.add(c.malla); cartones.push(c);
   });
   // Fichas rojas en la fila del medio y la diagonal del cartón de arriba (lo que ha sonado)
   const arriba = cartones[2];
-  const fichaGeo = new CylinderGeometry(0.0125, 0.0125, 0.0032, 48);
+  const fichaGeo = new CylinderGeometry(0.0108, 0.0108, 0.003, 48);
   const fichaMat = new MeshPhysicalMaterial({color: 0xff3b47, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, transmission: movil ? 0 : 0.7, thickness: 0.003, ior: 1.45, attenuationColor: new Color(0xd01826), attenuationDistance: 0.006});
   const celdas = [[0, 1], [1, 1], [2, 1], [2, 0], [0, 2]]; // columna, fila
-  const cols = [0.181, 0.499, 0.819], filas = [0.25, 0.545, 0.84];
+  const cols = [0.18, 0.5, 0.82], filas = [0.276, 0.502, 0.729];
   for (const [ci, fi] of celdas) {
     const u = cols[ci] - 0.5, v = 0.5 - filas[fi];
     const lx = u * arriba.ancho, ly = v * arriba.alto;

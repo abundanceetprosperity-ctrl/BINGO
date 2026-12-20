@@ -97,13 +97,14 @@
 
 /* ---------- Cartones personalizados ---------- */
 .cartones-banner{max-width:1144px;margin:40px auto 80px;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:20px;border-radius:30px;padding:34px 44px;background:radial-gradient(circle at 0 100%,rgba(245,200,90,.22),transparent 45%),linear-gradient(135deg,#8a1a24,#5a0f18 55%,#2e0a12);border:1px solid rgba(245,200,90,.4);box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+/* Cartones apaisados, como salen impresos (dos por hoja A4), en cascada */
 .abanico{position:relative;height:300px}
-.abanico img{position:absolute;left:50%;top:50%;width:170px;border-radius:10px;box-shadow:0 24px 40px -14px rgba(0,0,0,.75);transition:rotate .4s,translate .4s}
-.abanico .ca{translate:-110% -50%;rotate:-13deg}
-.abanico .cb{translate:-50% -55%;rotate:0deg;z-index:2}
-.abanico .cc{translate:10% -50%;rotate:12deg}
-.cartones-banner:hover .ca{translate:-125% -52%;rotate:-17deg}
-.cartones-banner:hover .cc{translate:25% -52%;rotate:16deg}
+.abanico img{position:absolute;left:50%;top:50%;width:250px;height:auto;border-radius:9px;box-shadow:0 24px 40px -14px rgba(0,0,0,.75);transition:rotate .4s,translate .4s}
+.abanico .ca{translate:-86% -80%;rotate:-9deg}
+.abanico .cb{translate:-50% -50%;rotate:-2deg;z-index:2}
+.abanico .cc{translate:-14% -20%;rotate:8deg}
+.cartones-banner:hover .ca{translate:-94% -88%;rotate:-12deg}
+.cartones-banner:hover .cc{translate:-6% -12%;rotate:11deg}
 .cartones-texto h2{font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-1px;margin:0}
 .cartones-texto>p:not(.kicker){color:#f3dede;margin:14px 0 0}
 .cartones-texto .precio{font-size:16px;color:#ffe2b0;margin:14px 0 22px}
@@ -127,8 +128,8 @@
   .bingo-foto img{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
   .bingo-texto{padding:6px 30px 34px}
   .cartones-banner{grid-template-columns:1fr;margin:30px 28px 60px;padding:30px}
-  .abanico{height:250px}
-  .abanico img{width:140px}
+  .abanico{height:260px}
+  .abanico img{width:220px}
 }
 @media (max-width:700px){
   .guirnalda,.guirnalda svg{height:38px}
@@ -147,8 +148,8 @@
   .bingo-show{margin:30px 16px 0;border-radius:24px}
   .bingo-texto{padding:4px 22px 28px}
   .cartones-banner{margin:24px 16px 50px;padding:24px 22px;border-radius:24px}
-  .abanico{height:210px}
-  .abanico img{width:118px}
+  .abanico{height:200px}
+  .abanico img{width:165px}
 }
 @media (prefers-reduced-motion:reduce){
   .bombillas i,.collage .c,.sello,.chispa{animation:none}
