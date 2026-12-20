@@ -189,3 +189,4 @@ h2{font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.6px;line-height:1.08;margi
 .lista-canciones ol{margin:12px 0 0;padding:12px 14px 12px 40px;max-height:300px;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:12px;font-size:14px;line-height:1.5;color:#e7ecf3}
 .lista-canciones li span{color:#c8d0dc}
 .edition .lista-canciones .nota{font-size:13px;color:#c8d0dc;margin:8px 0 0}
+.lista-canciones .suena{color:#f3c95a;font-weight:700;margin-left:4px}

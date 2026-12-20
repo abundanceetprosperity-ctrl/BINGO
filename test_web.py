@@ -177,16 +177,24 @@ class WebVersionTests(unittest.TestCase):
             self.assertRegex(shop, rf'\b{plan}:', plan)
             self.assertRegex(landing, rf'\b{plan}:', plan)
 
-    def test_sales_page_lists_the_nochevieja_songs_of_the_catalog(self):
-        # Su demo no suena (las canciones tienen derechos): la página de venta enseña la lista.
-        # Si cambia el catálogo, hay que cambiar también la lista de la tarjeta de Nochevieja.
+    def test_sales_page_lists_the_songs_of_each_catalog(self):
+        # Cada tarjeta de «Ediciones» enseña sus 50 canciones; «♪» marca las que suenan en la demo
+        # con su melodía incluida (web/melodias.js). Si cambia un catálogo, hay que cambiar también su lista.
         import html as html_lib
         page = (ROOT / 'navidad' / 'index.html').read_text(encoding='utf-8')
-        block = re.search(r'<details class="lista-canciones">.*?</details>', page, re.S)
-        self.assertIsNotNone(block)
-        listed = [html_lib.unescape(t).strip() for t in re.findall(r'<li>([^<]*)<span>', block.group(0))]
-        catalog = json.loads((ROOT / 'catalogos' / 'nochevieja.json').read_text(encoding='utf-8'))
-        self.assertEqual(listed, [s['title'] for s in catalog])
+        text = (ROOT / 'web' / 'melodias.js').read_text(encoding='utf-8')
+        melodies = json.loads(re.search(r'window\.bingoMelodias = (\{.*\});', text, re.S).group(1))
+        def norm(title):  # igual que norm() en web/navegador.js
+            plain = ''.join(c for c in unicodedata.normalize('NFD', title) if unicodedata.category(c) != 'Mn')
+            return re.sub(r'[^a-z0-9]', '', plain.lower())
+        for edition in ('navidad', 'nochevieja', 'reyes'):
+            block = re.search(rf'<details class="lista-canciones" data-edicion="{edition}">.*?</details>', page, re.S)
+            self.assertIsNotNone(block, edition)
+            items = re.findall(r'<li>([^<]*)<span>[^<]*</span>(.*?)</li>', block.group(0))
+            catalog = json.loads((ROOT / 'catalogos' / f'{edition}.json').read_text(encoding='utf-8'))
+            self.assertEqual([html_lib.unescape(t).strip() for t, _ in items], [s['title'] for s in catalog], edition)
+            for (title, mark), song in zip(items, catalog):
+                self.assertEqual('♪' in mark, norm(song['title']) in melodies, f'{edition}: {title}')
 
     def test_quiz_uses_existing_elements(self):
         html = (ROOT / 'juegos' / 'conoces' / 'index.html').read_text(encoding='utf-8')
