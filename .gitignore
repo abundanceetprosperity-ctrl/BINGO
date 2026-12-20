@@ -1,5 +1,7 @@
 # Música y partidas personales: siempre locales.
 data/
+# Contadores de los cartones del móvil (api/carton.php)
+api/datos/
 music/
 *.mp3
 *.m4a

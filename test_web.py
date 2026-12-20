@@ -1,7 +1,17 @@
 import json
+import os
 import re
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
 import unicodedata
 import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -280,6 +290,91 @@ class WebVersionTests(unittest.TestCase):
 
     def test_pages_skips_jekyll(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())
+
+
+@unittest.skipUnless(shutil.which('node'), 'hace falta node')
+class CartonesUnicosTests(unittest.TestCase):
+    """Ningún cartón se repite: ni los impresos (1–300) ni los del móvil (10000 en adelante)."""
+
+    def test_no_two_cards_of_a_series_have_the_same_songs(self):
+        script = r'''
+        const fs = require('fs'), window = {};
+        new Function('window', 'crypto', fs.readFileSync(process.argv[1], 'utf8'))(window, require('crypto').webcrypto);
+        const C = window.bingoCartones, fallos = [];
+        for (const t of [3, 4, 5]) for (const serie of ['AGL', 'K7Q', 'ZZ2']) {
+          const vistos = new Map();
+          for (const i of [...Array(300).keys()].map(i => i + 1).concat([...Array(500).keys()].map(i => i + 10000))) {
+            const nums = C.numeros('N', t, serie, i, 50);
+            if (nums.length !== t * t || nums.join() !== C.numeros('N', t, serie, i, 50).join()) fallos.push(`${t} ${serie} ${i} cambia`);
+            const firma = nums.filter(Boolean).sort((a, b) => a - b).join();
+            if (vistos.has(firma)) fallos.push(`${t} ${serie} ${i} = ${vistos.get(firma)}`);
+            vistos.set(firma, i);
+          }
+        }
+        // Con pocas canciones no caben cartones distintos para todos: no se queda colgado
+        C.numeros('N', 3, 'AAA', 200, 10);
+        const azar = Array.from({length: 500}, () => C.numeroMovil());
+        if (Math.min(...azar) < C.MOVIL.azar || Math.max(...azar) > C.MOVIL.hasta) fallos.push('azar fuera de 50000–99999');
+        console.log(JSON.stringify(fallos));
+        '''
+        salida = subprocess.run(['node', '-e', script, str(ROOT / 'web' / 'cartones-core.js')],
+                                capture_output=True, text=True, timeout=60, check=True).stdout
+        self.assertEqual(json.loads(salida), [])
+
+
+@unittest.skipUnless(shutil.which('php'), 'hace falta php')
+class ContadorSalaTests(unittest.TestCase):
+    """api/carton.php reparte los cartones del móvil en orden, sin repetir, aunque pidan muchos a la vez."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        web = Path(self.tmp.name) / 'web'
+        (web / 'api').mkdir(parents=True)
+        shutil.copy(ROOT / 'api' / 'carton.php', web / 'api' / 'carton.php')
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            self.port = s.getsockname()[1]
+        self.php = subprocess.Popen(['php', '-S', f'127.0.0.1:{self.port}', '-t', str(web)],
+                                    env={**os.environ, 'PHP_CLI_SERVER_WORKERS': '4'},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(100):
+            try:
+                socket.create_connection(('127.0.0.1', self.port), timeout=0.2).close()
+                break
+            except OSError:
+                time.sleep(0.05)
+        self.datos = Path(self.tmp.name) / 'cantalinea-datos' / 'salas'
+
+    def tearDown(self):
+        self.php.terminate()
+        self.php.wait(timeout=5)
+        self.tmp.cleanup()
+
+    def pide(self, sala, metodo='POST'):
+        datos = urllib.parse.urlencode({'sala': sala}).encode() if metodo == 'POST' else None
+        req = urllib.request.Request(f'http://127.0.0.1:{self.port}/api/carton.php', data=datos, method=metodo)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, json.loads(r.read()), r.headers.get('Cache-Control')
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read()), None
+
+    def test_hands_out_numbers_in_order_without_repeating(self):
+        self.assertEqual(self.pide('n3agl')[:2], (200, {'n': 10000}))
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            numeros = [r[1]['n'] for r in pool.map(lambda _: self.pide('N3AGL'), range(60))]
+        self.assertEqual(sorted(numeros), list(range(10001, 10061)))
+        self.assertEqual(self.pide('R5K7Q')[:2], (200, {'n': 10000}))  # cada sala cuenta por su lado
+        self.assertEqual(self.pide('N3AGL')[2], 'no-store')
+        self.assertEqual((self.datos / 'N3AGL.txt').read_text(), '10061')
+
+    def test_rejects_bad_requests_and_full_rooms(self):
+        self.assertEqual(self.pide('N3AGL', 'GET')[0], 405)
+        for mala in ['', 'X3AGL', 'N6AGL', 'N3AIO', '../../x', 'N3AGL-12']:
+            self.assertEqual(self.pide(mala)[0], 400, mala)
+        self.datos.mkdir(parents=True)
+        (self.datos / 'V4ZZZ.txt').write_text('49999')
+        self.assertEqual(self.pide('V4ZZZ')[0], 409)
 
 
 if __name__ == '__main__':

@@ -3,13 +3,15 @@
 // número), así que el bingo puede comprobarlo sin haber guardado nada: basta con escribir el
 // código impreso en el cartón. Formato: N4K7Q-12 → edición N, 4×4, serie K7Q, cartón 12.
 // Los cartones impresos van del 1 al 300. Los que cada invitado saca en su móvil con el QR de la
-// sala (carton/?sala=N4K7Q) llevan un número de 5 cifras al azar: no coinciden con los impresos y es
-// muy raro que dos invitados saquen el mismo (con 30 invitados, 1 vez de cada 200 fiestas).
+// sala (carton/?sala=N4K7Q) van del 10000 en adelante: la web los reparte en orden (api/carton.php),
+// así que dos invitados nunca sacan el mismo número. Solo si el móvil no puede preguntarlo, sortea
+// uno entre el 50000 y el 99999, lejos de los repartidos.
+// Ningún cartón se repite: dentro de una serie no hay dos con las mismas canciones (ver numeros).
 (function () {
   const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin I, O, 0 ni 1 para no confundirlos
   const TAMANOS = {3: 9, 4: 16, 5: 24}; // 5×5 lleva una casilla libre en el centro
   const MAX_CARTONES = 300;
-  const MOVIL = {desde: 10000, hasta: 99999};
+  const MOVIL = {desde: 10000, azar: 50000, hasta: 99999};
 
   function hash(texto) { // FNV-1a de 32 bits
     let h = 0x811c9dc5;
@@ -26,17 +28,53 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  // Devuelve los números del cartón fila a fila. 0 es la casilla libre.
-  function numeros(letra, tamano, serie, indice, total) {
+  function sorteo(letra, tamano, serie, indice, total, intento) {
     const cuantas = TAMANOS[tamano];
-    if (!cuantas || total < cuantas) throw new Error('Tamaño de cartón no válido.');
-    const rnd = aleatorio(hash(`${letra}|${tamano}|${serie}|${indice}`));
+    const rnd = aleatorio(hash(`${letra}|${tamano}|${serie}|${indice}` + (intento ? `|${intento}` : '')));
     const bolsa = Array.from({length: total}, (_, i) => i + 1);
     for (let i = 0; i < cuantas; i++) {
       const j = i + Math.floor(rnd() * (total - i));
       [bolsa[i], bolsa[j]] = [bolsa[j], bolsa[i]];
     }
-    const elegidos = bolsa.slice(0, cuantas);
+    return bolsa.slice(0, cuantas);
+  }
+  const valido = i => Number.isInteger(i) && (i >= 1 && i <= MAX_CARTONES || i >= MOVIL.desde && i <= MOVIL.hasta);
+  const siguiente = i => i === MAX_CARTONES ? MOVIL.desde : i + 1;
+  // Los cartones de cada serie se calculan en fila (del 1 al 300 y luego del 10000 en adelante) y cada
+  // uno se compara con todos los anteriores: si saliera con las mismas canciones que otro, aunque fuera
+  // en otro orden, se vuelve a sortear. Así ningún cartón se repite, y cada código sigue dando
+  // siempre el mismo cartón (al imprimirlo, en el móvil y al comprobarlo en el bingo).
+  const series = new Map();
+  function unico(letra, tamano, serie, indice, total) {
+    const clave = `${letra}|${tamano}|${serie}|${total}`;
+    let s = series.get(clave);
+    if (!s || indice < s.proximo && !s.hechos.has(indice)) {
+      s = {vistos: new Set(), hechos: new Map(), proximo: 1};
+      series.set(clave, s);
+    }
+    // La firma de un cartón es la misma para las mismas canciones en cualquier orden: con hasta
+    // 52 canciones, un número con un bit por canción; con más, la lista ordenada.
+    const firmaDe = total <= 52 ? nums => nums.reduce((f, n) => f + 2 ** (n - 1), 0)
+      : nums => nums.slice().sort((a, b) => a - b).join(',');
+    while (!s.hechos.has(indice)) {
+      const i = s.proximo;
+      let nums, firma;
+      for (let intento = 0; ; intento++) {
+        nums = sorteo(letra, tamano, serie, i, total, intento);
+        firma = firmaDe(nums);
+        if (!s.vistos.has(firma) || intento >= 100) break;
+      }
+      s.vistos.add(firma);
+      if (i <= MAX_CARTONES || i === indice) s.hechos.set(i, nums); // de los del móvil, solo el pedido
+      s.proximo = siguiente(i);
+    }
+    return s.hechos.get(indice).slice();
+  }
+  // Devuelve los números del cartón fila a fila. 0 es la casilla libre.
+  function numeros(letra, tamano, serie, indice, total) {
+    const cuantas = TAMANOS[tamano];
+    if (!cuantas || total < cuantas) throw new Error('Tamaño de cartón no válido.');
+    const elegidos = valido(indice) ? unico(letra, tamano, serie, indice, total) : sorteo(letra, tamano, serie, indice, total, 0);
     if (tamano === 5) elegidos.splice(12, 0, 0);
     return elegidos;
   }
@@ -55,9 +93,10 @@
     const m = String(texto || '').toUpperCase().replace(/[\s_.·-]/g, '').match(/^([A-Z])([345])([A-Z2-9]{3})$/);
     return m ? {letra: m[1], tamano: Number(m[2]), serie: m[3]} : null;
   }
+  // Solo si no se puede preguntar a la web: del 50000 al 99999, lejos de los que reparte en orden
   function numeroMovil() {
     const x = crypto.getRandomValues(new Uint32Array(1))[0];
-    return MOVIL.desde + x % (MOVIL.hasta - MOVIL.desde + 1);
+    return MOVIL.azar + x % (MOVIL.hasta - MOVIL.azar + 1);
   }
   function nuevaSerie() {
     const b = crypto.getRandomValues(new Uint8Array(3));
