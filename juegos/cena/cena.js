@@ -60,6 +60,17 @@
     $('c-propias-aviso').textContent = n ? `${n === 1 ? '1 frase propia' : `${n} frases propias`} de ${MAX_PROPIAS} como mucho. Cada cartón lleva hasta ${PROPIAS_POR_CARTON}.` : `Hasta ${MAX_PROPIAS} frases.`;
   }
   $('c-propias').addEventListener('input', () => { guardar(CLAVE_PROPIAS, propiasDelTexto()); pintarInvitacion(); });
+  // Sin WhatsApp: el mismo enlace (con las frases de la familia), para pegarlo en Telegram, un SMS o un email.
+  for (const id of ['c-copiar-inicio', 'c-copiar']) {
+    let vuelta;
+    $(id).addEventListener('click', async () => {
+      const ok = await J.copiar(enlaceInvitacion(propiasDelTexto()));
+      $(id).textContent = ok ? '¡Copiado!' : 'No se ha podido copiar';
+      if (ok) sonar('clic');
+      clearTimeout(vuelta);
+      vuelta = setTimeout(() => { $(id).textContent = 'Copiar enlace'; }, 2500);
+    });
+  }
 
   // ---------- Cartones ----------
   function nuevasFrases(propias) {
